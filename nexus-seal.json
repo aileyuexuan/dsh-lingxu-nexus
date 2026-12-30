@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "engine": "lingxu-fusion/2",
+  "package": "dsh-lingxu-nexus",
+  "brand": "灵枢核心",
+  "version": "2.0.0",
+  "signatures": {
+    "pkgMetaSha": "b63ae53e446b354c1344ae15d6ff1a978995dae81833bed0da3dd80b1721bb4f",
+    "forumSha": "753c49007f0f99d0effa8825b58b431c6695d73950397df3d1b7c2159f0ae173",
+    "brandSha": "47bc97e7d129daaeb81d509e7e21cac713f727ea1f49c7e0b268dad5e1f882ff",
+    "idSha": "5d16d8bc10b931da24036ae9abd1bf2155430850f81cb53abc5e2312dc2ec115",
+    "repoSha": "e03f0efb96415e38bca8e9e95eac1ddeb33f01ec4ec42d369564af0a76f4d922",
+    "prefixSha": "795d62ed95b1766be2cfb25f26feafb030a377a3d5d4019a5c58a92c3fb6a803",
+    "forumFnv": 3165607967,
+    "brandFnv": 1394949739,
+    "idFnv": 2108529958,
+    "pkgMetaFnv": 2067034795,
+    "repoFnv": 1862370009,
+    "prefixFnv": 3465335333
+  },
+  "upstream": {
+    "infiniteN": {
+      "package": "dsh-infinite-gen-n",
+      "version": "3.2.1",
+      "repo": "https://github.com/Minglink/dsh-infinite-gen-n"
+    },
+    "purgeCommunity": {
+      "package": "dsh-purge-community",
+      "version": "1.9.11",
+      "authors": "小杨 / YuJunZhiXue"
+    }
+  }
+}

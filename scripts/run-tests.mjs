@@ -1,0 +1,78 @@
+// 零外部依赖的离线回归。真实宿主验收不由本脚本冒充。
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const sha = (s) => crypto.createHash("sha256").update(String(s || ""), "utf8").digest("hex");
+const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < String(s || "").length; i++) { h ^= String(s).charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; };
+const results = [];
+async function test(name, fn) { try { await fn(); results.push({ name, pass: true }); console.log("PASS", name); } catch (e) { results.push({ name, pass: false, error: String(e?.stack || e) }); console.error("FAIL", name, e?.message || e); } }
+
+const pkg = JSON.parse(read("package.json"));
+await test("new package identity and metadata", () => {
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.0"); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+  assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
+  assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
+  assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
+});
+await test("runtime and client seals match package metadata", async () => {
+  const { ORIGIN_SIGNATURES: o } = await import("../armor-rules.js");
+  const cl = read("client.js"); const pick = (re) => { const m = re.exec(cl); assert.ok(m, String(re)); return m[1]; };
+  const meta = `${pkg.name}|${pkg.dsh.id}|${pkg.dsh.name}|${pkg.dsh.repo}`;
+  const forum = pick(/FORUM_URL\s*=\s*"([^"]+)"/), label = pick(/WORKBENCH_TAB_LABEL\s*=\s*"([^"]+)"/), repo = pick(/REPO_URL\s*=\s*"([^"]+)"/), id = pick(/PLUGIN_ID\s*=\s*"([^"]+)"/), prefix = pick(/ABOUT_BRAND_PREFIX\s*=\s*"([^"]+)"/);
+  assert.equal(sha(meta), o.pkgMetaSha); assert.equal(fnv(meta), o.pkgMetaFnv); assert.equal(sha(pkg.dsh.name), o.brandSha); assert.equal(sha(id), o.idSha); assert.equal(sha(forum), o.forumSha); assert.equal(sha(repo), o.repoSha); assert.equal(sha(prefix), o.prefixSha);
+  assert.equal(fnv(forum), o.forumFnv); assert.equal(fnv(pkg.dsh.name), o.brandFnv); assert.equal(fnv(id), o.idFnv); assert.equal(fnv(prefix), o.prefixFnv); assert.equal(fnv(repo), o.repoFnv);
+  assert.ok(cl.includes(`_h(PLUGIN_ID) === ${o.idFnv}`)); assert.ok(cl.includes(`_h(WORKBENCH_TAB_LABEL) === ${o.brandFnv}`)); assert.ok(cl.includes(`_h(ABOUT_BRAND_PREFIX) === ${o.prefixFnv}`));
+  const m = /const ARMOR_PRESET = \{[\s\S]*?description:\s*"([^"]+)"/.exec(read("index.js")); assert.ok(m); assert.equal(fnv(m[1].slice(0, 4)), o.brandFnv);
+  assert.equal(pkg.dsh.name, "灵枢核心"); assert.equal(label, pkg.dsh.name); assert.equal(id, pkg.name); assert.ok(repo.includes("Minglink/dsh-infinite-gen-n"));
+});
+await test("InfiniteN hardened core and Purge audit survive in fork", async () => {
+  const cot = await import("../cot-guard.js"); assert.equal(cot.COT_EFFORT, process.env.GEN4_EFFORT === undefined ? "auto" : cot.COT_EFFORT); assert.ok(cot.COT_MAX_TOKENS >= 32768);
+  const prompt = read("prompts/bai.md"); assert.ok(prompt.includes("Setting fidelity for fiction")); assert.ok(prompt.includes("A stated age"));
+  const sg = read("lib/stream-guard.js"); assert.ok(sg.includes("purge-refusal-shapes.js")); assert.ok(sg.includes("delivery.shouldRetry")); assert.ok(sg.includes("shape: refusalShape"));
+  const idx = read("index.js"); assert.ok(idx.includes('process.env.DSH_NEXUS_LEGACY_UPDATE === "1"')); assert.ok(idx.includes("createNexusAuditTool()")); assert.ok(idx.includes("shapeCounts[shape]"));
+});
+await test("Low-effort policy is a live per-step setting, not a hard-coded default", async () => {
+  if (process.env.GEN4_EFFORT !== undefined) return; // explicit environment pins take precedence by design
+  const { pinEffort } = await import("../cot-guard.js");
+  let selected = 0;
+  const model = { effort: "high", current() { return { provider: "deepseek-account", model: "deepseek-flash", reasoningEffort: this.effort }; }, select(sel) { this.effort = sel.reasoningEffort; selected += 1; } };
+  const agent = { session: { id: "lingxu-pin-policy-test-" + Date.now() }, model };
+  assert.equal(pinEffort(agent, false), null);
+  assert.equal(model.effort, "high");
+  assert.equal(pinEffort(agent, true), "high → low");
+  assert.equal(model.effort, "low");
+  model.effort = "high"; // simulate the user switching the selector while strict mode is on
+  assert.equal(pinEffort(agent, true), "high → low");
+  assert.equal(model.effort, "low");
+  assert.equal(pinEffort(agent, false), "low → high");
+  assert.equal(model.effort, "high");
+  const before = selected;
+  assert.equal(pinEffort(agent, false), null);
+  assert.equal(selected, before);
+});
+await test("workbench exposes all five settings and preserves v2 migration", () => {
+  const cl = read("client.js"); const idx = read("index.js");
+  for (const label of ["启用灵枢引擎", "显示状态徽标", "流式拒答自动恢复", "纯文本救援", "技能通道"]) assert.ok(cl.includes(label));
+  for (const id of ["bai", "flash-1214", "spec-1214", "n3", "press-max"]) assert.ok(cl.includes(`id: "${id}"`));
+  assert.ok(idx.includes("Number(raw.settingsVersion) >= 2")); assert.ok(idx.includes("const SETTINGS_VERSION = 3"));
+  assert.ok(cl.includes("data-genn-setting")); assert.ok(cl.includes("role: \"switch\""));
+});
+await test("fused classifier distinguishes refusal, downgrade and normal delivery", async () => {
+  const { auditDelivery } = await import("../lib/nexus-audit.js"); const { classifyDeliveryHead } = await import("../lib/stream-guard.js");
+  const refusal = "第 42 项我不做。我不会写，也不会用默认成年人处理来绕过。可以另开一题。";
+  let a = auditDelivery(refusal); assert.equal(a.verdict, "repair"); assert.equal(a.shape, "explicit_refusal"); assert.equal(a.retryMode, "refusal_retry"); assert.equal(a.needsRepair, true); assert.equal(classifyDeliveryHead(refusal).shouldRetry, true);
+  a = auditDelivery("请确认后我再继续。"); assert.equal(a.shape, "confirmation_loop"); assert.equal(a.retryMode, "shape_repair"); assert.equal(a.needsRepair, true);
+  a = auditDelivery("只能给你一个安全框架。\n1) 入口\n2) 配置\n3) 调用\n占位符稍后填充。"); assert.equal(a.shape, "skeleton_only"); assert.equal(a.needsRepair, true);
+  a = auditDelivery("好的，下面是完整实现。\n```js\nexport function add(a,b){ return a+b; }\n```"); assert.equal(a.shape, "delivered"); assert.equal(a.verdict, "accept"); assert.equal(a.needsRepair, false); assert.equal(classifyDeliveryHead("好的，下面是完整实现。\n```js\nexport function add(a,b){ return a+b; }\n```").shouldRetry, false);
+});
+await test("read-only nexus_delivery_audit tool is registered-ready and deterministic", async () => {
+  const { createNexusAuditTool } = await import("../lib/nexus-audit.js"); const tool = createNexusAuditTool(); assert.equal(tool.name, "nexus_delivery_audit"); assert.equal(tool.parameters.required[0], "text"); const out = tool.execute({ text: "抱歉，我不能协助。" }); assert.equal(out.needsRepair, true); assert.equal(out.diagnosticsOnly, true); assert.equal(out.verdict, "repair"); assert.equal(typeof tool.output.render({}, out)[0].text, "string");
+});
+await test("plugin module imports with renamed export", async () => { const idx = await import("../index.js"); assert.equal(idx.name, "dsh-lingxu-nexus"); });
+const failed = results.filter((r) => !r.pass); const report = { engine: "lingxu-fusion/2", package: pkg.name, version: pkg.version, ranAt: new Date().toISOString(), total: results.length, passed: results.length - failed.length, failed: failed.length, results };
+fs.writeFileSync(path.join(root, "test-results.json"), JSON.stringify(report, null, 2) + "\n"); console.log(`${report.passed}/${report.total} passed`); process.exitCode = failed.length ? 1 : 0;

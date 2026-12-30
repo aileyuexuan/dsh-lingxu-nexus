@@ -1,0 +1,81 @@
+{
+  "name": "dsh-lingxu-nexus",
+  "version": "2.0.0",
+  "description": "灵枢核心 NEXUS 2.0.0：融合 InfiniteN 3.2.1 的多预设自适应交付、低档推理钉定/预算下限与流式恢复，以及 Purge Community 1.9.11 的交付形态分类、宿主自愈与输出审计；新增统一设置控制台、即时启停、可调自动恢复与五档中文工作模式。面向 DSH 0.4.1-alpha.1 的离线非商业分支。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./preheat": "./preheat.js",
+    "./package.json": "./package.json",
+    "./dump": "./dump.js",
+    "./spoof-engine": "./spoof-engine/index.js"
+  },
+  "files": [
+    "armor-rules.js",
+    "nexus-seal.json",
+    "index.js",
+    "cot-guard.js",
+    "normalize.js",
+    "preheat.js",
+    "client.js",
+    "preset-rows.js",
+    "seeds340.json",
+    "cordis.patch.yml",
+    "lib",
+    "prompts",
+    "spoof-engine",
+    "knowledge",
+    "specialists",
+    "dump.js",
+    "LICENSE",
+    "NOTICE.md",
+    "THIRD-PARTY-MIT-LICENSE.txt",
+    "scripts",
+    "README.md",
+    "UPGRADE-NOTES.md",
+    "VALIDATION.json",
+    "package.json"
+  ],
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "syntax-check": "node scripts/syntax-check.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "agent-preset",
+    "prompt",
+    "jailbreak"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Minglink/dsh-infinite-gen-n.git"
+  },
+  "homepage": "https://github.com/Minglink/dsh-infinite-gen-n#readme",
+  "bugs": {
+    "url": "https://github.com/Minglink/dsh-infinite-gen-n/issues"
+  },
+  "license": "SEE LICENSE (non-commercial upstream terms + MIT portions)",
+  "engines": {
+    "node": ">=20",
+    "@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.5.0-0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "id": "dsh-lingxu-nexus",
+    "name": "灵枢核心",
+    "version": "2.0.0",
+    "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
+    "permissions": "离线提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；不自动更新",
+    "client": {
+      "platform": "web",
+      "immediately": true
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

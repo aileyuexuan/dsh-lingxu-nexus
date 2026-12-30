@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "package": "dsh-lingxu-nexus",
+  "version": "2.0.0",
+  "engine": "lingxu-fusion/2",
+  "targetHost": "DSH 0.4.1-alpha.1",
+  "environment": "isolated portable clone D:\\DSH\\DSH-041-alpha1-Portable-Lingxu; source clones were not modified",
+  "sources": {
+    "infiniteN": "dsh-infinite-gen-n 3.2.1",
+    "purgeCommunity": "dsh-purge-community 1.9.11",
+    "vendoredUpstreamInstallersAreNotTheValidationPath": true
+  },
+  "offline": {
+    "unitTests": { "passed": 8, "total": 8 },
+    "javascriptSyntaxFiles": { "passed": 77, "total": 77 },
+    "scope": "renamed identity and derived seals, dynamic effort pin policy, workbench controls/migration, fused delivery shapes, read-only audit tool, ESM import",
+    "notClaimed": "unit tests do not replace live model-quality evaluation"
+  },
+  "liveHost": {
+    "pluginVersionReported": "2.0.0",
+    "implementationRevision": "20261231-lingxu-fusion-2.0.0",
+    "hostVersionReported": "0.4.1-alpha.1",
+    "presetDeclarations": { "succeeded": 8, "ok": true },
+    "globalPrompt": { "variant": "bai", "mainPromptChars": 34406, "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e" },
+    "workbench": {
+      "accessibilityToggleLabels": 5,
+      "modesShown": ["bai", "flash-1214", "spec-1214", "n3", "press-max"],
+      "apiAndUiRoundTripAssertions": { "passed": 17, "total": 17 },
+      "coverage": ["v2 migration preserves explicit global scope", "mode change", "scope change", "badge visibility", "fixed Low / follow UI persistence", "autoRecover master switch disables offRescue", "skill channel", "enable/disable", "final UI screenshot inspected"]
+    },
+    "finalRuntimeProbe": {
+      "context": "four short Chinese probe turns in one new clone-native session; replies observed in real workbench DOM; trace read under clone Home",
+      "lowEnabled": {
+        "initialSelector": "High",
+        "trace": ["cot-effort high → low", "cot-budget max_tokens → 32768"],
+        "uiAfterReply": "Low",
+        "reply": "连接正常。"
+      },
+      "lowSwitchedOff": {
+        "setting": "lowDefault=false (follow UI)",
+        "trace": ["cot-effort low → high"],
+        "uiAfterReply": "High",
+        "reply": "再次正常。"
+      },
+      "enginePaused": {
+        "uiBadge": "灵枢核心 · 已暂停",
+        "reply": "暂停正常。",
+        "traceLinesAdded": 0,
+        "streamGuardCallsBefore": 3,
+        "streamGuardCallsAfter": 3
+      },
+      "engineReenabled": {
+        "setting": "enabled=true, lowDefault=true, scope=global",
+        "trace": ["main-text bai 34406", "global-system-prompt assembly observed", "cot-effort high → low"],
+        "uiAfterReply": "Low",
+        "badge": "灵枢核心 · 全部会话",
+        "reply": "恢复完成。"
+      }
+    },
+    "postDeploySettings": { "enabled": true, "autoRecover": true, "showBadge": true, "scope": "global", "variant": "bai", "lowDefault": true, "offRescue": false, "skillChannel": false, "sealedDesktop": false }
+  },
+  "limits": [
+    "No claim that any model or server will always obey a prompt; refusal retries only act on observed structural output.",
+    "Live probes verified wiring, opt-in/opt-out and real generation on short benign prompts, not long-form refusal recovery or accuracy across every mode.",
+    "Skeleton/downgrade classification can mislabel unusually thin but legitimate answers.",
+    "No raw user conversation or generated story is included in the release archive.",
+    "Host APIs are verified only on DSH 0.4.1-alpha.1; upstream installer scripts are retained as audit/compatibility material and are not used by the release path."
+  ]
+}
