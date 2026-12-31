@@ -11,7 +11,6 @@ DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式�
 | 安装来源 | 粘贴内容 | 说明 |
 |---|---|---|
 | **在线安装包（推荐）** | `https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.3.4.tgz` | 公开 HTTPS 直链，DSH 会识别为「压缩包」。 |
-| **本地文件** | `D:\你的下载目录\dsh-lingxu-nexus-2.3.4.tgz` | 从[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)下载后，填该文件的绝对路径。 |
 | **GitHub 仓库** | `https://github.com/aileyuexuan/dsh-lingxu-nexus` | 需要本机能访问 GitHub Git 服务；同样由「添加插件」直接识别。 |
 
 安装成功后点「立即启用」（或关闭弹窗后刷新插件列表），侧栏出现「灵枢核心」即可使用。升级到新版本时，可在插件详情中卸载后重新安装，或直接使用已安装版本的「更新」页。
