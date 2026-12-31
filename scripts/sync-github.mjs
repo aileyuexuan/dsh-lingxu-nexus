@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Push-main synchronizer for the private Lingxu Nexus release repository.
+// Push-main synchronizer for the public Lingxu Nexus release repository.
 // Runtime plugin code is offline; this maintenance helper only responds to an explicit git commit.
 import fs from "node:fs";
 import path from "node:path";
@@ -56,7 +56,7 @@ async function main() {
   const remote = git(["remote", "get-url", "origin"]).stdout?.trim();
   const base = { at: new Date().toISOString(), branch: current || null, commit: head || null, remote: redact(remote || null) };
   if (!head || current !== branch || remote !== expectedRemote) {
-    const reason = !head ? "no commit yet" : current !== branch ? `branch is ${current || "detached"}, only ${branch} auto-syncs` : "origin is not the expected private repository";
+    const reason = !head ? "no commit yet" : current !== branch ? `branch is ${current || "detached"}, only ${branch} auto-syncs` : "origin is not the expected public repository";
     record(fromHook ? "INFO" : "ERROR", `sync skipped: ${reason}`);
     if (!fromHook) saveState({ ...base, ok: false, skipped: true, reason });
     return fromHook ? 0 : 2;

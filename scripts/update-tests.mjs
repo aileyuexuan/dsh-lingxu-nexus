@@ -66,7 +66,7 @@ function releaseFixture(version = "9.9.9") {
   };
   return state;
 }
-function oldInstall(tmp, version = "2.1.1") {
+function oldInstall(tmp, version = "2.2.1") {
   const root = path.join(tmp, "installed", "dsh-lingxu-nexus");
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "dsh-lingxu-nexus", version, dsh: { id: "dsh-lingxu-nexus", version } }));
@@ -101,12 +101,12 @@ export async function runUpdateTests(test, { read, root }) {
       assert.equal(seen[0].auth, "Bearer " + token); assert.equal(seen[1].auth, ""); assert.ok(seen[1].url.startsWith("https://objects.githubusercontent.com/"));
       for (const bad of ["http://api.github.com/repos/aileyuexuan/dsh-lingxu-nexus/releases", "https://evil.example/asset", "https://api.github.com.evil.example/asset", "https://api.github.com:8443/asset", "file:///etc/passwd"]) await assert.rejects(() => u.fetchGithubBuffer(bad, { token, fetchImpl: () => { throw new Error("must not fetch"); } }), (e) => e.code === "untrusted-update-host");
       await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { token, fetchImpl: async () => new Response(null, { status: 302, headers: { location: "https://evil.example/x" } }) }), (e) => e.code === "untrusted-update-host");
-      for (const [status, code] of [[401, "auth-rejected"], [403, "auth-forbidden"], [404, "repository-or-asset-not-found"], [429, "rate-limited"], [500, "github-http-500"]]) await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { token, fetchImpl: async () => new Response("{}", { status }) }), (e) => e.code === code);
-      await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { fetchImpl: async () => new Response("{}", { status: 404 }) }), (e) => e.code === "auth-required");
+      for (const [status, code] of [[401, "auth-rejected"], [403, "rate-limited"], [404, "release-not-found"], [429, "rate-limited"], [500, "github-http-500"]]) await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { token, fetchImpl: async () => new Response("{}", { status }) }), (e) => e.code === code);
+      await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { fetchImpl: async () => new Response("{}", { status: 404 }) }), (e) => e.code === "release-not-found");
       await assert.rejects(() => u.fetchGithubBuffer("https://api.github.com/releases", { fetchImpl: async () => new Response("123456", { status: 200, headers: { "content-length": "6" } }), maxBytes: 3 }), (e) => e.code === "asset-too-large");
     });
 
-    await test("private credential setup never echoes a token; env wins and clearing is local", async () => {
+    await test("optional credential setup never echoes a token; env wins and clearing is local", async () => {
       const home = tempHome(), token = "github_pat_fixture_1234567890_SECRET"; assert.deepEqual(u.authState({ home, env: {} }), { configured: false, mode: "none", canClearStored: false });
       const saved = u.saveAuthToken(token, { home }); assert.deepEqual(saved, { configured: true, mode: "stored", canClearStored: true }); assert.ok(!JSON.stringify(saved).includes(token));
       const file = path.join(u.stateDir(home), "update-credential.json"); assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).token, token); assert.ok(!JSON.stringify(u.authState({ home, env: {} })).includes(token));
@@ -118,10 +118,13 @@ export async function runUpdateTests(test, { read, root }) {
     await test("update check talks to the owned Releases API, maps no-release/auth failures and caches only successful results", async () => {
       const home = tempHome(), token = "github_pat_fixture_1234567890_SECRET", fake = releaseFixture(); u.resetReleaseCache();
       let info = await u.checkUpdate({ fresh: true, home, env: { LINGXU_GITHUB_TOKEN: token }, fetchImpl: fake.fetchImpl, now: 1000 });
-      assert.equal(info.ok, true); assert.equal(info.source, "github-release"); assert.equal(info.currentVersion, JSON.parse(read("package.json")).version); assert.equal(info.latestVersion, "9.9.9"); assert.equal(info.hasUpdate, true); assert.equal(info.canInstallAutomatically, true); assert.equal(info.release.assetName, fake.assetName); assert.equal(info.preferences.autoInstall, false); assert.equal(info.auth.mode, "env"); assert.equal(fake.calls.length, 1); assert.equal(fake.calls[0].headers.authorization, "Bearer " + token);
+        assert.equal(info.ok, true); assert.equal(info.source, "github-release"); assert.equal(info.visibility, "public"); assert.equal(info.access, "anonymous"); assert.equal(info.currentVersion, JSON.parse(read("package.json")).version); assert.equal(info.latestVersion, "9.9.9"); assert.equal(info.hasUpdate, true); assert.equal(info.canInstallAutomatically, true); assert.equal(info.release.assetName, fake.assetName); assert.equal(info.preferences.autoInstall, false); assert.equal(info.auth.mode, "env"); assert.equal(fake.calls.length, 1); assert.equal(fake.calls[0].headers.authorization, "Bearer " + token);
       info = await u.checkUpdate({ home, env: { LINGXU_GITHUB_TOKEN: token }, fetchImpl: fake.fetchImpl, now: 2000 }); assert.equal(info.cached, true); assert.equal(fake.calls.length, 1); assert.ok(!JSON.stringify(info).includes(token));
+      u.resetReleaseCache(); const anonymous = releaseFixture();
+      const publicInfo = await u.checkUpdate({ fresh: true, home, env: {}, fetchImpl: anonymous.fetchImpl, now: 2500 });
+      assert.equal(publicInfo.ok, true); assert.equal(publicInfo.visibility, "public"); assert.equal(publicInfo.auth.mode, "none"); assert.equal(anonymous.calls[0].headers.authorization, undefined, "public checks must not require or send a credential");
       const empty = async () => new Response("[]", { status: 200 }); info = await u.checkUpdate({ fresh: true, home, env: {}, fetchImpl: empty, now: 3000 }); assert.equal(info.ok, true); assert.equal(info.noPublishedReleases, true); assert.equal(info.hasUpdate, false);
-      info = await u.checkUpdate({ fresh: true, home, env: {}, fetchImpl: async () => new Response("{}", { status: 404 }), now: 4000 }); assert.equal(info.ok, false); assert.equal(info.error, "auth-required"); assert.equal(info.hasUpdate, false);
+      info = await u.checkUpdate({ fresh: true, home, env: {}, fetchImpl: async () => new Response("{}", { status: 404 }), now: 4000 }); assert.equal(info.ok, false); assert.equal(info.error, "release-not-found"); assert.equal(info.hasUpdate, false); assert.ok(!info.message.includes("私有"));
       info = await u.checkUpdate({ fresh: true, home, env: { LINGXU_GITHUB_TOKEN: token }, fetchImpl: async () => new Response("{}", { status: 401 }), now: 5000 }); assert.equal(info.ok, false); assert.equal(info.error, "auth-rejected");
       info = await u.checkUpdate({ fresh: true, home, env: {}, fetchImpl: async () => new Response("not-json", { status: 200 }), now: 6000 }); assert.equal(info.ok, false); assert.equal(info.error, "invalid-github-response");
     });
@@ -142,7 +145,7 @@ export async function runUpdateTests(test, { read, root }) {
     await test("verified update stages, verifies, backs up and swaps only after every gate passes", async () => {
       const home = tempHome(), root = oldInstall(tempHome()), fake = releaseFixture(), trace = []; u.resetReleaseCache();
       const info = await u.applyUpdate({ home, env: {}, fetchImpl: fake.fetchImpl, installRoot: root, now: () => 1760000000000, trace: (ev, detail) => trace.push([ev, detail]) });
-      assert.equal(info.ok, true, JSON.stringify(info)); assert.equal(info.applied, true); assert.equal(info.updatedFrom, JSON.parse(read("package.json")).version); assert.equal(info.version, "9.9.9"); assert.equal(info.restartRequired, true); assert.equal(info.sha256, hash(fake.tgz));
+      assert.equal(info.ok, true, JSON.stringify(info)); assert.equal(info.applied, true); assert.equal(info.updatedFrom, u.localVersion()); assert.equal(info.version, "9.9.9"); assert.equal(info.restartRequired, true); assert.equal(info.sha256, hash(fake.tgz));
       assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version, "9.9.9"); assert.equal(fs.existsSync(path.join(root, "old-only.txt")), false);
       const backup = path.join(u.stateDir(home), "backups", info.backup); assert.equal(fs.readFileSync(path.join(backup, "old-only.txt"), "utf8"), "KEEP-OLD-INSTALLATION"); assert.equal(hash(fs.readFileSync(path.join(u.stateDir(home), "downloads", "v9.9.9", fake.assetName))), hash(fake.tgz));
       assert.ok(trace.some(([e]) => e === "update-verify") && trace.some(([e]) => e === "update-installed")); assert.equal(fake.calls.length, 3, "one listing and two authorized asset requests");
@@ -197,18 +200,38 @@ export async function runUpdateTests(test, { read, root }) {
       const autoHome = tempHome(); u.writePreferences({ autoCheck: true, autoInstall: true, intervalHours: 1 }, { home: autoHome }); let autoApplied = false;
       stop = u.startUpdateScheduler({ home: autoHome, initialDelayMs: 1, intervalMs: 100000, check: async () => result, apply: async (opts) => { autoApplied = opts.version === "9.9.9"; return { ok: true, applied: true, version: "9.9.9", restartRequired: true }; } });
       for (let i = 0; i < 20 && !fs.existsSync(path.join(u.stateDir(autoHome), "update-status.json")); i += 1) await pause(10); stop(); status = u.readUpdateStatus(autoHome); assert.equal(autoApplied, true); assert.equal(status.autoInstall.ok, true); assert.equal(status.autoInstall.applied, true); assert.equal(status.autoInstall.restartRequired, true);
+      const realHome = tempHome(); let seenNow; u.resetReleaseCache(); const realFake = releaseFixture();
+      stop = u.startUpdateScheduler({ home: realHome, env: {}, fetchImpl: realFake.fetchImpl, initialDelayMs: 1, intervalMs: 100000 });
+      for (let i = 0; i < 200 && !fs.existsSync(path.join(u.stateDir(realHome), "update-status.json")); i += 1) await pause(10);
+      stop(); status = u.readUpdateStatus(realHome);
+      assert.equal(status.ok, true, JSON.stringify(status)); assert.equal(status.error, "", "the default check must receive a numeric timestamp"); assert.equal(status.latestVersion, "9.9.9"); assert.ok(Number.isFinite(Date.parse(status.lastCheckedAt)));
     });
 
     await test("host wiring exposes managed update operations and keeps the legacy update route as an alias only", async () => {
       const idx = read("index.js"), routes = read("lib/web-routes.js"), cl = read("client.js");
       assert.ok(idx.includes('from "./lib/nexus-release.js"') && idx.includes("startUpdateScheduler({") && idx.includes("ctx.effect(() => stopUpdate"));
+      // An upgraded host may still have a recent failed status written by an
+      // older build. It must not suppress the first real check in 2.2.1.
+      let stop;
+      const retryHome = tempHome(); u.writePreferences({ autoCheck: true, autoInstall: false, intervalHours: 6 }, { home: retryHome });
+      fs.writeFileSync(path.join(u.stateDir(retryHome), "update-status.json"), JSON.stringify({ lastCheckedAt: new Date().toISOString(), ok: false, error: "scheduler-error", message: "Invalid time value" }));
+      let retried = 0;
+      stop = u.startUpdateScheduler({ home: retryHome, initialDelayMs: 1, intervalMs: 100000, check: async () => { retried += 1; return { ok: true, currentVersion: "2.2.1", latestVersion: "2.2.1", hasUpdate: false, message: "already current" }; } });
+      for (let i = 0; i < 30 && !retried; i += 1) await pause(10); stop();
+      assert.equal(retried, 1, "historical failed status must not block the first automatic check"); assert.equal(u.readUpdateStatus(retryHome).ok, true);
+      // A successful recent check still honors the configured cadence.
+      await pause(12);
+      stop = u.startUpdateScheduler({ home: retryHome, initialDelayMs: 1, intervalMs: 100000, check: async () => { retried += 1; return { ok: true }; } });
+      await pause(24); stop(); assert.equal(retried, 1, "successful recent check remains cached for its interval");
       for (const t of ["DSH_NEXUS_LEGACY_UPDATE", "official-update.wscript", "plugin-updater.js"]) assert.ok(!idx.includes(t), t);
       for (const t of ['path: "/genn/release-info"', 'path: "/genn/update-check"', 'from "./nexus-release.js"', 'await applyUpdate({ version:', 'writePreferences(', 'saveAuthToken(', 'clearAuthToken(', 'authState()']) assert.ok(routes.includes(t), t);
       for (const t of ['op === "preferences"', 'op === "auth"', 'op === "apply"', 'op === "check"', 'authSaved: true', 'saved: true']) assert.ok(routes.includes(t), t);
-      for (const t of ['function UpdateTab(props)', 'data-genn-update-check', 'data-genn-update-apply', 'data-genn-update-pref', 'data-genn-update-token', 'data-genn-update-token-clear', 'data-genn-update-interval', 'data-genn-auth-state', '自动更新通道', '发现可安装的新版本', '重启 DSH 后生效', 'SHA256SUMS.txt']) assert.ok(cl.includes(t), t);
+      const updateUi = cl.slice(cl.indexOf("function UpdateTab(props)"), cl.indexOf("/* Skills Tab", cl.indexOf("function UpdateTab(props)")));
+      for (const t of ['function UpdateTab(props)', 'genn-update-simple', 'data-genn-update-check', 'data-genn-update-apply', 'data-genn-update-pref', 'data-genn-update-interval', 'genn-us-notes', '自动检查更新', '自动安装更新', '已校验并安装，重启 DSH 后生效', 'SHA256SUMS.txt', 'data-genn-my-link']) assert.ok(cl.includes(t), t);
+      for (const t of ['data-genn-update-token', 'data-genn-auth-state', '私有仓库访问', '访问令牌', 'GitHub · Private', '我的发布仓库']) assert.ok(!updateUi.includes(t), "public compact update UI must not expose: " + t);
       assert.ok(!cl.includes("本地清单") && !cl.includes("手动更新") && !cl.includes("升级 v"), "obsolete static-manual update copy must be gone");
-      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.ok(manifest.history[0].changes.some((s) => s.includes("SHA-256")));
-      for (const t of ["op: \"apply\"", "autoInstall", "data-genn-update-pref\": \"autoInstall\"", "data-genn-update-token\": \"1\""]) assert.ok(cl.includes(t), t);
+      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history.map((entry) => entry.version).join(","), "2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
+      for (const t of ["op: \"apply\"", "autoInstall", "data-genn-update-pref\": \"autoInstall\""]) assert.ok(cl.includes(t), t);
     });
 
     await test("release publisher validates local bytes, uploads to a draft, reads back digests, then publishes idempotently", async () => {

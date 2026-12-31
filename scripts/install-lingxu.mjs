@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fresh-install helper for DSH users. Works offline from a downloaded/cloned verified archive,
-// or fetches the latest stable asset from the owned GitHub Releases channel with a private-repo token.
+// or fetches the latest stable asset anonymously from the public GitHub Releases channel.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -97,7 +97,7 @@ export async function installLingxu({ dshHome, profile = "desktop", archivePath 
     if (fromRelease !== "latest") throw new Error("Only the latest stable release can be fetched automatically.");
     let r;
     try { r = (await release.listReleases({ home: work, env, fetchImpl }))[0]; }
-    catch (e) { throw new Error(`Could not read the release channel (${e.code || "update-error"}): ${e.message || "no details"}. Set LINGXU_GITHUB_TOKEN for a private repository.`); }
+    catch (e) { throw new Error(`Could not read the release channel (${e.code || "update-error"}): ${e.message || "no details"}. Check the public repository or network connection.`); }
     if (!r) throw new Error("The owned repository has no published stable release yet.");
     const jar = path.join(work, "channel"); fs.mkdirSync(jar, { recursive: true });
     archive = path.join(jar, r.packageAsset.name); sums = path.join(jar, r.checksumAsset.name); expectedVersion = r.version; expectedDigest = r.packageAsset.digest || "";

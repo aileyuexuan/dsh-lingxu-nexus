@@ -1,116 +1,93 @@
 {
-  "schema": 3,
+  "schema": 4,
   "package": "dsh-lingxu-nexus",
-  "version": "2.1.1",
+  "version": "2.2.1",
   "engine": "lingxu-fusion/2",
   "targetHost": "DSH 0.4.1-alpha.1 desktop / portable web host",
   "environment": "isolated portable clone and disposable test DSH homes; original production portable installs were not modified",
   "sources": {
-    "infiniteN": "dsh-infinite-gen-n 3.2.1",
-    "purgeCommunity": "dsh-purge-community 1.9.11",
-    "note": "Required upstream attribution and licences stay in NOTICE.md and THIRD-PARTY-MIT-LICENSE.txt. This is an independent package, not a redistribution of either upstream installer."
+    "retention": "Required upstream attribution and licences stay in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and inside the plugin About panel. The project README describes only this independent plugin and its supported hosts."
   },
   "offline": {
-    "context": "final 2.1.1 source tree after rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub",
+    "context": "final 2.2.1 source tree after rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub; added regression requires a retry after a recent failed scheduler status and preserves cadence after a successful status",
     "unitTests": { "passed": 26, "total": 26 },
     "javascriptSyntaxFiles": { "passed": 83, "total": 83 },
     "scope": [
-      "identity, version and derived seals; dynamic Low policy; configuration migration; settings layout and fold contract",
-      "owned GitHub Releases API mapping; strict stable version and preference validation",
+      "identity, version, derived seals; dynamic Low policy; configuration migration; settings layout, compact mode row, embedded host status and fold contract",
+      "owned public GitHub Releases mapping; stable version, preference and scheduler clock validation",
       "HTTPS host allow-list and redirect checks without forwarding authorization to asset hosts",
-      "local credential handling without response echo; environment precedence and explicit removal",
-      "release discovery caching only successful responses; authentication and malformed-response errors",
+      "optional legacy credential handling without response echo; public release requests work with no credential",
+      "release discovery caching only successful responses; authentication, rate-limit and malformed-response errors",
       "strict checksum parsing and bounded gzip/tar validation against traversal, duplicate, link and oversized member cases",
       "verified staging, backup and swap; asset and archive digest, size, identity failures leave installed files unchanged",
       "post-copy verification failure restores old bytes; successful updates retain only newest three backups",
       "scheduler auto-check and explicit opt-in auto-install behaviour with injected clocks and operations",
-      "root plugin wiring for managed operations and compatibility alias; no old upstream update runtime",
+      "root wiring for managed operations, scheduler lifecycle and compatibility alias; no upstream update runtime",
       "release publisher validates bytes, stages draft, reads back uploaded digests and publishes idempotently",
       "fresh installer requires explicit DSH Home, rejects token CLI arguments, preserves unrelated bundles, rolls back failed registration and downloads verified owned assets",
       "plugin ESM import and renamed export"
     ],
     "doesNotClaim": "Offline checks are not a substitute for real GitHub, running UI or model-quality evaluation."
   },
-  "liveChannel": {
-    "releasePreparedBeforeDocumentationFreeze": "v2.1.0",
-    "publication": {
-      "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
-      "visibility": "private",
-      "tag": "v2.1.0",
-      "releaseId": 504798536,
-      "draft": false,
-      "prerelease": false,
-      "publishedAt": "2026-12-31T02:13:36Z",
-      "assetArchiveBytes": 730908,
-      "assetArchiveSha256": "2182e3758f928dd28f105df7c1811d9eda2b6fdc38a59301cb7aaf4d70c3c170",
-      "checksumsBytes": 93,
-      "checksumsSha256": "3ec59af14d2b2ee5de83ade28e1065032f1fc0f8bbc5546c15215cf436749175",
-      "readBackVerified": true,
-      "note": "This first private release was the real remote used for channel verification. Final 2.1.1 is a separate metadata/documentation release; immutable older assets are not rewritten."
-    },
-    "realRemoteCheck": {
-      "transport": "real HTTPS via lib/nexus-release.js fetch; owner token supplied only in process memory",
-      "withoutCredential": { "ok": false, "error": "auth-required", "messageMentionsPrivateRepository": true },
-      "withCredential": {
-        "ok": true, "source": "github-release", "remoteChecked": true, "currentVersion": "2.1.0", "latestVersion": "2.1.0", "hasUpdate": false, "upToDate": true, "authMode": "env", "updateMode": "managed", "repositoryNotesMatchOwnRelease": true
-      }
-    },
-    "realInstallerAgainstRelease": {
-      "fixture": "new isolated DSH Home seeded from the actual 2.0.3 archive, with an unrelated profile dependency and bundle preserved",
-      "command": "node scripts/install-lingxu.mjs --dsh-home <fixture DSH_HOME> --profile desktop --release latest",
-      "exitCode": 0,
-      "downloadedFrom": "private GitHub Release assets, not a local archive",
-      "installedVersion": "2.1.0",
-      "channel": "github-releases",
-      "archiveSha256": "2182e3758f928dd28f105df7c1811d9eda2b6fdc38a59301cb7aaf4d70c3c170",
-      "restartRequired": true,
-      "registrationUpdated": true,
-      "backupRecorded": true,
-      "unrelatedProfileEntriesPreserved": true,
-      "appliedCoreIndexSha256": "43c92c9578d5c6947aa5cbb31a81c7d26030eb47d22100677b210df27e3a23dc",
-      "backupStartedFromVersion": "2.0.3"
+  "livePublicChannel": {
+    "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
+    "visibility": "public",
+    "transport": "real anonymous HTTPS from the running isolated v2.2.0 clone; no GitHub token was supplied to the browser, clone process or update backend",
+    "discovery": {
+      "ok": true,
+      "source": "github-release",
+      "currentVersion": "2.2.0",
+      "latestVersionObserved": "2.1.1",
+      "installedNewer": true,
+      "remoteChecked": true,
+      "access": "anonymous",
+      "authMode": "none",
+      "ownReleaseNotesRead": true
     },
     "realBrowserUi": {
-      "host": "isolated DSH Portable 0.4.1 alpha clone; real same-origin update routes called by running Lingxu workbench",
-      "testedPackage": "2.1.0 release candidate exercising the managed update implementation also shipped in 2.1.1",
-      "testedAt": "2026-12-31T02:19:13.949Z",
-      "assertions": { "passed": 27, "total": 27 },
-      "pageStates": ["unauthenticated private warning", "stored local credential configured", "latest formal release reported", "credential removed and unauthenticated again"],
+      "host": "isolated DSH Portable 0.4.1 alpha clone running final v2.2.0",
+      "testedAt": "2026-12-31T02:35:00Z",
+      "assertions": { "passed": 20, "total": 20 },
       "observations": [
-        "Before token entry, clicking check reports the private repository needs a reading credential rather than claiming up-to-date.",
-        "A token typed into the password field was accepted by the actual UI, stored as local credential mode under the clone state directory, and the input was cleared.",
-        "Authenticated check returned the real owned release v2.1.0; UI showed current/latest 2.1.0, a current check time and no legacy release text.",
-        "Outbound repository, releases and commits links stay on github.com/aileyuexuan/dsh-lingxu-nexus.",
-        "Clicking autoCheck wrote false then true to backend preferences; interval selection wrote 12 then restored 6; autoInstall opt-in wrote true then restored false. Final preferences: autoCheck=true, autoInstall=false, intervalHours=6.",
-        "A second manual fresh check succeeded using the locally stored private credential.",
-        "Observed browser requests for these operations stayed on the clone same-origin local route; browser sent no GitHub Authorization header and no response exposed the token.",
-        "Clicking remove cleared the local credential file and returned the UI to unauthenticated.",
-        "No uncaught browser exception during the flow; light and dark screenshots visually inspected. Dark surface text measured rgb(249,250,251) on rgb(44,44,46)."
+        "The compact update tab uses two cards in the familiar release-page arrangement: installed version badge, check button and two opt-in switches above the official release title, assets, notes and links.",
+        "No password field, token prompt, private-repository warning or legacy project release appears in the update UI; exactly two native checkbox inputs and one manual check button are present.",
+        "All four external links stay on github.com/aileyuexuan/dsh-lingxu-nexus, including that repository's Releases page and its direct tgz and SHA256SUMS.txt assets.",
+        "A manual check used only the clone's same-origin /genn/release-info route. Backend anonymously discovered the public release; browser sent no GitHub credential.",
+        "Clicking the auto-check, interval and automatic-install controls persisted their real backend values. Safe defaults were restored: autoCheck=true, autoInstall=false, intervalHours=6.",
+        "Light, dark and 580px width layouts were captured; no uncaught UI exception occurred."
       ],
-      "limits": "This browser run tested an up-to-date terminal state. Actual release publication and the post-publication update path are recorded in delivery verification notes, not retroactively claimed as pre-publication assertions."
+      "limits": "This runtime run verified anonymous discovery and the compact interface on the published v2.2.0 code while installed v2.2.0 was newer than the then-current public release v2.1.1. The delivery verification notes additionally record real v2.1.1 → v2.2.0 installation, backup and restart. v2.2.1 changes only scheduler retry gating and release metadata; its offline regression is above, while post-publication verification is recorded in delivery notes and is not claimed as pre-publication evidence."
     }
   },
-  "historicalUiEvidence": {
-    "203": {
-      "browserChecksPassed": 117,
-      "breakdown": { "layoutAndModes": 52, "semanticFold": 12, "settingsControls": 17, "oldOwnReleasePage": 36 },
-      "note": "The 36 checks applied to the superseded read-only page; its UI and legacy update implementation were intentionally replaced in 2.1.x. Layout, folding and settings controls remain in the package."
+  "historicalReleaseEvidence": {
+    "v211": {
+      "note": "The prior private-channel experiment verified real download, SHA-256 verification, backup, swap, restart, installer and publisher mechanics. Its credential-dependent UI was superseded and is not shipped in 2.2.x.",
+      "realUpgradeObserved": "isolated clone v2.1.0 -> v2.1.1 with verified owned assets, automatic backup retained and installed files validated"
     },
-    "202": { "browserChecksPassed": 52, "note": "embedded host status and reduced-height cards introduced" },
-    "201": { "browserChecksPassed": 48, "note": "five equal single-row cards and whole-card selection tint introduced" },
-    "200": { "apiAndUiRoundTripChecksPassed": 17, "note": "original fusion control API and interface round trip" }
+    "v210": {
+      "unitTestsPassed": 26,
+      "browserUiAssertionsPassed": 27,
+      "scope": "real private release discovery, download, checksum, backup and opt-in update mechanics; token UI later removed for public repository"
+    },
+    "v203": {
+      "browserChecksPassed": 117,
+      "breakdown": { "layoutAndModes": 52, "semanticFold": 12, "settingsControls": 17, "oldReadOnlyReleasePage": 36 },
+      "note": "Layout, fold and settings checks remain relevant; the read-only release page was intentionally replaced by real release updates in 2.1.x."
+    },
+    "v202": { "browserChecksPassed": 52, "note": "embedded host status and reduced-height cards introduced" },
+    "v201": { "browserChecksPassed": 48, "note": "five equal single-row cards and whole-card selection tint introduced" },
+    "v200": { "apiAndUiRoundTripChecksPassed": 17, "note": "original fusion control API and interface round trip" }
   },
   "unchangedEngineEvidenceFrom200": {
     "version": "2.0.0",
     "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e",
-    "note": "2.1.x changes the update, installation and release pipeline plus metadata/documentation. Inference, recovery and host strategy derive from the validated 2.0.0 build; long-form model-output probes were not rerun for 2.1.x and are not claimed as new model-quality results."
+    "note": "2.1.x and 2.2.x change release distribution, installation, UI, scheduler robustness and version metadata. Inference, recovery and host strategy derive from the validated 2.0.0 build; long-form model-output probes were not rerun for these releases and are not claimed as new model-quality results."
   },
   "limits": [
     "No claim that a model or server always follows a prompt; recovery depends on observable output structure and can misclassify unusually thin legitimate replies.",
-    "Live browser token testing used a disposable clone and owner credential; the locally stored test token was removed and is not included in the archive, reports or Git.",
-    "Background scheduler behaviour was exercised with controlled clocks and injected operations offline. Auto-install is opt-in and off by default; installation still requires a DSH restart before new code is loaded.",
-    "The private repository permissions are controlled by GitHub account access. Other users need authorized access; the plugin does not change repository visibility.",
+    "Automatic update installation is opt-in and off by default. The updater checks a newer stable release, validates its assets, backs up the installed plugin and rolls back failed swaps; new code takes effect only after restarting DSH.",
+    "The public repository allows anonymous release reads. Publishing new versions still requires the maintainer's GitHub write permission; a user token is neither requested nor stored by the public update UI.",
     "Windows portable DSH 0.4.1-alpha.1 is directly exercised. Other operating systems, terminal-only hosts and mobile hosts are not certified by this evidence.",
-    "Maintainer post-commit delivery synchronization pushes the delivery branch to origin/main. It is independent of users receiving signed-release updates through the plugin."
+    "Maintainer post-commit delivery synchronization pushes the marked delivery branch to origin/main. It is independent of users receiving updates through published GitHub Releases."
   ]
 }

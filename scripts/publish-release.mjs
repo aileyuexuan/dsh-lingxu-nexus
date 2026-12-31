@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Maintainer release publisher: verify local bytes -> draft GitHub Release -> upload -> verify -> publish.
 // Usage: set LINGXU_GITHUB_TOKEN in the environment, then:
-//   node scripts/publish-release.mjs --tgz ../../dist/dsh-lingxu-nexus-2.1.0.tgz
+//   node scripts/publish-release.mjs --tgz ../../dist/dsh-lingxu-nexus-2.2.0.tgz
 // The token is read from the environment and is never printed, persisted or placed in the release.
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +38,7 @@ export function renderReleaseNotes(version, root = PACKAGE_ROOT) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "nexus-release.json"), "utf8"));
   const entry = Array.isArray(manifest.history) ? manifest.history.find((h) => h.version === version) : null;
   if (!entry) throw new Error(`nexus-release.json has no release notes for v${version}.`);
-  return [`## 灵枢核心 NEXUS v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检查并安装；私有仓库需要具有 Contents: Read 权限的 GitHub 凭据。已校验资产后才替换插件，重启 DSH 生效。"].join("\n");
+  return [`## 灵枢核心 NEXUS v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检测并安装，公开仓库可直接访问。下载后校验 GitHub 资产摘要、校验和文件与安装包 SHA-256，备份并替换插件；重启 DSH 生效。"].join("\n");
 }
 
 export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPath, notesPath = "", repo = DEFAULT_REPOSITORY, token = process.env.LINGXU_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "", fetchImpl = globalThis.fetch, log = () => {} } = {}) {

@@ -60,12 +60,12 @@ export async function runInstallerTests(test) {
       const odd = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-install-odd-")); temps.push(odd); fs.mkdirSync(path.join(odd, "profiles", "desktop"), { recursive: true }); fs.writeFileSync(path.join(odd, "profiles", "desktop", "package.json"), "{}"); assert.throws(() => inst.installPreparedPackage({ dshHome: odd, stage: src, version: "9.9.8" }), /Unsupported DSH profile format/);
     });
 
-    await test("installer fetches only the owned GitHub Release assets with a private token, verifies them and installs into the selected DSH Home", async () => {
+    await test("installer fetches only the owned public GitHub Release assets, verifies them and installs into the selected DSH Home", async () => {
       const targetHome = profileFixture(), work = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-install-work-")); temps.push(targetHome, work); const tgz = archiveFor(), assetName = "dsh-lingxu-nexus-9.9.8.tgz", sums = Buffer.from(hash(tgz) + "  " + assetName + "\n");
       const rel = { tag_name: "v9.9.8", name: "v9.9.8", body: "verified release", published_at: "2026-12-31T00:00:00Z", draft: false, prerelease: false, assets: [{ id: 101, name: "SHA256SUMS.txt", size: sums.length, digest: "sha256:" + hash(sums) }, { id: 102, name: assetName, size: tgz.length, digest: "sha256:" + hash(tgz) }] };
       const token = "github_pat_fixture_installer_SECRET_123456", seen = [];
       const fetchImpl = async (url, init = {}) => { const auth = init.headers && init.headers.authorization; seen.push({ url: String(url), auth }); if (auth !== "Bearer " + token) return new Response("{}", { status: 404 }); if (String(url).endsWith("/releases?per_page=30")) return Response.json([rel]); if (String(url).endsWith("/assets/101")) return new Response(sums, { status: 200, headers: { "content-length": String(sums.length) } }); if (String(url).endsWith("/assets/102")) return new Response(tgz, { status: 200, headers: { "content-length": String(tgz.length) } }); return new Response("{}", { status: 404 }); };
-      await assert.rejects(() => inst.installLingxu({ dshHome: targetHome, fromRelease: "latest", env: {}, fetchImpl, workDir: work }), /Could not read the release channel \(auth-required\)/);
+      await assert.rejects(() => inst.installLingxu({ dshHome: targetHome, fromRelease: "latest", env: {}, fetchImpl, workDir: work }), /Could not read the release channel \(release-not-found\)/);
       seen.length = 0;
       const installed = await inst.installLingxu({ dshHome: targetHome, fromRelease: "latest", env: { LINGXU_GITHUB_TOKEN: token }, fetchImpl, workDir: work });
       assert.equal(installed.ok, true); assert.equal(installed.channel, "github-releases"); assert.equal(installed.installedVersion, "9.9.8"); assert.equal(installed.digest, hash(tgz)); assert.equal(JSON.parse(fs.readFileSync(path.join(targetHome, "plugins", "dsh-lingxu-nexus", "package.json"), "utf8")).version, "9.9.8");
