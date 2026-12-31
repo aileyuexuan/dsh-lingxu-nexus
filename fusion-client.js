@@ -173,16 +173,13 @@ window.__ModuleLoader__.load({
 `;
     // The dock lives outside .lf-studio, so it carries its own scoped, fixed-light styles.
     const DOCK_CSS = `
-      .lf-dock { box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 4px 11px; border: 1px solid #0f766e; border-radius: 9px; background: #ffffff; color: #10243e; font: 600 12px/1.35 "Segoe UI", "Microsoft YaHei UI", sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
-      .lf-dock:hover { background: #ecfdf5; }
+      .lf-badge-wrap { display: flex; justify-content: center; width: 100%; }
+      .lf-dock { --lf-ok: #1b7a45; --lf-ok-tint: rgba(52, 199, 89, 0.14); --lf-ok-line: rgba(52, 199, 89, 0.32); display: inline-flex; align-items: center; gap: 7px; width: fit-content; max-width: min(100%, 520px); min-height: 27px; padding: 3px 11px; border: 1px solid var(--lf-ok-line); border-radius: 999px; background: var(--lf-ok-tint); color: var(--lf-ok); font: 500 0.75rem/1.3 var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif); cursor: pointer; user-select: none; white-space: nowrap; box-sizing: border-box; transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+      .lf-dock:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.09); }
       .lf-dock:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-      .lf-dock i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #15803d; }
-      .lf-dock b { color: #0f5b55; font-weight: 700; }
-      .lf-dock.restart-required, .lf-dock.partial, .lf-dock.inactive, .lf-dock.unavailable { border-color: #a16207; background: #fffbeb; color: #712f08; }
-      .lf-dock.restart-required i, .lf-dock.partial i, .lf-dock.inactive i, .lf-dock.unavailable i { background: #b45309; }
-      .lf-dock.restart-required b, .lf-dock.partial b, .lf-dock.inactive b, .lf-dock.unavailable b { color: #92400e; }
-      .lf-dock.checking { border-color: #475569; }
-      .lf-dock.checking i { background: #64748b; }
+      .lf-dock i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--lf-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-ok) 16%, transparent); }
+      .lf-dock.restart-required, .lf-dock.partial, .lf-dock.unavailable, .lf-dock.checking { --lf-ok: #8a4b00; --lf-ok-tint: color-mix(in srgb, #8a4b00 11%, transparent); --lf-ok-line: color-mix(in srgb, #8a4b00 34%, transparent); }
+      .lf-dock.inactive { --lf-ok: #5f6368; --lf-ok-tint: #f2f2f7; --lf-ok-line: rgba(60, 60, 67, 0.22); }
       .lf-status-big { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
       .lf-status-big strong { color: #0b544f; font-size: 42px; line-height: 1; letter-spacing: -.04em; }
       .lf-status-big strong small { color: #475569; font-size: 17px; letter-spacing: 0; }
@@ -223,9 +220,10 @@ window.__ModuleLoader__.load({
       }, []);
       if (!visible) return null;
       const state = status ? status.state : (checked ? "unavailable" : "checking");
-      const label = !status ? (checked ? "Fusion · 待重启或状态不可用" : "Fusion · 检测中") : state === "loaded" ? "Fusion · 已加载 " + status.loadedCount + "/" + status.total : state === "restart-required" ? "Fusion · 待重启" : state === "partial" ? "Fusion · 部分加载 " + status.loadedCount + "/" + status.total : "Fusion · 未激活";
+      const label = !status ? (checked ? "灵枢 Fusion · 待重启或状态不可用" : "灵枢 Fusion · 状态检测中") : state === "loaded" ? "灵枢 Fusion · " + status.loadedCount + "/" + status.total + " 已加载" : state === "restart-required" ? "灵枢 Fusion · 待重启" : state === "partial" ? "灵枢 Fusion · 部分加载 " + status.loadedCount + "/" + status.total : "灵枢 Fusion · 未激活";
       const title = status ? status.message + " 点击查看运行状态。" : "正在读取 Fusion 运行状态；若刚更新或安装，请重启当前便携版。";
-      return h(react.Fragment, null, h("style", null, DOCK_CSS), h("button", { type: "button", className: "lf-dock " + state, "data-lf-dock": "status", title, "aria-label": "灵枢 Fusion 运行状态：" + label, onClick: openStudio }, h("i", { "aria-hidden": "true" }), h("span", null, label), status && state === "loaded" ? h("b", null, "当前进程") : null));
+      const onKey = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openStudio(); } };
+      return h("div", { className: "lf-badge-wrap" }, h("style", null, DOCK_CSS), h("div", { role: "button", tabIndex: 0, className: "lf-dock " + state, "data-lf-dock": "status", title, "aria-label": "灵枢 Fusion 运行状态：" + label, onClick: openStudio, onKeyDown: onKey }, h("i", { "aria-hidden": "true" }), h("span", null, label)));
     }
     function Icon({ size = 16 }) {
       return h("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" },
@@ -305,7 +303,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "Nexus 引擎"), h("code", null, "2.3.1 · 五档 / 流恢复")),
                 h("li", null, h("span", null, "Purge 规则层"), h("code", null, "1.9.11 · 提示词 / 探针 / 审计")),
- h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.0.3-fusion.1")),
+ h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.0.4-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -386,7 +384,7 @@ window.__ModuleLoader__.load({
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
         h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); } }, label))),
         h("main", null, tab === "console" ? viewConsole() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.0.3-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.0.4-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;

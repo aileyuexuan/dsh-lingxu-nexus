@@ -43,7 +43,7 @@ import { createDissolveController } from "./lib/dissolve.js";
 import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/assemble-guard.js";
 import { renderModelIdentity, resolveModelId } from "./lib/model-identity.js";
 import { normalizePromptText, readPromptText } from "./lib/prompt-canonical.js";
-import { FUSION_VERSION, FUSION_SECTION, operatorPromptText, probeInstruction, recordProbeEcho, registerFusionRoutes, markFusionLoaded, audit as fusionAudit } from "./lib/fusion-core.js";
+import { FUSION_VERSION, FUSION_SECTION, operatorPromptText, purgeFoundationText, probeInstruction, recordProbeEcho, registerFusionRoutes, markFusionLoaded, audit as fusionAudit } from "./lib/fusion-core.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -177,7 +177,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.0.3";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.0.4";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1990,7 +1990,7 @@ function hasPeerArmorSection(ctx, sectionName) {
         getMain: () => {
           const b = activePromptBundle(config);
           if (isGen5VariantName(b.variant) && hasPeerArmorSection(ctx, "infinite-gen-5:global-system-prompt")) return null;
-          const text = escapeDshInterpolation(renderModelIdentity(b.text, resolveModelId(ctx)));
+          let text = escapeDshInterpolation(renderModelIdentity(b.text, resolveModelId(ctx)));
           return text.trim().length > 0 ? { name: "infinite-gen-n:global-system-prompt", text } : null;
         },
         onRestore: () => trace("assemble-restore", "MAIN section re-inserted by guard"),
