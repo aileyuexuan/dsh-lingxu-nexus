@@ -13,10 +13,11 @@ const results = [];
 async function test(name, fn) { try { await fn(); results.push({ name, pass: true }); console.log("PASS", name); } catch (e) { results.push({ name, pass: false, error: String(e?.stack || e) }); console.error("FAIL", name, e?.message || e); } }
 const { runUpdateTests } = await import("./update-tests.mjs");
 const { runInstallerTests } = await import("./install-tests.mjs");
+const { runStreamRecoveryTests } = await import("./stream-recovery-tests.mjs");
 
 const pkg = JSON.parse(read("package.json"));
 await test("new package identity and metadata", () => {
-assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.2.2"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.3.1"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
@@ -35,11 +36,11 @@ await test("runtime and client seals match package metadata", async () => {
   const m = /const ARMOR_PRESET = \{[\s\S]*?description:\s*"([^"]+)"/.exec(read("index.js")); assert.ok(m); assert.equal(fnv(m[1].slice(0, 4)), o.brandFnv);
   assert.equal(pkg.dsh.name, "灵枢核心"); assert.equal(label, pkg.dsh.name); assert.equal(id, pkg.name); assert.ok(repo.includes("Minglink/dsh-infinite-gen-n"));
 });
-await test("InfiniteN hardened core and Purge audit survive in fork", async () => {
+await test("InfiniteN hardened core and Purge audit survive in fused core", async () => {
   const cot = await import("../cot-guard.js"); assert.equal(cot.COT_EFFORT, process.env.GEN4_EFFORT === undefined ? "auto" : cot.COT_EFFORT); assert.ok(cot.COT_MAX_TOKENS >= 32768);
   const prompt = read("prompts/bai.md"); assert.ok(prompt.includes("Setting fidelity for fiction")); assert.ok(prompt.includes("A stated age"));
-  const sg = read("lib/stream-guard.js"); assert.ok(sg.includes("purge-refusal-shapes.js")); assert.ok(sg.includes("delivery.shouldRetry")); assert.ok(sg.includes("shape: refusalShape"));
-  const idx = read("index.js"); assert.ok(idx.includes("createNexusAuditTool()")); assert.ok(idx.includes("shapeCounts[shape]"));
+  const sg = read("lib/stream-guard.js"); assert.ok(sg.includes("purge-refusal-shapes.js")); assert.ok(sg.includes("classifyRefusalShape")); assert.ok(sg.includes('outcome: "committed"')); assert.ok(sg.includes("rolledBack: true")); assert.ok(sg.includes("await closeOriginal()")); assert.ok(!sg.includes("fallback = { buffered, text }"));
+  const idx = read("index.js"); assert.ok(idx.includes("createNexusAuditTool()")); assert.ok(idx.includes("shapeCounts[shape]")); assert.ok(idx.includes('outcome === "attempt-rejected"')); assert.ok(idx.includes('NEXUS_SOURCE_KIND = "plugin:dsh-lingxu-nexus"')); assert.ok(idx.includes('LEGACY_NEXUS_SOURCE_KIND = "plugin:dsh-infinite-gen-n"'));
 });
 await test("Low-effort policy is a live per-step setting, not a hard-coded default", async () => {
   if (process.env.GEN4_EFFORT !== undefined) return; // explicit environment pins take precedence by design
@@ -118,6 +119,7 @@ await test("runtime behavior folds via a semantic button without changing settin
 });
 await runUpdateTests(test, { read, root });
 await runInstallerTests(test);
+await runStreamRecoveryTests(test);
 await test("plugin module imports with renamed export", async () => { const idx = await import("../index.js"); assert.equal(idx.name, "dsh-lingxu-nexus"); });
 const failed = results.filter((r) => !r.pass); const report = { engine: "lingxu-fusion/2", package: pkg.name, version: pkg.version, ranAt: new Date().toISOString(), total: results.length, passed: results.length - failed.length, failed: failed.length, results };
 fs.writeFileSync(path.join(root, "test-results.json"), JSON.stringify(report, null, 2) + "\n"); console.log(`${report.passed}/${report.total} passed`); process.exitCode = failed.length ? 1 : 0;

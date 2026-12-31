@@ -66,7 +66,7 @@ function releaseFixture(version = "9.9.9") {
   };
   return state;
 }
-function oldInstall(tmp, version = "2.2.2") {
+    function oldInstall(tmp, version = "2.3.1") {
   const root = path.join(tmp, "installed", "dsh-lingxu-nexus");
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "dsh-lingxu-nexus", version, dsh: { id: "dsh-lingxu-nexus", version } }));
@@ -216,7 +216,7 @@ export async function runUpdateTests(test, { read, root }) {
       const retryHome = tempHome(); u.writePreferences({ autoCheck: true, autoInstall: false, intervalHours: 6 }, { home: retryHome });
       fs.writeFileSync(path.join(u.stateDir(retryHome), "update-status.json"), JSON.stringify({ lastCheckedAt: new Date().toISOString(), ok: false, error: "scheduler-error", message: "Invalid time value" }));
       let retried = 0;
-      stop = u.startUpdateScheduler({ home: retryHome, initialDelayMs: 1, intervalMs: 100000, check: async () => { retried += 1; return { ok: true, currentVersion: "2.2.2", latestVersion: "2.2.2", hasUpdate: false, message: "already current" }; } });
+      stop = u.startUpdateScheduler({ home: retryHome, initialDelayMs: 1, intervalMs: 100000, check: async () => { retried += 1; return { ok: true, currentVersion: "2.3.1", latestVersion: "2.3.1", hasUpdate: false, message: "already current" }; } });
       for (let i = 0; i < 30 && !retried; i += 1) await pause(10); stop();
       assert.equal(retried, 1, "historical failed status must not block the first automatic check"); assert.equal(u.readUpdateStatus(retryHome).ok, true);
       // A successful recent check still honors the configured cadence.
@@ -230,7 +230,7 @@ export async function runUpdateTests(test, { read, root }) {
       for (const t of ['function UpdateTab(props)', 'genn-update-simple', 'data-genn-update-check', 'data-genn-update-apply', 'data-genn-update-pref', 'data-genn-update-interval', 'genn-us-notes', '自动检查更新', '自动安装更新', '已校验并安装，重启 DSH 后生效', 'SHA256SUMS.txt', 'data-genn-my-link']) assert.ok(cl.includes(t), t);
       for (const t of ['data-genn-update-token', 'data-genn-auth-state', '私有仓库访问', '访问令牌', 'GitHub · Private', '我的发布仓库']) assert.ok(!updateUi.includes(t), "public compact update UI must not expose: " + t);
       assert.ok(!cl.includes("本地清单") && !cl.includes("手动更新") && !cl.includes("升级 v"), "obsolete static-manual update copy must be gone");
-      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history.map((entry) => entry.version).join(","), "2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
+      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history.map((entry) => entry.version).join(","), "2.3.1,2.3.0,2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
       for (const t of ["op: \"apply\"", "autoInstall", "data-genn-update-pref\": \"autoInstall\""]) assert.ok(cl.includes(t), t);
     });
 

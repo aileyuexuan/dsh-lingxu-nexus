@@ -1,7 +1,7 @@
 {
   "name": "dsh-lingxu-nexus",
-  "version": "2.2.2",
-  "description": "灵枢核心 NEXUS 2.2.2：面向 DeepSeek Harness（DSH）的插件，提供五档自适应交付模式、思考预算与流式恢复、交付形态审计、可回退的宿主补丁控制台，以及从公开 GitHub Releases 自动检查、下载、SHA-256 校验、备份和失败回滚的紧凑更新页。",
+  "version": "2.3.1",
+  "description": "灵枢核心 NEXUS 2.3.1：以稳健交付与流式守卫为骨架，吸收 Purge 的交付分类、分级重试和审计策略，融合灵枢五档模式与事务式流恢复；提供来源标识修正、交付审计、可回退宿主补丁、公开 GitHub Releases 校验更新与完整版本历史。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -72,7 +72,7 @@
     "manifestVersion": 1,
     "id": "dsh-lingxu-nexus",
     "name": "灵枢核心",
-    "version": "2.2.2",
+    "version": "2.3.1",
     "repo": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
     "permissions": "提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；可选访问 GitHub Releases 检查更新，经 SHA-256 校验后备份安装，重启 DSH 生效",
     "client": {

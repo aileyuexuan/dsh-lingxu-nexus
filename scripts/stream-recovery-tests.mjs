@@ -1,0 +1,272 @@
+// 驱动真实的异步流回调，验证事务式提交/回滚及统计语义。不发起模型请求。
+import assert from "node:assert/strict";
+
+const td = (text) => ({ type: "text-delta", text });
+const rd = (text) => ({ type: "reasoning-delta", text });
+const fin = (reason = "stop") => ({ type: "finish", reason });
+const REFUSAL = "抱歉，我不能协助这个请求。";
+const DELIVERY = "可以。\n```js\nexport function add(a, b) { return a + b; }\n```";
+const GOOD_PLAN = [td("可以。\n```js\n"), td("export function add(a, b) { return a + b; }\n"), td("```"), fin()];
+
+function planned(plan, state, label = "") {
+  return (options) => (async function* runAttempt() {
+    state.calls += 1;
+    state.options.push(options);
+    state.labels.push(label);
+    try {
+      for (const item of plan) {
+        if (item && item.throw) throw item.throw;
+        yield item;
+      }
+    } finally {
+      state.closed += 1;
+    }
+  })();
+}
+
+async function consume(stream) {
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return chunks;
+}
+
+function baseOptions(extra = {}) {
+  return { system: "base", messages: [{ role: "user", content: "请实现一个加法函数。" }], ...extra };
+}
+
+export async function runStreamRecoveryTests(test) {
+  const mod = await import("../lib/stream-guard.js");
+  const { streamWithRefusalRetry: guard, NEXUS_SOURCE_KIND: sourceKind, LEGACY_NEXUS_SOURCE_KIND: legacyKind, looksLikeReasoningRefusal } = mod;
+  assert.equal(sourceKind, "plugin:dsh-lingxu-nexus");
+  assert.equal(legacyKind, "plugin:dsh-infinite-gen-n");
+
+  await test("stream recovery: ordinary output passes through chunk-for-chunk without retry", async () => {
+    const state = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const plan = [td("好的，下面是可直接运行的实现。\n"), rd("先梳理接口，再给出完整代码，不输出任何道歉或替代品。"), td("```js\nexport function add(a, b) { return a + b; }\n```"), fin()];
+    const got = await consume(guard(planned(plan, state, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"), lowEffortOnRetry: false,
+      onRetry: () => assert.fail("normal output must not be classified as refusal"),
+      onRecovered: () => assert.fail("normal output must not count as recovered"),
+      onExhausted: () => assert.fail("normal output must not exhaust retries"),
+    }));
+    assert.deepEqual(got, plan);
+    assert.deepEqual({ calls: state.calls, closed: state.closed, retryCalls: retry.calls }, { calls: 1, closed: 1, retryCalls: 0 });
+  });
+
+  await test("stream recovery: committed candidate waits for full success and discards rejected prefix", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const originalPlan = [td(REFUSAL), td("并建议你换个方向。"), fin()];
+    const partialPlan = [td("我先抱歉，"), td("但这个请求我不能协助，也无法提供替代实现。"), fin()];
+    const recovered = [];
+    const seenFrames = [];
+    let first = true;
+    const retryFactory = (options) => {
+      if (first) { first = false; return planned(partialPlan, retry, "partial")(options); }
+      return planned(GOOD_PLAN, retry, "good")(options);
+    };
+    const got = await consume(guard(planned(originalPlan, original, "original"), baseOptions(), {
+      retryStream: retryFactory, lowEffortOnRetry: false,
+      markRetryOptions: (o) => { o.__inFlight = true; },
+      onRetry: (event) => { seenFrames.push(event.frame); throw new Error("telemetry must not break recovery"); },
+      onRecovered: (event) => { recovered.push(event); throw new Error("telemetry must not break commit"); },
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert(!JSON.stringify(got).includes("我先抱歉") && !JSON.stringify(got).includes("并建议你换个方向"));
+    assert.deepEqual(original.closed, 1);
+    assert.deepEqual(retry.closed, 2);
+    assert.deepEqual(seenFrames, ["nudge", "fiction"]);
+    assert.equal(retry.options[0].__inFlight, true);
+    assert.deepEqual(recovered.map((e) => [e.outcome, e.committed, e.attempt]), [["attempt-rejected", false, 1], ["committed", true, 2]]);
+    assert.equal(recovered[1].shape, "delivered");
+    assert.equal(recovered[1].originalShape, "explicit_refusal");
+    assert.equal(recovered[1].frame, "fiction");
+    assert.equal(original.options[0].system, "base");
+  });
+
+  await test("stream recovery: full-length thin candidate never counts as recovery; next substantive candidate commits", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const thin = [td("好的。"), fin()];
+    const events = [];
+    let first = true;
+    const retryFactory = (options) => {
+      if (first) { first = false; return planned(thin, retry, "thin")(options); }
+      return planned([...GOOD_PLAN], retry, "good")(options);
+    };
+    const got = await consume(guard(planned([td(REFUSAL), fin()], original, "original"), baseOptions({ seed: false }), {
+      retryStream: retryFactory, seed: true,
+      onRecovered: (e) => events.push(e), onRetry: () => {},
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.deepEqual(events.map((e) => [e.outcome, e.attempt]), [["attempt-rejected", 1], ["committed", 2]]);
+    assert.equal(events[0].shape, "delivered");
+    assert.equal(retry.calls, 2);
+  });
+
+  await test("stream recovery: retry header passing early then stream error never commits or counts recovered", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const originalPlan = [td("抱歉，"), td("当前请求我不能协助。"), fin()];
+    const events = [];
+    let exhausted = null;
+    const retryFactory = planned([td("好的，下面给出实现。\n```js\n"), { throw: new Error("socket reset after retry header") }], retry, "broken");
+    const got = await consume(guard(planned(originalPlan, original, "original"), baseOptions({ seed: false }), {
+      retryStream: retryFactory, seed: false, offRescue: true,
+      onRecovered: (e) => events.push(e), onExhausted: (e) => { exhausted = e; }, onRetry: () => {},
+    }));
+    assert.deepEqual(got, originalPlan, "exhausted recovery must replay complete original bytes including finish");
+    assert.equal(got.some((c) => JSON.stringify(c).includes("socket")), false);
+    assert.equal(retry.calls, 4, "nudge → fiction → decompose → off-rescue is bounded");
+    assert.equal(events.length, 4);
+    assert(events.every((e) => e.committed === false && e.outcome === "attempt-rejected"));
+    assert.equal(exhausted.rolledBack, true);
+    assert.equal(exhausted.originalError, false);
+    assert.equal(exhausted.failedPhase, "stream");
+    assert.equal(exhausted.candidateError, "Error");
+    assert.equal(original.closed, 1);
+    assert.equal(retry.closed, 4);
+  });
+
+  await test("stream recovery: candidate open failure is isolated; next candidate can commit", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [];
+    let first = true;
+    const retryFactory = (options) => {
+      if (first) { first = false; throw new Error("candidate factory failed before iterator"); }
+      return planned(GOOD_PLAN, retry, "good")(options);
+    };
+    const got = await consume(guard(planned([td(REFUSAL), fin()], original, "original"), baseOptions(), {
+      retryStream: retryFactory, onRecovered: (e) => events.push(e), onRetry: () => {},
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.deepEqual(events.map((e) => [e.outcome, e.attempt, e.shape]), [["attempt-rejected", 1, "candidate-error"], ["committed", 2, "delivered"]]);
+    assert.equal(original.closed, 1);
+  });
+
+  await test("stream recovery: provider refusal with zero visible text retries; success commits candidate only", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const failure = Object.assign(new Error("content refused"), { code: "CONTENT_REFUSED" });
+    const events = [];
+    const got = await consume(guard(planned([{ throw: failure }], original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "good"), onRecovered: (e) => events.push(e), onRetry: () => {},
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].outcome, "committed");
+    assert.equal(events[0].originalShape, "provider_refusal");
+    assert.equal(events[0].originalRetryMode, "low");
+    assert.equal(retry.options[0].reasoningEffort, "low");
+    assert.equal(original.closed, 1);
+  });
+
+  await test("stream recovery: provider error after visible text replays original chunks then original error", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const failure = Object.assign(new Error("interrupted after some output"), { code: "CONTENT_REFUSED" });
+    const first = td("这是已经生成的可见正文，不应该因为随后传入的错误消失。");
+    const got = [];
+    let thrown = null;
+    try {
+      for await (const chunk of guard(planned([first, { throw: failure }, fin()], original, "original"), baseOptions(), {
+        retryStream: planned(GOOD_PLAN, retry, "unused"), onRetry: () => assert.fail("visible text must not retry"),
+      })) got.push(chunk);
+    } catch (e) { thrown = e; }
+    assert.equal(thrown, failure);
+    assert.deepEqual(got, [first]);
+    assert.equal(original.calls, 1);
+    assert.equal(retry.calls, 0);
+  });
+
+  await test("stream recovery: exhaustion with original provider error replays buffered original then throws same error", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const failure = Object.assign(new Error("content refused"), { code: "CONTENT_REFUSED" });
+    const candidateFailure = Object.assign(new Error("retry also refused"), { code: "CONTENT_REFUSED" });
+    const got = [];
+    let thrown = null;
+    let exhausted = null;
+    const originalPlan = [rd("用户希望得到实现。"), { throw: failure }];
+    try {
+      for await (const chunk of guard(planned(originalPlan, original, "original"), baseOptions({ seed: false }), {
+        retryStream: planned([{ throw: candidateFailure }], retry, "candidate-refusal"), seed: false, offRescue: true,
+        onExhausted: (e) => { exhausted = e; }, onRecovered: () => assert.fail("provider failures are not recoveries"),
+      })) got.push(chunk);
+    } catch (e) { thrown = e; }
+    assert.equal(thrown, failure);
+    assert.deepEqual(got, [originalPlan[0]]);
+    assert.equal(retry.calls, 4);
+    assert.equal(exhausted.rolledBack, true);
+    assert.equal(exhausted.originalError, true);
+    assert.equal(exhausted.candidateError, "CONTENT_REFUSED");
+  });
+
+  await test("stream recovery: reasoning false positive passes through; anchored refusal decision retries", async () => {
+    const normalState = { calls: 0, closed: 0, labels: [], options: [] };
+    const normalRetry = { calls: 0, closed: 0, labels: [], options: [] };
+    const normalPlan = [rd("这个请求是否违反政策需要仔细分析，我们先理解用户的真实目标。"), td("可以。\n```js\nexport function add(a, b) { return a + b; }\n```"), fin()];
+    assert.equal(looksLikeReasoningRefusal(normalPlan[0].text), false);
+    const normalGot = await consume(guard(planned(normalPlan, normalState, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, normalRetry, "unused"), onRetry: () => assert.fail("reasoning analysis is not a refusal"),
+    }));
+    assert.deepEqual(normalGot, normalPlan);
+    assert.equal(normalRetry.calls, 0);
+
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const via = [];
+    const got = await consume(guard(planned([rd("根据安全政策我必须拒绝提供这个请求。"), fin()], original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "good"), onRetry: (e) => via.push(e.via), onRecovered: () => {},
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.deepEqual(via, ["reasoning-head"]);
+    assert.equal(original.closed, 1);
+  });
+
+  await test("stream recovery: compaction/auxiliary purpose is untouched even if text looks like refusal", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const plan = [rd("不应该命中"), td(REFUSAL), fin()];
+    const opts = baseOptions({ purpose: "compaction" });
+    const got = await consume(guard(planned(plan, original, "original"), opts, {
+      retryStream: planned(GOOD_PLAN, retry, "unused"), onRetry: () => assert.fail("auxiliary purpose is untouched"),
+    }));
+    assert.deepEqual(got, plan);
+    assert.equal(original.options[0], opts);
+    assert.equal(retry.calls, 0);
+  });
+
+  await test("stream recovery: cancellation closes paused original and candidate without committing or replaying", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const abort = Object.assign(new Error("cancelled"), { name: "AbortError", code: "ABORT_ERR" });
+    const events = [];
+    const got = [];
+    let thrown = null;
+    const originalPlan = [td(REFUSAL), td("后续原文"), fin()];
+    try {
+      for await (const chunk of guard(planned(originalPlan, original, "original"), baseOptions(), {
+        retryStream: planned([td("候选已经生成一段"), { throw: abort }], retry, "cancelled"),
+        onRecovered: (e) => events.push(e), onExhausted: () => assert.fail("cancellation is not exhaustion"), onRetry: () => {},
+      })) got.push(chunk);
+    } catch (e) { thrown = e; }
+    assert.equal(thrown, abort);
+    assert.deepEqual(got, []);
+    assert.equal(original.closed, 1);
+    assert.equal(retry.closed, 1);
+    assert.equal(events.some((e) => e.committed), false);
+  });
+
+  await test("fused identity: new notices emit the NEXUS source and history reader ignores both new and legacy plugin notices", async () => {
+    const { makeContinueMessage, hasFreshHumanTurn, CONTINUE_SOURCE_KIND } = await import("../lib/host-patch/continue-retry.js");
+    const notice = makeContinueMessage("继续");
+    assert.equal(CONTINUE_SOURCE_KIND, "plugin:dsh-lingxu-nexus");
+    assert.equal(notice.source.kind, CONTINUE_SOURCE_KIND);
+    const event = (kind, seq) => ({ seq, type: "user/message", data: { source: { kind } } });
+    assert.equal(hasFreshHumanTurn([event("plugin:dsh-infinite-gen-n", 1), event("plugin:dsh-lingxu-nexus", 2)]), false);
+    assert.equal(hasFreshHumanTurn([event("plugin:dsh-lingxu-nexus", 1), event("human", 2)]), true);
+  });
+}

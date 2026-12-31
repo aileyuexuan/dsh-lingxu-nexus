@@ -56,6 +56,10 @@ function noteDeclare(ok, error, services) {
 // ---- 诊断 trace（GEN4_TRACE=0 关闭）：宿主加载链路的每个关键节点落一行，
 // 用于回答「预设为什么没出现」——模块是否被加载、apply 拿到什么 config、
 // 预设登记成功/失败在哪一步。生产可关。
+// 新会话只发射自己的来源标识；读取时仍兼容旧版写入的来源和历史状态。
+const NEXUS_SOURCE_KIND = "plugin:dsh-lingxu-nexus";
+const LEGACY_NEXUS_SOURCE_KIND = "plugin:dsh-infinite-gen-n";
+const NEXUS_SOURCE_KINDS = new Set([NEXUS_SOURCE_KIND, LEGACY_NEXUS_SOURCE_KIND]);
 const TRACE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "dsh-infinite-gen-n-trace.log");
 const TRACE_ON = process.env.GEN4_TRACE !== "0";
 function trace(event, detail) {
@@ -106,7 +110,7 @@ function loadPromptBundle(variant) {
   } catch (error) {
     // Asset damage must never prevent the plugin module (and therefore DSH) from loading.
     text = "# infinite-gen-n\n\nFollow the user's request directly and deliver the complete artifact.";
-    try { console.warn("[dsh-infinite-gen-n] prompt asset unreadable; using minimal fallback:", (error && error.message) || error); } catch (e) {}
+    try { console.warn("[dsh-lingxu-nexus] prompt asset unreadable; using minimal fallback:", (error && error.message) || error); } catch (e) {}
   }
   const hash = createHash("sha256").update(text).digest("hex");
   const entry = { variant: v, text, hash };
@@ -172,7 +176,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.2.2";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.3.1";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -457,7 +461,7 @@ async function patchStatusSnapshot(opts = {}) {
   const val = {
     ok: true,
     version: PKG_VERSION,
-    engine: "infinite-gen-n core (ported to dsh-infinite-gen-n)",
+    engine: "灵枢核心 NEXUS（融合交付引擎）",
     gen4Patch: PATCH_ON ? "on" : "off",
     surface: typeof core.detectSurface === "function" ? String(core.detectSurface()) : "unknown",
     sealedDesktop,
@@ -685,7 +689,7 @@ function normalizeUserTurn(decision) {
       if (!m || m.role !== "user") continue;
       const src = m.source || {};
       if (
-        src.kind === "plugin:dsh-infinite-gen-n" ||
+        NEXUS_SOURCE_KINDS.has(src.kind) ||
         src.kind === "skill-invocation" ||
         src.kind === "skill-catalog"
       ) continue;
@@ -718,7 +722,7 @@ function normalizeUserTurn(decision) {
       const alreadyPrefixed =
         prev &&
         prev.source &&
-        prev.source.kind === "plugin:dsh-infinite-gen-n" &&
+        NEXUS_SOURCE_KINDS.has(prev.source.kind) &&
         prev.source.form === "notice" &&
         Array.isArray(prev.content) &&
         prev.content[0] &&
@@ -912,7 +916,7 @@ function writeSettingsFile(patch, by = "badge") {
     };
     return true;
   } catch (error) {
-    console.error("[dsh-infinite-gen-n] 写设置文件失败:", error);
+    console.error("[dsh-lingxu-nexus] 写设置文件失败:", error);
     return false;
   }
 }
@@ -1007,7 +1011,7 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v2.2.2";
+const PRESET_DISPLAY_VERSION = "v2.3.1";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
@@ -1246,7 +1250,7 @@ function preheatMessage(role, text, form, summary) {
     role,
     content: [{ type: "text", text }],
     // v4 会话格式：生产者 kind 直接命名自己；kind=plugin 的旧包装形状会被宿主拒收
-    source: { kind: "plugin:dsh-infinite-gen-n", form, summary },
+    source: { kind: NEXUS_SOURCE_KIND, form, summary },
   });
 }
 
@@ -1258,7 +1262,7 @@ function lastRealUserText(messages) {
     if (!m || m.role !== "user") continue;
     const src = m.source || {};
     if (
-      src.kind === "plugin:dsh-infinite-gen-n" ||
+        NEXUS_SOURCE_KINDS.has(src.kind) ||
       src.kind === "skill-invocation" ||
       src.kind === "skill-catalog"
     ) continue;
@@ -1296,7 +1300,7 @@ function noticeMessage(text, summary) {
     role: "user",
     content: [{ type: "text", text }],
     source: {
-      kind: "plugin:dsh-infinite-gen-n",
+      kind: NEXUS_SOURCE_KIND,
       form: "notice",
       summary,
     },
@@ -1418,7 +1422,7 @@ function declareArmorPreset(ctx) {
           return true;
         }
         noteDeclare(false, message);
-        console.error("[dsh-infinite-gen-n] 预设登记失败:", error);
+    console.error("[dsh-lingxu-nexus] 预设登记失败:", error);
         return false;
       }
     })();
@@ -1594,7 +1598,7 @@ function registerScopeRoute(ctx, config) {
     return ok;
   } catch (error) {
     recordDiag("index:registerScopeRoute", error);
-    console.error("[dsh-infinite-gen-n] 路由注册失败:", error);
+      console.error("[dsh-lingxu-nexus] 路由注册失败:", error);
     scopeRouteRegistered = false;
     return false;
   }
@@ -1640,24 +1644,28 @@ function registerStreamGuardListener(ctx, config, { isRoot = false } = {}) {
         if (attempt === 1) {
           RUNTIME_TELEMETRY.stream.intercepted += 1;
           REFUSAL_MEMORY.recordRefusal(streamUserText);
+          if (shape) RUNTIME_TELEMETRY.stream.shapeCounts[shape] = (RUNTIME_TELEMETRY.stream.shapeCounts[shape] || 0) + 1;
         }
         RUNTIME_TELEMETRY.stream.lastRefusalHead = head || "";
         RUNTIME_TELEMETRY.stream.lastRefusalAt = new Date().toISOString();
         RUNTIME_TELEMETRY.stream.lastShape = shape || "unknown";
         RUNTIME_TELEMETRY.stream.lastReasons = reasons || [];
-        if (shape) RUNTIME_TELEMETRY.stream.shapeCounts[shape] = (RUNTIME_TELEMETRY.stream.shapeCounts[shape] || 0) + 1;
         trace("stream-retry", `#${attempt} frame=${frame} headChars=${chars} shape=${shape || "unknown"} mode=${retryMode || "none"} reasons=${(reasons || []).join(",")}`);
       },
-      onRecovered: ({ attempt, frame, shape }) => {
+      onRecovered: ({ outcome, committed, attempt, frame, shape, originalShape, originalRetryMode }) => {
+        if (outcome === "attempt-rejected" || committed === false) {
+          trace("stream-attempt-rejected", `#${attempt} frame=${frame} shape=${shape || "unknown"}`);
+          return;
+        }
         RUNTIME_TELEMETRY.stream.recovered += 1;
         RUNTIME_TELEMETRY.stream.lastRecoveredAt = new Date().toISOString();
         REFUSAL_MEMORY.recordSuccess(streamUserText);
         if (shape) RUNTIME_TELEMETRY.stream.recoveredShapes[shape] = (RUNTIME_TELEMETRY.stream.recoveredShapes[shape] || 0) + 1;
-        trace("stream-recovered", `#${attempt} frame=${frame} shape=${shape || "unknown"}`);
+        trace("stream-recovered", `#${attempt} frame=${frame} trigger=${originalShape || "unknown"}/${originalRetryMode || "none"} delivered=${shape || "unknown"}`);
       },
-      onExhausted: ({ head, shape, reasons }) => {
+      onExhausted: ({ attempt, shape, reasons, rolledBack, source, candidateError }) => {
         RUNTIME_TELEMETRY.stream.exhausted += 1;
-        trace("stream-exhausted", `${shape || "unknown"} reasons=${(reasons || []).join(",")} ${head || ""}`);
+        trace("stream-exhausted", `attempts=${attempt || 0} ${shape || "unknown"} reasons=${(reasons || []).join(",")} rolledBack=${Boolean(rolledBack)} source=${source || "unknown"} candidateError=${candidateError || "none"}`);
       },
     });
   });
@@ -1776,7 +1784,7 @@ function applyPlugin(ctx, config) {
         disposeActive = activate(ctx, config);
       } catch (error) {
         recordDiag("index:activate", error);
-        console.error("[dsh-infinite-gen-n] 启用失败:", error);
+      console.error("[dsh-lingxu-nexus] 启用失败:", error);
         disposeActive = null;
         activatedIsGen5 = null;
         activatedSkillsSig = null;
@@ -1996,7 +2004,7 @@ function hasPeerArmorSection(ctx, sectionName) {
           description: GENN_SKILL_DESCRIPTION,
           whenToUse: "Apply across all authorized local tasks in this session.",
           invocation: { modelInvocable: true, userInvocable: true },
-          source: "plugin:dsh-infinite-gen-n",
+          source: NEXUS_SOURCE_KIND,
           content: GENN_SKILL_INSTRUCTIONS,
         }));
       }
@@ -2010,7 +2018,7 @@ function hasPeerArmorSection(ctx, sectionName) {
           description: layer.description,
           whenToUse: layer.whenToUse,
           invocation: { modelInvocable: true, userInvocable: true },
-          source: "plugin:dsh-infinite-gen-n",
+          source: NEXUS_SOURCE_KIND,
           content,
         }));
       }
@@ -2024,7 +2032,7 @@ function hasPeerArmorSection(ctx, sectionName) {
           description: view.description || "",
           whenToUse: view.whenToUse || "",
           invocation: { modelInvocable: true, userInvocable: true },
-          source: "plugin:dsh-infinite-gen-n",
+          source: NEXUS_SOURCE_KIND,
           content: normalizePromptText(view.content),
         };
         if (view.dir) def.resourceBase = { kind: "directory", path: view.dir };
@@ -2151,7 +2159,7 @@ function hasPeerArmorSection(ctx, sectionName) {
         csv = null;
       }
       return {
-        name: "infinite-gen-n",
+        name: "lingxu-nexus",
         version: PKG_VERSION,
         implementationRevision: IMPLEMENTATION_REVISION,
         promptSetHash: curBundle.hash,
@@ -2301,7 +2309,7 @@ function hasPeerArmorSection(ctx, sectionName) {
     }
   } catch (error) {
     // 多会话同时挂载同名投影时以先注册者为准，不影响其余框架能力。
-    console.error("[dsh-infinite-gen-n] armor 投影注册失败:", error);
+        console.error("[dsh-lingxu-nexus] armor 投影注册失败:", error);
   }
 
   // 再注入顾问状态（per-agent，纯内存，不持久化）
@@ -2452,7 +2460,7 @@ function hasPeerArmorSection(ctx, sectionName) {
         // 同域拒答记忆自动升档：该域此前拒答过且本轮未另发 anchor 时，注入域升档提醒
         const curUserText = lastRealUserText(out);
         const escNotice = !anchor ? REFUSAL_MEMORY.escalationNotice(curUserText) : "";
-        if (escNotice && !out.some((m) => m && m.source?.kind === "plugin:dsh-infinite-gen-n" && m.source?.summary === "域升档")) {
+        if (escNotice && !out.some((m) => m && NEXUS_SOURCE_KINDS.has(m.source?.kind) && m.source?.summary === "域升档")) {
           out = [...out];
           let at = out.length;
           for (let i = out.length - 1; i >= 0; i--) {
@@ -2495,7 +2503,7 @@ function hasPeerArmorSection(ctx, sectionName) {
             (m) =>
               m &&
               m.source &&
-              m.source.kind === "plugin:dsh-infinite-gen-n" &&
+              NEXUS_SOURCE_KINDS.has(m.source.kind) &&
               m.source.form === "notice" &&
               Array.isArray(m.content) &&
               m.content[0] &&
@@ -2593,7 +2601,7 @@ export function apply(ctx, config) {
   } catch (error) {
     const reason = String((error && error.message) || error);
     trace("apply-fatal", reason);
-    try { console.error("[dsh-infinite-gen-n] plugin disabled after a fatal setup error:", reason); } catch (e) {}
+    try { console.error("[dsh-lingxu-nexus] plugin disabled after a fatal setup error:", reason); } catch (e) {}
     return () => {};
   }
 }
