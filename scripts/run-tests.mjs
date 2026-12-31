@@ -20,7 +20,7 @@ assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.2"); 
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
   for (const entry of ["scripts", ".githooks", ".gitattributes"]) assert.ok(pkg.files.includes(entry), `publish whitelist must include ${entry}`);
   const hook = read(".githooks/post-commit"); assert.ok(hook.includes("sync-github.mjs") && hook.includes("LINGXU_SKIP_AUTOSYNC") && hook.endsWith("exit 0\n"));
-  const sync = read("scripts/sync-github.mjs"); assert.ok(sync.includes("https://github.com/lexuqun/dsh-lingxu-nexus.git") && sync.includes("attempt <= 3") && !sync.includes("--force"));
+  const sync = read("scripts/sync-github.mjs"); assert.ok(sync.includes("https://github.com/aileyuexuan/dsh-lingxu-nexus.git") && sync.includes("attempt <= 3") && !sync.includes("--force"));
 });
 await test("runtime and client seals match package metadata", async () => {
   const { ORIGIN_SIGNATURES: o } = await import("../armor-rules.js");

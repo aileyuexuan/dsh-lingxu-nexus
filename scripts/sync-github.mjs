@@ -7,7 +7,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const expectedRemote = "https://github.com/lexuqun/dsh-lingxu-nexus.git";
+// GitHub reports this account/repository as the canonical location; the former
+// lexuqun URL redirects here. Keep pushes on the canonical URL so a later
+// account-alias change cannot silently break release synchronization.
+const expectedRemote = "https://github.com/aileyuexuan/dsh-lingxu-nexus.git";
 const branch = "main";
 const args = new Set(process.argv.slice(2));
 const fromHook = args.has("--from-hook");

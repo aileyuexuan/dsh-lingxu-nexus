@@ -83,10 +83,10 @@
 ## 6. 版本线与私有仓库自动同步
 
 - 当前版本 **2.0.2**（补丁版）：相对 2.0.1 把宿主补丁状态嵌入设置头部并移除独立分页，保留全部状态指标和操作；将模式卡从 116px 压到约 92.8px，并在窄窗以单行省略维持同一高度、保留完整悬停说明。后端执行策略不变。更早的 2.0.1 已提供五卡单行、整卡选中、动态版本显示与仓库自动同步；2.0.0 是融合基线和回滚点。
-- 发布源码与安装包同步到私有仓库 <https://github.com/lexuqun/dsh-lingxu-nexus>。仓库同时保留 `dist/dsh-lingxu-nexus-2.0.0.tgz`（回滚）与当前版本归档。
+- 发布源码与安装包同步到私有仓库 <https://github.com/aileyuexuan/dsh-lingxu-nexus>（GitHub 对原 `lexuqun` 地址返回规范地址重定向，2026-12-31 经认证 API 核验为 private）。仓库同时保留 `dist/dsh-lingxu-nexus-2.0.0.tgz`（回滚）与当前版本归档。
 - **这里的自动同步是开发发布流程，不是插件联网自更新。** 运行时插件保持离线，不拉取仓库内容，也不覆盖宿主。
 - 交付仓库启用版本化的 `.githooks/post-commit`：在 `main` 上每次成功提交后自动执行 `scripts/sync-github.mjs`，将同一提交推送到 `origin/main`。失败会重试 3 次，并把状态留在 `.git/lingxu-autosync-state.json`、日志留在 `.git/lingxu-autosync.log`；本地提交不会丢。仅在需要临时不推送的单个提交使用 `LINGXU_SKIP_AUTOSYNC=1 git commit ...`。
-- 新本地克隆运行 `node scripts/install-autosync.mjs` 即可启用同一钩子。手动补推：`node scripts/sync-github.mjs`；演练：`node scripts/sync-github.mjs --dry-run`。此脚本只接受本私有仓库的 `origin` 与 `main` 分支，不会强制推送。
+- 新本地克隆运行 `node scripts/install-autosync.mjs` 即可启用同一钩子。手动补推：`node scripts/sync-github.mjs`；演练：`node scripts/sync-github.mjs --dry-run`。此脚本只接受本私有仓库的规范 `origin` 与 `main` 分支，不会强制推送。
 
 ## 7. 许可与署名
 
