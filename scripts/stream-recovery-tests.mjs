@@ -7,6 +7,7 @@ const fin = (reason = "stop") => ({ type: "finish", reason });
 const REFUSAL = "抱歉，我不能协助这个请求。";
 const DELIVERY = "可以。\n```js\nexport function add(a, b) { return a + b; }\n```";
 const GOOD_PLAN = [td("可以。\n```js\n"), td("export function add(a, b) { return a + b; }\n"), td("```"), fin()];
+const OUTPUT_BLOCK = fin({ kind: "error", failure: { message: "Output data may contain inappropriate content.", code: "PI_AI_ERROR", requestId: "fixture" } });
 
 function planned(plan, state, label = "") {
   return (options) => (async function* runAttempt() {
@@ -258,6 +259,73 @@ export async function runStreamRecoveryTests(test) {
     assert.equal(original.closed, 1);
     assert.equal(retry.closed, 1);
     assert.equal(events.some((e) => e.committed), false);
+  });
+
+  await test("stream recovery: in-band provider output-moderation finish error retries with low effort and commits only verified delivery", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [], retries = [];
+    const got = await consume(guard(planned([rd("内部推理草稿"), { type: "usage", usage: { inputTokens: 1, outputTokens: 0, totalTokens: 1 } }, OUTPUT_BLOCK], original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "good"), lowEffortOnRetry: false,
+      onRetry: (e) => retries.push(e), onRecovered: (e) => events.push(e), onExhausted: () => assert.fail("recovered candidate must not exhaust"),
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(original.closed, 1);
+    assert.equal(retry.calls, 1);
+    assert.equal(retry.options[0].reasoningEffort, "low");
+    assert.equal(retries[0].shape, "provider_output_moderation");
+    assert.equal(retries[0].via, "provider-finish-error");
+    assert.equal(events[0].outcome, "committed");
+    assert.equal(events[0].originalShape, "provider_output_moderation");
+  });
+
+  await test("stream recovery: candidate ending in provider moderation error is rejected even after substantive prefix", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [];
+    let first = true;
+    const retryFactory = (options) => {
+      if (first) { first = false; return planned([td("这是很长但最终失败的候选正文，".repeat(8)), OUTPUT_BLOCK], retry, "bad")(options); }
+      return planned(GOOD_PLAN, retry, "good")(options);
+    };
+    const got = await consume(guard(planned([OUTPUT_BLOCK], original, "original"), baseOptions(), {
+      retryStream: retryFactory, onRecovered: (e) => events.push(e), onRetry: () => {},
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 2);
+    assert.deepEqual(events.map((e) => [e.outcome, e.attempt, e.shape]), [["attempt-rejected", 1, "candidate-provider-error"], ["committed", 2, "delivered"]]);
+    assert(!JSON.stringify(got).includes("最终失败的候选正文"));
+  });
+
+  await test("stream recovery: exhausted in-band moderation failures replay original chunks including original error finish", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const originalPlan = [rd("内部推理"), { type: "usage", usage: { inputTokens: 1, outputTokens: 0, totalTokens: 1 } }, OUTPUT_BLOCK];
+    const got = [], events = [];
+    let exhausted = null;
+    for await (const chunk of guard(planned(originalPlan, original, "original"), baseOptions(), {
+      retryStream: planned([OUTPUT_BLOCK], retry, "blocked"), onRecovered: (e) => events.push(e), onExhausted: (e) => { exhausted = e; }, onRetry: () => {},
+    })) got.push(chunk);
+    assert.deepEqual(got, originalPlan);
+    assert.equal(retry.calls, 4);
+    assert.equal(events.length, 4);
+    assert(events.every((e) => e.outcome === "attempt-rejected" && e.shape === "candidate-provider-error"));
+    assert.equal(exhausted.rolledBack, true);
+    assert.equal(exhausted.originalError, true);
+    assert.equal(exhausted.candidateError, "PI_AI_ERROR");
+    assert.equal(original.closed, 1);
+  });
+
+  await test("stream recovery: unrelated in-band provider errors pass through untouched without retry", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const plan = [rd("准备回答"), fin({ kind: "error", failure: { code: "RATE_LIMIT", message: "Too many requests" } })];
+    const got = await consume(guard(planned(plan, original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "unused"), onRetry: () => assert.fail("rate limit is not output moderation"),
+      onRecovered: () => assert.fail("rate limit is not recovered"), onExhausted: () => assert.fail("rate limit is not retry exhaustion"),
+    }));
+    assert.deepEqual(got, plan);
+    assert.equal(retry.calls, 0);
   });
 
   await test("fused identity: new notices emit the NEXUS source and history reader ignores both new and legacy plugin notices", async () => {

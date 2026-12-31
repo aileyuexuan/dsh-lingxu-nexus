@@ -1,7 +1,7 @@
 {
   "schema": 4,
   "package": "dsh-lingxu-nexus",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "engine": "lingxu-fusion/2",
   "targetHost": "DSH 0.4.1-alpha.1 desktop / portable web host",
   "environment": "isolated portable clone and disposable test DSH homes; original standalone InfiniteN and Purge portable installs were not modified",
@@ -9,8 +9,8 @@
     "retention": "Required upstream attribution and licences stay in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and inside the plugin About panel. The project README describes only this independent plugin and its supported hosts."
   },
   "offline": {
-    "context": "final 2.3.2 source tree after restoring the original Bai resource and rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub; the 2.2.1 scheduler-retry regression remains enabled; the transactional recovery and fused identity are unchanged from the 2.3.0 runtime exercised below",
-    "unitTests": { "passed": 38, "total": 38 },
+    "context": "final 2.3.3 source tree: restored original Bai resource retained; in-band provider output-moderation finish errors now use bounded transactional recovery. Node.js offline fixtures inject transports and do not contact a model provider or GitHub.",
+    "unitTests": { "passed": 42, "total": 42 },
     "javascriptSyntaxFiles": { "passed": 84, "total": 84 },
     "scope": [
       "identity, version, derived seals; dynamic Low policy; configuration migration; settings layout, compact mode row, embedded host status and fold contract",
@@ -28,7 +28,8 @@
       "fresh installer requires explicit DSH Home, rejects token CLI arguments, preserves unrelated bundles, rolls back failed registration and downloads verified owned assets",
       "plugin ESM import and renamed export",
       "13 real asynchronous stream recovery tests: chunk-for-chunk normal passthrough; complete substantive commit; thin candidate rejection and next-candidate commit; candidate header followed by stream error rolls back original; candidate open failure isolation; zero-visible provider refusal retries with low effort; provider error after visible original replays exact buffer then throws same error; exhaustion replays original buffer and rethrows same provider error; reasoning false-positive passthrough and anchored refusal retry; auxiliary purposes untouched; abort closes both streams without commit/replay",
-      "new NEXUS notice identity, legacy and new plugin source recognition, and true human-turn detection"
+      "new NEXUS notice identity, legacy and new plugin source recognition, and true human-turn detection",
+      "four real in-band provider error fixtures: PI_AI_ERROR output moderation with reasoning-only/empty visible output retries at Low and commits a complete substantive answer; candidate ending in moderation error is rejected even after a substantive prefix; exhausted moderation retries replay original chunks including original terminal error; unrelated RATE_LIMIT finish error passes through without retry"
     ],
     "doesNotClaim": "Offline checks are not a substitute for real GitHub, running UI or model-quality evaluation."
   },

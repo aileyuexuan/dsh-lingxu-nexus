@@ -17,7 +17,7 @@ const { runStreamRecoveryTests } = await import("./stream-recovery-tests.mjs");
 
 const pkg = JSON.parse(read("package.json"));
 await test("new package identity and metadata", () => {
-assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.3.2"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.3.3"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
