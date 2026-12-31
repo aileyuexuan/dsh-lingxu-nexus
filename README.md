@@ -1,96 +1,147 @@
-# 灵枢核心 NEXUS v2.0.3
+# 灵枢核心 NEXUS · v2.1.1
 
-面向 **DSH 0.4.1-alpha.1** 的离线、非商业融合分支。独立包名 `dsh-lingxu-nexus`、显示名「灵枢核心」，不会与原来的 `dsh-infinite-gen-n` 或 `dsh-purge-community` 抢注册名。
+[![Release](https://img.shields.io/badge/release-v2.1.1-blue)](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases) [![License](https://img.shields.io/badge/license-NOTICE-orange)](NOTICE.md)
 
-它把两个上游的强项放进同一条执行链，而不是简单并列两套提示词：
+**为 DeepSeek Harness（DSH）提供的一套可配置交付引擎**：在设置页统一切换五档模式、思考策略和运行行为；在「更新」页直接连接本仓库的 GitHub Releases，由本机完成下载、SHA-256 校验、备份、安装和失败回滚。
 
-- **InfiniteN 3.2.1**：五套上游工作模式、提示词/思考预算与流式恢复的执行经验。
-- **Purge Community 1.9.11**：交付形态分类、宿主自愈、问题观测和可控界面思路。
-- **本分支新增**：统一控制台、即时启停、可调自动恢复、五档中文模式、动态 Low 钉定、可折叠运行行为、自有发布页、只读交付自检工具与明确的能力边界。
+> 这是独立维护的 DSH 插件，不是 DSH 宿主本体。运行更新下载和安装脚本需要 Node.js ≥ 20。
 
-> 本包不包含上游的自动安装/覆盖宿主脚本。宿主升级或修复备份由测试环境单独管理。
+## 支持的 DSH 宿主
 
-## 1. 合并后得到什么
+| 宿主 | 状态 | 说明 |
+|---|---|---|
+| Windows DSH 桌面／便携版，带 Web 插件界面 | **已实测** | 在 DSH Portable Community 1.8.19 与 DSH 0.4.1 alpha 便携测试副本上验证了设置、模式切换、宿主补丁状态和真实浏览器渲染。 |
+| 声明兼容的 `@deepseek-ai/dsh >=0.2.0-rc.1 <0.5.0-0` | 按接口兼容提供 | 需要 `webServer` 插件路由、React 客户端设置页和 profile bundle 注册；未逐一验证所有发行版。 |
+| Linux／macOS 桌面宿主、纯终端宿主、原生移动端 | 未验证 | 核心逻辑和安装脚本使用 Node.js，但本版没有在这些宿主完成端到端验收。 |
 
-| 能力 | 来源与融合方式 |
-|---|---|
-| 五套工作模式 | InfiniteN 的 `bai`、`flash-1214`、`spec-1214`、`n3`、`press-max` 全部保留；界面改为有职责说明的五张卡。 |
-| 固定 Low / 跟随界面 | 由 InfiniteN 的 `cot-guard` 演进：开启时在每一步选路前钉到 `low`，关闭时解除钉定并恢复原档；不再硬编码永远 Low。 |
-| `max_tokens` 下限 | InfiniteN 的 `cot-budget`，下限 32768，减少长交付预算过短。它不改变模型本身的上下文或输出上限。 |
-| 提示词注入与参数保真 | 沿用 InfiniteN 的全局/预设装配、Bai 调优稿和显式设定保真段；静默处理不删除用户明确要求的角色属性或数字。 |
-| 中文拒答与不完整交付识别 | InfiniteN 流守卫 + Purge 的 `explicit_refusal`、`confirmation_loop`、`skeleton_only`、`downgraded_done` 等形态规则，统一为一个融合判定通道。 |
-| 流式自动恢复 | 首轮无工具锚定、拒答/降格重试、纯文本救援、可选的更稳档位；用形态标签计数，不仅靠“我看到几个禁用词”。 |
-| 只读交付审计 | `nexus_delivery_audit` 工具：按结构检查文字交付是否完整，给出形态、原因和修复建议；只诊断，不伪造或修改正文。 |
-| 宿主修复能力 | 保留 Purge Community 的宿主兼容/恢复资产来源与署名；本发布包不自动打宿主补丁，不覆盖你的 `App`。 |
-| 统一控制台 | 全新中文工作台：模式、范围、推理策略、自动恢复、纯文本救援、技能通道、徽标、实时遥测和日志；宿主状态就在设置页内，运行行为可折叠。 |
-| 自有发布页 | 只展示随安装包签发的版本记录、变更与自有私有仓链接，不访问旧上游更新源，不后台安装或替换插件。 |
-| 原位启停 | 关闭引擎后约 3 秒内卸载贡献；不再注入/守卫新请求，工作台保留并可一键恢复，不必重装。 |
+安装前请确认目标 DSH 使用 `profiles/<profile>/package.json` 的 `dependencies` 与 `dsh.profile.bundles` 布局。插件不会自行升级 DSH 宿主。
 
-## 2. 界面与设置
+## 2.1.1 更新了什么
 
-侧栏 **灵枢核心** → 顶部四个分页：设置 / 技能库 / 日志 / 更新。宿主补丁状态直接嵌在「设置」的头部卡片下方，不再占用单独分页。
+- **真正的自动更新通道**：更新页不再展示随包的历史文档。它用当前本机安装版本与你私有仓库中的正式 GitHub Release 比对；维护者发布新版本后，其他有权限的用户会看到同一版本、说明、资产大小和校验摘要。
+- **私有仓库访问**：支持 `LINGXU_GITHUB_TOKEN`、`GITHUB_TOKEN`、`GH_TOKEN` 环境变量，或在更新页保存本机令牌。令牌只保存在本机状态目录，不回显、不进入日志、不写进安装包。私有仓库只对获授权的账号开放；公开后同一通道可匿名读取。
+- **下载与安装有闸门**：仅 `aileyuexuan/dsh-lingxu-nexus` 的 HTTPS GitHub 地址；只接受同版本名的正式安装包与 `SHA256SUMS.txt`。校验 GitHub 资产大小和摘要、校验和文件以及安装包 SHA-256，全部通过后才备份并替换插件；失败保持或恢复旧版。旧备份默认保留最近 3 份。
+- **后台更新策略**：可设置自动检查（默认开启）和自动安装（默认关闭），检查周期为 1／3／6／12／24 小时。自动安装成功仍需重启 DSH；不会热替换正在生成的会话。
+- **维护者发布脚本**：`scripts/publish-release.mjs` 先上传 Release 草稿和两个资产，回读大小与摘要，再正式发布；重复执行同一已发布版本会验证已有资产而不会重复上传。
+- **通用安装器与多种取得方式**：`scripts/install-lingxu.mjs` 可从正式 Release 直接安装，也可从浏览器下载、GitHub CLI 或 npm git 链接打包取得的归档安装；不绑定任何人的本机目录。
+- **本版验收记录**：更新器、安全校验、回滚、调度、安装器与发布脚本共 26 项离线测试通过；83 个随包 JavaScript 文件语法检查通过。真实私有 Release 检查、下载、摘要回读和隔离 DSH Home 安装通过；运行中的测试宿主用真实令牌验证更新页 27 项交互，包括偏好持久化和移除凭据。详细范围与边界见 [VALIDATION.json](VALIDATION.json)。
+- 保留：五档单行紧凑模式卡、整卡浅色选中、设置页顶部宿主补丁状态、可折叠且记忆状态的「运行行为」、动态 Low 钉定与可逆宿主补丁。
 
-- **宿主补丁状态**：总览卡片紧接顶部 hero，顺序为 hero → 宿主状态 → 工作模式；保留「宿主补丁已生效」、路径、已生效/待应用/跳过/不适用四项实时指标，以及「一键破甲」「一键还原」两个原有动作。完整恢复与自动重启逻辑未改。
-- **工作模式 A–E**：全能增强 `bai`（推荐）、稳健长程 `flash-1214`、工程代码 `spec-1214`、均衡通用 `n3`、强效创作 `press-max`。五张超紧凑等宽卡固定在同一行，宽屏实测卡高从 116px 降至约 92.8px（约 20%）；较窄时保持同一高度并横向滚动，不换行堆叠或增高。选中卡的整块背景使用连续浅蓝填充并加强边框，未选中卡保持中性底色；小宽度下说明单行省略，悬停可看完整说明。选择立即落盘。
-- **作用范围**：仅灵枢预设或全部会话。全局模式在普通智能体会话也注入；徽标同步显示绿色「全部会话」或当前预设。
-- **思考策略**：
-  - 固定 Low · 推荐：每次新的步骤准备都把请求档位设为 `low`；若你手动切回 High，下次步骤仍会拉回 Low。
-  - 跟随界面：不钉定，恢复进入严格模式前的选择。
-- **总开关**：暂停时不拦截新流、不钉定档位；恢复后重新挂载。
-- **流式拒答自动恢复**：可关；它是总控，关闭后纯文本救援也禁用。
-- **纯文本救援**：仅在自动恢复开启时有效；进一步的重试手段可去掉工具并降低推理档。
-- **技能通道 / 状态徽标**：可独立开关。
-- **可折叠的运行行为**：第 04 节「恢复与增强」的标题右侧是原生按钮（支持鼠标、Enter/空格，带 `aria-expanded`/`aria-controls`）。收起后只隐藏三个行为开关，不关闭它们，不改设置文件；展开/收起偏好按当前工作台浏览器窗口记忆，重载后保留。
-- **遥测、关于与诊断**：版本、提示词摘要、流守卫计数及形态统计折叠在设置底部；关于、复制诊断、上游署名同在设置末尾。
-- **更新**：页面标题为「我的发布仓库」，仅从安装包内的 `nexus-release.json` 渲染当前版本、本分支变更、四条自有仓库链接和一个复制地址按钮。仓库为私有、采用手动更新；不会检查旧上游最新版，也不会自动下载或安装。旧的升级/自动更新写入入口已退役并返回只读/拒绝结果。
+## 从仓库链接安装
 
-设置文件位于 `Home/.dsh-infinite-gen-n.json`（沿用兼容文件名），当前 schema 为版本 3。已有版本2的 `scope`、模式、开关会被保留；新安装默认 `enabled=true, autoRecover=true, showBadge=true, scope=global, variant=bai, lowDefault=true`，技能通道默认关闭。
+下面的 `<DSH_HOME>` 是**你自己的** DSH 数据目录占位符；`<PROFILE>` 通常是 `desktop`。先退出正在使用该 profile 的 DSH，再进行文件安装。请只对自己的副本操作并先备份。
 
-## 3. 安装：仅作用于独立便携副本
+私有仓库需要读取权限。以下三种方式都是取得**同一个正式发布版本**；对外分发前请先确认每位用户已被授予仓库访问权。
 
-### 方式 A：直接试用已准备的克隆
+### 方式 A · 更新器／安装脚本直连 Release
 
-本交付工作区的克隆：
+从有权限访问的仓库取得本版源码或安装包，进入包含 `scripts/install-lingxu.mjs` 的目录：
 
-`D:\DSH\DSH-041-alpha1-Portable-Lingxu`
+```powershell
+# 令牌只从环境变量读取，不接受 --token 参数
+$env:LINGXU_GITHUB_TOKEN = "<有该私有仓库读取权限的 GitHub 令牌>"
+node scripts/install-lingxu.mjs --dsh-home "<DSH_HOME>" --profile desktop --release latest
+Remove-Item Env:\LINGXU_GITHUB_TOKEN
+```
 
-运行 `启动 DSH 0.4.1 灵枢核心.cmd`。它已经离线装好本包、原Inf prompt调优稿和宿主验证过的补丁层；不要将它复制回生产目录。
+没有 `git clone` 时，可在已登录且有权限的浏览器打开[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)，下载源码或安装包，解压后在目录内运行。`--release latest` 会从 GitHub API 发现最新正式版、下载安装包和校验和、验证后安装并注册 profile。脚本不会覆盖未知格式的 profile；它先备份已有插件，注册失败则回滚。
 
-### 方式 B：手动装入另一个已准备宿主补丁的副本
+### 方式 B · 浏览器或 GitHub CLI 下载正式 Release
 
-1. 将 `dsh-lingxu-nexus-2.0.3.tgz` 解到 `Home\plugins\dsh-lingxu-nexus`，保持 `package.json`、`index.js` 与 `lib/` 在同一层。
-2. 在该副本的 `Home\profiles\desktop\package.json` 的 `dependencies` 加入：
-   `"dsh-lingxu-nexus": "file:../../plugins/dsh-lingxu-nexus"`
-3. 在 `bundles` 中加入 `dsh-lingxu-nexus`。若 `node_modules/dsh-lingxu-nexus` 是旧链接或旧实体目录，先备份再移除，让宿主从新的 `Home/plugins` 路径解析。
-4. 若要用五档侧栏图标和 `armor-*` 预设，将本包 `prompts/*.md` 和 `language/*` 等上游预设资源按你宿主已验证的方式同步到其预设目录。**完整可运行参考就是上述克隆**；不要照搬原上游安装器去覆盖本包目录。
-5. 用副本自身的启动器启动；新会话才读取新提示词，旧回复不会被重写。
+浏览器登录有权限的 GitHub 帐号后，直接打开[最新发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)，下载 `dsh-lingxu-nexus-2.1.1.tgz` 和 `SHA256SUMS.txt`。发布页是正式版本入口；升级后以最新发行页为准。
 
-旧上游的 `install.ps1`、`uninstall.*`、自动更新器等不进入本发布白名单；本分支已移除运行时更新器及安装/覆盖代码，旧更新路由只返回本地清单或 HTTP 410；**不要用旧脚本安装本包**。手动部署与隔离克隆是本版验收的路径。
+```bash
+# GitHub CLI 使用你自己的登录态；私有仓库同样需要访问权限
+gh release download v2.1.1 --repo aileyuexuan/dsh-lingxu-nexus \
+  --pattern 'dsh-lingxu-nexus-2.1.1.tgz' --pattern 'SHA256SUMS.txt'
+```
 
-## 4. 配置与覆盖优先级
+正式安装包内已经带有通用安装器。把下载的 tgz 解压到临时目录，在解压后的 `package` 目录中用已下载归档安装（tgz 与校验文件放在同一目录，按实际路径替换 `<下载目录>`）：
 
-- `GEN4_VARIANT`：临时强制预设变体。
-- `GEN4_EFFORT`：显式思考档；`auto` 取消钉定，`off/low/high/max` 指定档位，优先于界面。
-- `GEN4_ALIGNMENT_PREHEAT`、`GEN4_COT_*` 等沿用上游高级开关。
-- 运行时没有旧上游自动更新调度或重打补丁路径；更新页为本地只读信息页。
-- 界面设置覆盖默认值；显式环境变量只覆盖本次进程对应项，不篡改你的设置文件。
+```bash
+node scripts/install-lingxu.mjs --dsh-home "<DSH_HOME>" --profile desktop \
+  --archive "<下载目录>/dsh-lingxu-nexus-2.1.1.tgz" --checksums "<下载目录>/SHA256SUMS.txt"
+```
 
-## 5. 证据与边界
+`--checksums` 建议保留；不提供时仍校验压缩包结构与包身份，但无法证明归档来自维护者发布的摘要。
 
-- **离线回归**：`node scripts/run-tests.mjs`，当前 13 项通过；`syntax-check.mjs` 79 个 JavaScript 文件通过。包括身份/派生签名、默认策略、动态钉定状态机、迁移与工作台标签、宿主状态嵌入顺序与旧分页移除、五卡单行/超紧凑高度/整卡选中样式、融合交付分类、只读工具、语义化折叠与本地持久化契约、自有发布清单与无旧更新调用、ESM 导入。
-- **真实界面（2.0.3）**：独立浏览器连接真实克隆工作台，通过 52/52 布局与五模式回归、12/12 折叠交互/持久化断言、17/17 设置控件/API 往返及 36/36 自有发布页断言。确认四个分页且旧「宿主状态」分页已移除；真实宿主补丁指标 86/0/2/6 与两个动作按钮在 hero 下方、模式区上方，关于/诊断/署名在设置底部。五种模式逐一点击，后端持久化、无障碍状态与整卡浅蓝填充均跟随；宽屏五卡同排各约 224px、高约 92.8px，无横向溢出；暗色主题正常，1180/980/850/580px 宽下都保持五卡同排且可横滑到达最后一张。折叠实测区域高度约 311px→69px、`aria-expanded` 与隐藏区域正确、整页重载保持选择、真实开关及设置未改。发布页只请求同源 `/genn/release-info`，无 GitHub 请求，全部链接指向自有私有仓，升级/安装写入接口返回 410；宽屏、暗色和 580px 窄窗视觉均已检查。最终恢复宽屏亮色、`bai`、固定 Low 与其他既有设置。2.0.2 的 52/52 和 2.0.1 的 48/48 是历史回归记录。
-- **真实执行（2.0.0 内核验证）**：固定Low开启，界面初始High，首轮日志 `cot-effort high → low`、`cot-budget max_tokens → 32768`，界面变Low；切换跟随界面后同会话下一轮日志 `low → high`，界面回到High；暂停引擎后真实回复照常返回，但 trace 无新增插件装配/effort记录，守卫调用数不增长；重新启用后下一轮再次 `high → low`。2.0.1–2.0.3 是界面、发布工具与版本补丁，没有重跑长回复生成测试，也不把旧结果冒充新版本基准。
-- **宿主**：0.4.1-alpha.1 可加载、预设声明 8 个成功、鉴权路由与原生界面正常。未在其他宿主版本上宣称兼容。
-- **行为边界**：守卫只处理它能见的流式/交付结构，不能保证任意模型或任意内容都满足请求。分类器可能把极短但合理的回复误判为“薄”，纯文本救援也不保证服务端一定放行。自动重试耗尽会如实暴露，不伪造成功。精确参数和实际模型输出质量仍须按你的任务验收。
+### 方式 C · Git／npm 打包链接
 
-## 6. 版本线与私有仓库自动同步
+具备该私有仓库 Git 权限时，可以用 Git URL 或 npm 支持的 GitHub shorthand 取得源码并打出标准 npm 归档：
 
-- 当前版本 **2.0.3**（界面与发布补丁）：「恢复与增强 / 运行行为」改为可折叠的原生语义按钮并记住展开状态；移除旧上游更新器及自动安装/覆盖代码，更新页重做为仅渲染本地签发清单的「我的发布仓库」，指向本分支私有仓库并提供手动更新说明；恢复增强开关、推理、四类核心回归保持实际后端行为。更早的 2.0.2 把宿主状态放入设置头部并压紧模式卡；2.0.1 提供单行模式卡、整卡选中和仓库自动同步；2.0.0 是融合基线和回滚点。
-- 发布源码与安装包同步到私有仓库 <https://github.com/aileyuexuan/dsh-lingxu-nexus>（GitHub 对原 `lexuqun` 地址返回规范地址重定向，2026-12-31 经认证 API 核验为 private）。仓库同时保留 `dist/dsh-lingxu-nexus-2.0.0.tgz`（回滚）与当前版本归档；包内 `nexus-release.json` 的版本记录由发布时签发，不是远端实时状态。
-- **这里的自动同步是开发发布流程，不是插件联网自更新。** 运行时插件保持离线，不拉取仓库内容，也不覆盖宿主。
-- 交付仓库启用版本化的 `.githooks/post-commit`：在 `main` 上每次成功提交后自动执行 `scripts/sync-github.mjs`，将同一提交推送到 `origin/main`。失败会重试 3 次，并把状态留在 `.git/lingxu-autosync-state.json`、日志留在 `.git/lingxu-autosync.log`；本地提交不会丢。仅在需要临时不推送的单个提交使用 `LINGXU_SKIP_AUTOSYNC=1 git commit ...`。
-- 新本地克隆运行 `node scripts/install-autosync.mjs` 即可启用同一钩子。手动补推：`node scripts/sync-github.mjs`；演练：`node scripts/sync-github.mjs --dry-run`。此脚本只接受本私有仓库的规范 `origin` 与 `main` 分支，不会强制推送。
+```bash
+git clone https://github.com/aileyuexuan/dsh-lingxu-nexus.git
+cd dsh-lingxu-nexus
+npm pack --pack-destination dist
+# 解压 dist 里的 tgz 后，以 --archive 指向该 tgz 运行安装器；或直接：
+node scripts/install-lingxu.mjs --dsh-home "<DSH_HOME>" --profile desktop --release latest
+```
 
-## 7. 许可与署名
+```bash
+# 已配置可访问私有仓库的 Git 凭据时，也可用 npm 的 GitHub 链接
+npm pack github:aileyuexuan/dsh-lingxu-nexus
+```
 
-本分支保留上游 `LICENSE`、`NOTICE.md`、`THIRD-PARTY-MIT-LICENSE.txt` 及源代码中的原作者信息；原 InfiniteN © Minglink，Purge Community © 小杨及相关贡献者。修改和再分发请遵守随包非商业/第三方 MIT 条款。本包是社区融合实验，不是 DeepSeek 官方发行物。
+`git clone`／`npm pack` 产生的是源码快照，不等同于经过发布脚本回读校验的 Release 资产。要验证正式资产，请使用方式 A 或 B；自行打包的归档可用 `--archive`，其校验和由构建者自行负责。
+
+## 发布后如何触达其他用户
+
+1. 维护者在仓库创建正式 GitHub Release，标签形如 `v2.1.1`。标签必须严格是三段数字，不能是草稿或预发行版。
+2. Release 必须同时带 `dsh-lingxu-nexus-<版本>.tgz` 和 `SHA256SUMS.txt`。两个资产名和版本不匹配、缺少校验条目或摘要冲突都会被客户端忽略。
+3. 其他用户更新自己的 NEXUS 到支持 Releases 的版本后，打开「设置 → 更新 → 检查更新」，或让后台调度器检查，即可看到新版本；有权限的凭据下可选择下载安装，或在偏好中显式开启自动安装。
+4. 安装包替换后需重启 DSH。安装不会修改用户 DSH 本体，运行状态和备份留在 `<DSH_HOME>/dsh-lingxu-nexus/`。
+
+**访问范围**：仓库目前为私有。只有仓库所有者、被邀请且具有读取权限的 GitHub 帐号，以及对应环境下可用的令牌能读到 Releases。公开仓库后同一 API 与更新页可匿名访问；本包不会替仓库擅自改可见性。其他用户若尚未安装支持 Release 通道的版本，需先按上面的链接安装一次。
+
+维护者在本仓库内发布（POSIX shell 示例；令牌不要写进命令或仓库）：
+
+```bash
+export LINGXU_GITHUB_TOKEN="<有仓库 contents:write 权限的令牌>"
+node scripts/publish-release.mjs \
+  --tgz "dist/dsh-lingxu-nexus-2.1.1.tgz" \
+  --checksums "dist/SHA256SUMS.txt" \
+  --notes "dist/release-notes.md"
+unset LINGXU_GITHUB_TOKEN
+```
+
+发布脚本不接受在参数中明文传令牌。GitHub 对不可变正式版本可能拒绝再次上传同名资产；此时保持该版本不变，递增版本号重新发布。
+
+## 使用设置和更新页
+
+- **设置 → 宿主状态**：位于版本信息卡下方，显示宿主补丁是否生效、覆盖统计和「一键破甲／一键还原」。
+- **模式卡**：五张等宽紧凑卡同排显示，窄窗口保留五列横向滚动；选中项整卡浅色填充并带勾选标记。悬停可看完整说明。
+- **运行行为**：即时生效的真实开关，可折叠；选择记在当前工作台窗口的浏览器存储，不影响各功能开关本身。
+- **更新页**：显示当前安装、真实最近检查时间、可选版本和发布说明；下面依次是更新偏好、私有仓库访问和当前安装来源。状态分为未配置凭据、正在检查、已是最新、有可用更新、安装完成待重启和失败。
+
+### 令牌与本地状态
+
+- 推荐先设置环境变量 `LINGXU_GITHUB_TOKEN`；也接受 `GITHUB_TOKEN`／`GH_TOKEN`。环境变量优先，不可从网页清除。
+- 或在更新页粘贴有读取权限的 GitHub personal access token。令牌只通过同源本机 POST 发给插件，保存在 `<DSH_HOME>/dsh-lingxu-nexus/update-credential.json`（尝试使用 `0600` 权限，Windows 上依赖用户目录权限）。它不进入 Git、不返回给网页、不写日志。退出共享电脑账号前可在页面移除本机令牌。
+- 安装成功保留最近 3 份旧版备份，路径 `<DSH_HOME>/dsh-lingxu-nexus/backups/`。失败不会改写现有插件；可在退出 DSH 后按备份目录名手动恢复。下载与展开暂存在同目录的 `downloads/`。
+- 后台调度器只在根插件实例运行并遵守持久化偏好；它不会访问旧插件仓库或旧域名。
+
+## 通用安装器选项与退出
+
+```text
+node scripts/install-lingxu.mjs --dsh-home <你的DSH数据目录> [--profile desktop]
+     (--archive <tgz> [--checksums <SHA256SUMS.txt>] | --release latest)
+```
+
+- 必须显式提供 `--dsh-home`，不猜测或写入源目录。
+- 安装器仅注册 `dsh-lingxu-nexus` 这个 bundle，保留该 profile 中其他依赖与设置；新建或修复 `node_modules/dsh-lingxu-nexus` 指向插件目录，并备份已有插件。
+- 现有 profile 不是可识别的 `package.json`／bundles 格式、归档损坏、包名／版本不符、解压路径越界或注册失败时退出并回滚，不静默覆盖。
+- 升级成功后重启 DSH；旧会话正在进行时不会热切换。
+
+## 配置与验证
+
+- 运行配置沿用宿主插件目录的既有兼容配置路径，由运行实例解析；当前 schema 3。新装默认 `enabled=true`、`variant=bai`、`scope=global`、`lowDefault=true`、`autoRecover=true`、`showBadge=true`，技能通道与增强救援默认关闭。
+- 安装包使用 `package.json` 的 `files` 白名单产出，不包含测试报告、凭据、下载缓存或旧维护者脚本。
+- 运行 `npm test` 执行离线回归（版本、品牌校验、动态 Low、UI 结构、更新器、安全校验和安装器），`npm run syntax-check` 检查 JavaScript 语法。当前结果见 [VALIDATION.json](VALIDATION.json)；版本历史见 [UPGRADE-NOTES.md](UPGRADE-NOTES.md)。
+
+## 交付仓库自动同步
+
+本仓库的交付分支是 `main`。源码交付目录的 `.githooks/post-commit` 在每次成功提交后调用 `scripts/sync-github.mjs`，自动推送到 `origin` 的 `main`；网络失败最多重试 3 次，状态与脱敏日志写入 `.git/lingxu-autosync-state.json` 和 `.git/lingxu-autosync.log`。新克隆需运行一次 `node scripts/install-autosync.mjs` 安装钩子；`LINGXU_SKIP_AUTOSYNC=1` 只跳过当次推送，也可手动 `node scripts/sync-github.mjs`。这是**维护者的交付同步**，与插件运行时从 Releases 接收更新是两条独立通道。
+
+## 许可与署名
+
+许可以 [LICENSE](LICENSE) 与其他随包声明为准；完整第三方署名和许可保留在 [NOTICE.md](NOTICE.md) 与 [THIRD-PARTY-MIT-LICENSE.txt](THIRD-PARTY-MIT-LICENSE.txt)。NEXUS 的发布、更新和安装脚本是独立维护的，不包含第三方自动安装器。

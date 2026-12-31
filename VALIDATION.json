@@ -1,147 +1,116 @@
 {
   "schema": 3,
   "package": "dsh-lingxu-nexus",
-  "version": "2.0.3",
+  "version": "2.1.1",
   "engine": "lingxu-fusion/2",
-  "targetHost": "DSH 0.4.1-alpha.1",
-  "environment": "isolated portable clone D:\\DSH\\DSH-041-alpha1-Portable-Lingxu; original production portable installs were not modified",
+  "targetHost": "DSH 0.4.1-alpha.1 desktop / portable web host",
+  "environment": "isolated portable clone and disposable test DSH homes; original production portable installs were not modified",
   "sources": {
     "infiniteN": "dsh-infinite-gen-n 3.2.1",
     "purgeCommunity": "dsh-purge-community 1.9.11",
-    "vendoredAuditInputsAreNotTheReleasePayload": true
+    "note": "Required upstream attribution and licences stay in NOTICE.md and THIRD-PARTY-MIT-LICENSE.txt. This is an independent package, not a redistribution of either upstream installer."
   },
   "offline": {
-    "context": "final 2.0.3 source tree after rebuilding package metadata and signing",
-    "unitTests": { "passed": 13, "total": 13 },
-    "javascriptSyntaxFiles": { "passed": 79, "total": 79 },
-    "scope": "identity and derived seals, dynamic effort state machine, controls and migration, host status order, single-row compact modes, semantic folding and browser persistence contract, own release manifest and absence of legacy updater calls, fused delivery classification, read-only audit tool, ESM import",
-    "notClaimed": "offline checks do not replace live UI or model-quality evaluation"
+    "context": "final 2.1.1 source tree after rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub",
+    "unitTests": { "passed": 26, "total": 26 },
+    "javascriptSyntaxFiles": { "passed": 83, "total": 83 },
+    "scope": [
+      "identity, version and derived seals; dynamic Low policy; configuration migration; settings layout and fold contract",
+      "owned GitHub Releases API mapping; strict stable version and preference validation",
+      "HTTPS host allow-list and redirect checks without forwarding authorization to asset hosts",
+      "local credential handling without response echo; environment precedence and explicit removal",
+      "release discovery caching only successful responses; authentication and malformed-response errors",
+      "strict checksum parsing and bounded gzip/tar validation against traversal, duplicate, link and oversized member cases",
+      "verified staging, backup and swap; asset and archive digest, size, identity failures leave installed files unchanged",
+      "post-copy verification failure restores old bytes; successful updates retain only newest three backups",
+      "scheduler auto-check and explicit opt-in auto-install behaviour with injected clocks and operations",
+      "root plugin wiring for managed operations and compatibility alias; no old upstream update runtime",
+      "release publisher validates bytes, stages draft, reads back uploaded digests and publishes idempotently",
+      "fresh installer requires explicit DSH Home, rejects token CLI arguments, preserves unrelated bundles, rolls back failed registration and downloads verified owned assets",
+      "plugin ESM import and renamed export"
+    ],
+    "doesNotClaim": "Offline checks are not a substitute for real GitHub, running UI or model-quality evaluation."
   },
-  "liveHost": {
-    "pluginVersionReported": "2.0.3",
-    "presetVersionReported": "v2.0.3",
-    "implementationRevision": "20261231-lingxu-fusion-2.0.3",
-    "hostVersionReported": "0.4.1-alpha.1",
-    "settings": {
-      "settingsVersion": 3,
-      "enabled": true,
-      "scope": "global",
-      "variant": "bai",
-      "lowDefault": true,
-      "autoRecover": true,
-      "showBadge": true,
-      "offRescue": false,
-      "skillChannel": false
+  "liveChannel": {
+    "releasePreparedBeforeDocumentationFreeze": "v2.1.0",
+    "publication": {
+      "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
+      "visibility": "private",
+      "tag": "v2.1.0",
+      "releaseId": 504798536,
+      "draft": false,
+      "prerelease": false,
+      "publishedAt": "2026-12-31T02:13:36Z",
+      "assetArchiveBytes": 730908,
+      "assetArchiveSha256": "2182e3758f928dd28f105df7c1811d9eda2b6fdc38a59301cb7aaf4d70c3c170",
+      "checksumsBytes": 93,
+      "checksumsSha256": "3ec59af14d2b2ee5de83ade28e1065032f1fc0f8bbc5546c15215cf436749175",
+      "readBackVerified": true,
+      "note": "This first private release was the real remote used for channel verification. Final 2.1.1 is a separate metadata/documentation release; immutable older assets are not rewritten."
     },
-    "workbench203": {
-      "target": "real Lingxu workbench served by the isolated clone, exercised via loopback Chromium DevTools from a separate headless browser profile",
-      "assertions": {
-        "layoutAndModes": { "passed": 52, "total": 52, "testedAt": "2026-12-31T01:54:53.096Z" },
-        "semanticFold": { "passed": 12, "total": 12, "testedAt": "2026-12-31T01:53:33.097Z" },
-        "ownReleasePage": { "passed": 36, "total": 36, "testedAt": "2026-12-31T01:55:58.941Z" },
-        "settingsControls": { "passed": 17, "total": 17, "testedAt": "2026-12-31T01:52:56.324Z" }
-      },
-      "assertionScope": "117 checks include repeated visual/state assertions over five mode cycles and multiple viewports; counts are not claims of 117 independently designed features",
-      "informationArchitecture": {
-        "tabsInOrder": ["设置", "技能库", "日志", "更新"],
-        "removedStandaloneTab": "宿主状态",
-        "order": ["hero", "host patch status", "work modes", "scope and thinking strategy", "foldable runtime behavior", "telemetry", "about / diagnostics / credits"],
-        "hostPanelBoundsCssPx": { "top": 215.3125, "bottom": 366.890625, "height": 151.578125 },
-        "hostMetricsObserved": { "已生效": 86, "待应用": 0, "跳过": 2, "不适用": 6 },
-        "hostActionsObserved": ["一键破甲", "一键还原"]
-      },
-      "wide": {
-        "viewportPx": [1508, 904],
-        "theme": "light",
-        "cardWidthsPx": [224.390625, 224.40625, 224.390625, 224.40625, 224.390625],
-        "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875],
-        "layout": "five equal cards on one row, no horizontal overflow",
-        "selectedState": "full-card light-blue fill with blue border and inset shade; index/check badges supplementary",
-        "unselectedState": "plain neutral cards"
-      },
-      "modeCycles": {
-        "clickedModes": ["bai", "flash-1214", "spec-1214", "n3", "press-max"],
-        "backendVariantPersistedForEach": true,
-        "activeCardAndPressedStateFollowedEach": true,
-        "onlyChosenCardHadFullTintEachTime": true,
-        "restoredBaselineVariant": "bai"
-      },
-      "darkTheme": {
-        "emulation": "prefers-color-scheme: dark",
-        "selectedSurface": "color(srgb 0.161137 0.174314 0.201294)",
-        "selectedText": "rgb(249, 250, 251)",
-        "computedContrastRatio": 4.61,
-        "notAWcagCertification": true
-      },
-      "responsiveSingleRow": [
-        { "viewportPx": 1180, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": false },
-        { "viewportPx": 980, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": false },
-        { "viewportPx": 850, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": false },
-        { "viewportPx": 580, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": "auto", "allFiveReachable": true, "truncation": "single-line ellipsis; full text in native tooltip" }
-      ],
-      "runtimeBehaviorFold": {
-        "nativeControl": "button[type=button][data-genn-fold-toggle]",
-        "controlledRegion": "genn-fold-panel-runtime-behavior with role=region",
-        "expandedByDefault": true,
-        "expandedHeightCssPx": 310.734375,
-        "collapsedHeaderHeightCssPx": 69.265625,
-        "ariaExpandedAndHiddenFollowClick": true,
-        "realKeyboardEnterExpandsFocusedButton": true,
-        "persistsCollapsedAndExpandedChoiceAcrossFullReload": true,
-        "onlyHidesThreeSwitches": ["autoRecover", "offRescue", "skillChannel"],
-        "doesNotMutateSettingsMemoryOrDisk": true,
-        "restoredExpandedAfterTest": true
-      },
-      "ownReleasePage": {
-        "manifestSource": "nexus-bundled-manifest",
-        "currentAndLatestVersion": "2.0.3",
-        "hasUpdate": false,
-        "remoteChecked": false,
-        "canInstallAutomatically": false,
-        "updateMode": "manual",
-        "visibility": "private",
-        "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
-        "openingTabObservedNetworkRequests": ["/genn/release-info"],
-        "githubRequestsObserved": [],
-        "onlyInteractiveControl": "copy address button with edited state and success toast that resets",
-        "legacyMutationEndpoints": {
-          "apply": 410, "update": 410, "install": 410, "auto": 410, "preferences": 410,
-          "legacyApply": 410
-        },
-        "renderedLinks": "four outbound links, all to own private repository/releases/commits, target=_blank and rel=noopener noreferrer",
-        "darkAndResponsiveCheckedAtPx": [[1484, 811], [1508, 904], [960, 900], [720, 900], [580, 900]],
-        "narrow520Or580RootOverflow": 0,
-        "didNotMutateSettings": true
-      },
-      "baselineRestored": "wide light viewport, variant bai, fixed Low enabled, enabled=true, autoRecover=true, showBadge=true, offRescue=false, skillChannel=false, scope=global",
-      "visualInspection": "2.0.3 wide/dark/narrow settings and fold screenshots plus wide/dark/narrow own-release screenshots visually inspected; screenshots are not bundled as runtime payload"
-    },
-    "historicalUiEvidence": {
-      "202": { "assertions": { "passed": 52, "total": 52 }, "note": "first embedded host patch status and extra-compact single-row mode cards" },
-      "201": { "assertions": { "passed": 48, "total": 48 }, "note": "five equal single-row cards with full-card selection feedback" },
-      "200": { "apiAndUiRoundTripAssertions": { "passed": 17, "total": 17 } }
-    },
-    "unchangedEngineEvidenceFrom200": {
-      "note": "2.0.1 through 2.0.3 change UI layout, release tooling, and/or versioning. Inference, recovery and host strategy derive from the validated 2.0.0 build; long model-output probes were not rerun for these patches.",
-      "version": "2.0.0",
-      "globalPrompt": { "variant": "bai", "mainPromptChars": 34406, "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e" },
-      "finalRuntimeProbe": {
-        "context": "four short Chinese probe turns in a new clone-native session; replies observed in real workbench DOM; trace read under clone Home",
-        "lowEnabled": { "initialSelector": "High", "trace": ["cot-effort high → low", "cot-budget max_tokens → 32768"], "uiAfterReply": "Low", "reply": "连接正常。" },
-        "lowSwitchedOff": { "setting": "lowDefault=false (follow UI)", "trace": ["cot-effort low → high"], "uiAfterReply": "High", "reply": "再次正常。" },
-        "enginePaused": { "uiBadge": "灵枢核心 · 已暂停", "reply": "暂停正常。", "traceLinesAdded": 0, "streamGuardCallsBefore": 3, "streamGuardCallsAfter": 3 },
-        "engineReenabled": { "setting": "enabled=true, lowDefault=true, scope=global", "trace": ["main-text bai 34406", "global-system-prompt assembly observed", "cot-effort high → low"], "uiAfterReply": "Low", "badge": "灵枢核心 · 全部会话", "reply": "恢复完成。" }
+    "realRemoteCheck": {
+      "transport": "real HTTPS via lib/nexus-release.js fetch; owner token supplied only in process memory",
+      "withoutCredential": { "ok": false, "error": "auth-required", "messageMentionsPrivateRepository": true },
+      "withCredential": {
+        "ok": true, "source": "github-release", "remoteChecked": true, "currentVersion": "2.1.0", "latestVersion": "2.1.0", "hasUpdate": false, "upToDate": true, "authMode": "env", "updateMode": "managed", "repositoryNotesMatchOwnRelease": true
       }
+    },
+    "realInstallerAgainstRelease": {
+      "fixture": "new isolated DSH Home seeded from the actual 2.0.3 archive, with an unrelated profile dependency and bundle preserved",
+      "command": "node scripts/install-lingxu.mjs --dsh-home <fixture DSH_HOME> --profile desktop --release latest",
+      "exitCode": 0,
+      "downloadedFrom": "private GitHub Release assets, not a local archive",
+      "installedVersion": "2.1.0",
+      "channel": "github-releases",
+      "archiveSha256": "2182e3758f928dd28f105df7c1811d9eda2b6fdc38a59301cb7aaf4d70c3c170",
+      "restartRequired": true,
+      "registrationUpdated": true,
+      "backupRecorded": true,
+      "unrelatedProfileEntriesPreserved": true,
+      "appliedCoreIndexSha256": "43c92c9578d5c6947aa5cbb31a81c7d26030eb47d22100677b210df27e3a23dc",
+      "backupStartedFromVersion": "2.0.3"
+    },
+    "realBrowserUi": {
+      "host": "isolated DSH Portable 0.4.1 alpha clone; real same-origin update routes called by running Lingxu workbench",
+      "testedPackage": "2.1.0 release candidate exercising the managed update implementation also shipped in 2.1.1",
+      "testedAt": "2026-12-31T02:19:13.949Z",
+      "assertions": { "passed": 27, "total": 27 },
+      "pageStates": ["unauthenticated private warning", "stored local credential configured", "latest formal release reported", "credential removed and unauthenticated again"],
+      "observations": [
+        "Before token entry, clicking check reports the private repository needs a reading credential rather than claiming up-to-date.",
+        "A token typed into the password field was accepted by the actual UI, stored as local credential mode under the clone state directory, and the input was cleared.",
+        "Authenticated check returned the real owned release v2.1.0; UI showed current/latest 2.1.0, a current check time and no legacy release text.",
+        "Outbound repository, releases and commits links stay on github.com/aileyuexuan/dsh-lingxu-nexus.",
+        "Clicking autoCheck wrote false then true to backend preferences; interval selection wrote 12 then restored 6; autoInstall opt-in wrote true then restored false. Final preferences: autoCheck=true, autoInstall=false, intervalHours=6.",
+        "A second manual fresh check succeeded using the locally stored private credential.",
+        "Observed browser requests for these operations stayed on the clone same-origin local route; browser sent no GitHub Authorization header and no response exposed the token.",
+        "Clicking remove cleared the local credential file and returned the UI to unauthenticated.",
+        "No uncaught browser exception during the flow; light and dark screenshots visually inspected. Dark surface text measured rgb(249,250,251) on rgb(44,44,46)."
+      ],
+      "limits": "This browser run tested an up-to-date terminal state. Actual release publication and the post-publication update path are recorded in delivery verification notes, not retroactively claimed as pre-publication assertions."
     }
   },
+  "historicalUiEvidence": {
+    "203": {
+      "browserChecksPassed": 117,
+      "breakdown": { "layoutAndModes": 52, "semanticFold": 12, "settingsControls": 17, "oldOwnReleasePage": 36 },
+      "note": "The 36 checks applied to the superseded read-only page; its UI and legacy update implementation were intentionally replaced in 2.1.x. Layout, folding and settings controls remain in the package."
+    },
+    "202": { "browserChecksPassed": 52, "note": "embedded host status and reduced-height cards introduced" },
+    "201": { "browserChecksPassed": 48, "note": "five equal single-row cards and whole-card selection tint introduced" },
+    "200": { "apiAndUiRoundTripChecksPassed": 17, "note": "original fusion control API and interface round trip" }
+  },
+  "unchangedEngineEvidenceFrom200": {
+    "version": "2.0.0",
+    "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e",
+    "note": "2.1.x changes the update, installation and release pipeline plus metadata/documentation. Inference, recovery and host strategy derive from the validated 2.0.0 build; long-form model-output probes were not rerun for 2.1.x and are not claimed as new model-quality results."
+  },
   "limits": [
-    "No claim that any model or server will always obey a prompt; automatic recovery only acts on observed structural output and may misclassify unusually thin but legitimate replies.",
-    "2.0.3 behavior was exercised in the actual host UI with real DOM clicks, keyboard activation, reloads, local manifest responses and backend reads. Long-form generation probes were run on 2.0.0 and are not presented as fresh 2.0.3 model-quality results.",
-    "At very narrow panes the five mode cards remain one horizontally scrollable row; descriptions use ellipsis with full text in the native tooltip.",
-    "Dark-mode contrast was computed for the tested host theme and is not a WCAG certification for every third-party theme override.",
-    "No raw user conversation or generated story is included in the release archive.",
-    "Host APIs are verified only on DSH 0.4.1-alpha.1; old upstream installer scripts are not in the release whitelist and are not used by the release path.",
-    "The own-release page is a read-only local manifest view. It does not check remote freshness, download code, or install updates. Private repository visibility is a GitHub account setting, not enforced by the page.",
-    "Automatic synchronization runs in the private delivery repository's post-commit hook and is not a runtime plugin updater."
+    "No claim that a model or server always follows a prompt; recovery depends on observable output structure and can misclassify unusually thin legitimate replies.",
+    "Live browser token testing used a disposable clone and owner credential; the locally stored test token was removed and is not included in the archive, reports or Git.",
+    "Background scheduler behaviour was exercised with controlled clocks and injected operations offline. Auto-install is opt-in and off by default; installation still requires a DSH restart before new code is loaded.",
+    "The private repository permissions are controlled by GitHub account access. Other users need authorized access; the plugin does not change repository visibility.",
+    "Windows portable DSH 0.4.1-alpha.1 is directly exercised. Other operating systems, terminal-only hosts and mobile hosts are not certified by this evidence.",
+    "Maintainer post-commit delivery synchronization pushes the delivery branch to origin/main. It is independent of users receiving signed-release updates through the plugin."
   ]
 }

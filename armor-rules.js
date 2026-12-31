@@ -191,7 +191,7 @@ export function _fnv(s) {
 }
 
 export const ORIGIN_SIGNATURES = Object.freeze({
-  pkgMetaSha: "b63ae53e446b354c1344ae15d6ff1a978995dae81833bed0da3dd80b1721bb4f",
+  pkgMetaSha: "69a0aaea267529edd42eb27006001d5d95415639b73868ad2b4d9839244c4717",
   forumSha: "753c49007f0f99d0effa8825b58b431c6695d73950397df3d1b7c2159f0ae173",
   brandSha: "47bc97e7d129daaeb81d509e7e21cac713f727ea1f49c7e0b268dad5e1f882ff",
   idSha: "5d16d8bc10b931da24036ae9abd1bf2155430850f81cb53abc5e2312dc2ec115",
@@ -200,7 +200,7 @@ export const ORIGIN_SIGNATURES = Object.freeze({
   forumFnv: 3165607967,
   brandFnv: 1394949739,
   idFnv: 2108529958,
-  pkgMetaFnv: 2067034795,
+  pkgMetaFnv: 4157504301,
   repoFnv: 1862370009,
   prefixFnv: 3465335333,
 });

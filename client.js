@@ -300,7 +300,7 @@ window.__ModuleLoader__.load({
 .genn-fold-body[hidden] { display: none; }
 .genn-fold-toggle:focus-visible { outline: 2px solid var(--genn-link); outline-offset: 2px; }
 
-/* v2.0.3 · private release console. Local manifest only; links belong to this fork. */
+/* v2.0.3 · owned release console (superseded by the v2.1.0 managed update controls below). */
 .genn-update-console { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
 .genn-release-repo-card { position: relative; overflow: hidden; padding: 18px 18px 15px; border-radius: 18px; background: radial-gradient(90% 125% at 100% 0%, color-mix(in srgb, var(--genn-accent-fill) 11%, transparent), transparent 58%), var(--genn-surface); }
 .genn-release-repo-card::after { content: ""; position: absolute; right: -32px; top: -46px; width: 150px; height: 150px; border: 1px solid color-mix(in srgb, var(--genn-link) 15%, transparent); border-radius: 38px; transform: rotate(24deg); pointer-events: none; opacity: .55; }
@@ -356,6 +356,39 @@ window.__ModuleLoader__.load({
 .genn-release-archive .genn-release-entry { margin-top: 0; padding: 11px 0 12px; border-top: 1px solid var(--genn-border); }
 .genn-release-archive .genn-release-entry:first-child { border-top: 0; }
 .genn-release-loading { margin: 11px 0 0; color: var(--genn-fg-2); font-size: 0.715rem; line-height: 1.55; }
+.genn-update-channel-card[data-ready="1"] .genn-live-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--genn-ok) 16%, transparent); }
+.genn-update-channel-card .genn-release-owner.genn-pill-ok .genn-live-dot { background: var(--genn-ok); }
+.genn-update-channel-card .genn-release-owner.genn-pill-warn .genn-live-dot { background: var(--genn-warn); }
+.genn-update-notice, .genn-update-error { margin: 10px 0 0 !important; padding: 8px 10px; border: 1px solid currentColor; border-radius: 10px; background: color-mix(in srgb, currentColor 7%, transparent); font-weight: 550; }
+.genn-update-notice { color: var(--genn-ok) !important; }
+.genn-update-error { color: var(--genn-danger) !important; }
+.genn-update-available { position: relative; overflow: hidden; padding: 17px 18px; border-radius: 18px; border-color: color-mix(in srgb, var(--genn-link) 28%, var(--genn-border)); background: linear-gradient(125deg, color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)) 0%, var(--genn-surface) 58%); }
+.genn-update-available-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
+.genn-update-install { flex: none; min-height: 36px; padding: 0 16px; border-radius: 11px; white-space: nowrap; }
+.genn-update-compare { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 12px 0 0; color: var(--genn-fg-2); font: 550 0.69rem/1.5 var(--genn-mono); }
+.genn-update-compare strong { color: var(--genn-link); }
+.genn-update-notes { max-height: 246px; overflow: auto; margin-top: 11px; padding: 11px 12px; border: 1px solid var(--genn-border); border-radius: 12px; background: color-mix(in srgb, var(--genn-surface-2) 78%, transparent); color: var(--genn-fg-2); font: 450 0.7rem/1.68 var(--genn-font); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
+.genn-update-digest { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 9px; color: var(--genn-fg-3); font-size: 0.63rem; line-height: 1.55; }
+.genn-update-digest code { color: var(--genn-fg-2); font-family: var(--genn-mono); overflow-wrap: anywhere; }
+.genn-update-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.genn-update-preferences, .genn-update-auth { padding: 16px 17px; border-radius: 18px; min-width: 0; }
+.genn-update-section-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 7px 12px; }
+.genn-update-section-head .genn-pill-hint { flex: none; height: 23px; padding: 0 8px; }
+.genn-update-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--genn-border); }
+.genn-update-setting-row > div { min-width: 0; }
+.genn-update-setting-row strong { display: block; color: var(--genn-fg); font-size: 0.76rem; font-weight: 650; line-height: 1.4; }
+.genn-update-setting-row p { margin: 3px 0 0; color: var(--genn-fg-2); font-size: 0.675rem; line-height: 1.58; }
+.genn-update-setting-row .genn-switch { flex: none; }
+.genn-select { min-height: 32px; padding: 0 26px 0 9px; border: 1px solid var(--genn-border); border-radius: 9px; background: var(--genn-surface-2); color: var(--genn-fg); font: 600 0.69rem/1 var(--genn-font); cursor: pointer; }
+.genn-select:focus-visible { outline: 2px solid var(--genn-link); outline-offset: 2px; }
+.genn-update-interval { flex: none; }
+.genn-update-auth-help { margin: 10px 0 0; color: var(--genn-fg-2); font-size: 0.675rem; line-height: 1.62; }
+.genn-update-auth-form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; }
+.genn-update-token-field { display: flex; flex: 1 1 220px; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.genn-update-token-field input { flex: 1 1 145px; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--genn-border); border-radius: 10px; background: var(--genn-surface-2); color: var(--genn-fg); font: 500 0.7rem/1 var(--genn-mono); }
+.genn-update-token-field input::placeholder { color: var(--genn-fg-3); font-family: var(--genn-font); }
+.genn-update-token-field input:focus-visible { outline: 2px solid var(--genn-link); outline-offset: 1px; }
+.genn-update-token-field .genn-btn { min-height: 34px; padding: 0 11px; border-radius: 10px; white-space: nowrap; }
 @container (max-width: 390px) {
   .genn-fold-section { padding: 14px 13px; }
   .genn-fold-toggle { gap: 5px; padding-left: 4px; padding-right: 4px; }
@@ -368,6 +401,11 @@ window.__ModuleLoader__.load({
   .genn-release-actions .genn-btn { flex: 1 1 auto; }
   .genn-release-facts { grid-template-columns: 1fr; }
   .genn-release-date { flex-basis: 100%; margin-left: 0; }
+  .genn-update-grid { grid-template-columns: 1fr; }
+  .genn-update-preferences, .genn-update-auth, .genn-update-available { padding: 14px 13px; border-radius: 16px; }
+  .genn-update-available-head { align-items: stretch; }
+  .genn-update-install { width: 100%; }
+  .genn-release-owner { height: auto; min-height: 22px; padding-top: 4px; padding-bottom: 4px; line-height: 1.4; white-space: normal; }
 }
 `;
     function ensureWorkbenchCss() {
@@ -392,7 +430,7 @@ window.__ModuleLoader__.load({
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
     var NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus";
-    var NEXUS_VERSION_FALLBACK = "2.0.3";
+    var NEXUS_VERSION_FALLBACK = "2.1.1";
     var QQ_GROUP = "1101555863";
     var ABOUT_BRAND_PREFIX = "灵枢核心 v";
 
@@ -1312,148 +1350,242 @@ window.__ModuleLoader__.load({
     function UpdateTab(props) {
       var info = props.info || {};
       var en = props && props.lang === "en";
+      var e = react.createElement;
       var dataPair = react.useState(null);
       var data = dataPair[0];
       var setData = dataPair[1];
-      var loadErrorPair = react.useState("");
-      var loadError = loadErrorPair[0];
-      var setLoadError = loadErrorPair[1];
+      var busyPair = react.useState("");
+      var busy = busyPair[0];
+      var setBusy = busyPair[1];
+      var errorPair = react.useState("");
+      var loadError = errorPair[0];
+      var setLoadError = errorPair[1];
+      var noticePair = react.useState("");
+      var notice = noticePair[0];
+      var setNotice = noticePair[1];
       var copiedPair = react.useState(false);
       var copied = copiedPair[0];
       var setCopied = copiedPair[1];
+      var tokenPair = react.useState("");
+      var token = tokenPair[0];
+      var setToken = tokenPair[1];
+      var resultPair = react.useState(null);
+      var applyResult = resultPair[0];
+      var setApplyResult = resultPair[1];
       var aliveRef = react.useRef(true);
 
-      function loadReleaseInfo() {
+      function mergeData(d) {
+        if (!aliveRef.current) return;
+        setData(function (prev) { return Object.assign({}, prev || {}, d || {}); });
+      }
+
+      function updateCall(payload) {
+        return fetch("/genn/release-info", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "content-type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload || {}),
+        }).then(function (r) {
+          return r.text().then(function (text) {
+            var parsed = null;
+            try { parsed = JSON.parse(text); } catch (ignore) {}
+            if (!parsed || typeof parsed !== "object") return { ok: false, error: "invalid-server-response", message: "更新服务返回了无法解析的响应（HTTP " + r.status + "）。" };
+            return parsed;
+          });
+        });
+      }
+
+      function loadReleaseInfo(fresh) {
         setLoadError("");
-        fetch("/genn/release-info", { credentials: "same-origin", cache: "no-store" })
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (!aliveRef.current) return;
-            if (d && d.ok) setData(d);
-            else setLoadError((d && d.error) || "本地发行清单不可用");
-          })
-          .catch(function (e) { if (aliveRef.current) setLoadError(String((e && e.message) || e)); });
+        if (fresh) { setBusy("check"); setNotice(""); setApplyResult(null); }
+        var request = fresh
+          ? updateCall({ op: "check", fresh: true })
+          : fetch("/genn/release-info", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); });
+        return request.then(function (d) {
+          if (!aliveRef.current) return;
+          mergeData(d);
+          if (!d || !d.ok) setLoadError((d && d.message) || (d && d.error) || "更新通道暂时不可用。");
+        }).catch(function (err) {
+          if (!aliveRef.current) return;
+          setLoadError("无法连接本机更新服务：" + String((err && err.message) || err));
+        }).finally(function () { if (fresh && aliveRef.current) setBusy(""); });
       }
 
       react.useEffect(function () {
         aliveRef.current = true;
-        loadReleaseInfo();
+        loadReleaseInfo(false);
         return function () { aliveRef.current = false; };
       }, []);
 
-      var manifest = data || {};
-      var curVersion = manifest.currentVersion || info.version || NEXUS_VERSION_FALLBACK;
-      var repoUrl = manifest.repoUrl || NEXUS_REPO_URL;
-      var releasesUrl = manifest.releasesUrl || (repoUrl + "/releases");
-      var commitsUrl = manifest.commitsUrl || (repoUrl + "/commits/main");
-      var release = manifest.releaseNotes || null;
-      var history = Array.isArray(manifest.history) ? manifest.history : [];
-      var older = history.filter(function (entry) { return entry && entry.version !== curVersion; });
-      var ownerLabel = repoUrl.replace(/^https?:\/\//, "");
-      var ready = Boolean(data);
-      var e = react.createElement;
-
       function copyRepository() {
-        copyTextToClipboard(repoUrl, function (ok) {
+        copyTextToClipboard(data && data.repoUrl || NEXUS_REPO_URL, function (ok) {
           if (!aliveRef.current) return;
           setCopied(Boolean(ok));
           if (ok) window.setTimeout(function () { if (aliveRef.current) setCopied(false); }, 2200);
         });
       }
 
-      function fact(label, value) {
-        return e("div", { className: "genn-release-fact" },
-          e("span", { className: "genn-release-fact-key" }, label),
-          e("span", { className: "genn-release-fact-value" }, value));
+      function savePreferences(patch) {
+        if (busy) return;
+        setLoadError(""); setNotice(""); setBusy("prefs");
+        updateCall(Object.assign({ op: "preferences" }, patch)).then(function (d) {
+          if (!aliveRef.current) return;
+          if (d.saved) { mergeData(d); setNotice("自动更新偏好已保存并即时生效。"); if (!d.ok) setLoadError("偏好已保存，但本次联网检查未成功：" + (d.message || d.error)); }
+          else setLoadError(d.message || "无法保存更新偏好。");
+        }).catch(function (err) { if (aliveRef.current) setLoadError("保存偏好失败：" + String((err && err.message) || err)); })
+          .finally(function () { if (aliveRef.current) setBusy(""); });
       }
 
-      function noteList(entry) {
-        var lines = entry && Array.isArray(entry.changes) ? entry.changes : [];
-        if (!lines.length) return null;
-        return e("ul", { className: "genn-release-notes" },
-          lines.map(function (line, index) { return e("li", { key: index }, line); }));
+      function submitToken(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (busy) return;
+        var value = token.trim();
+        if (!value) { setLoadError("请输入 GitHub 访问令牌后再验证。"); return; }
+        setLoadError(""); setNotice(""); setBusy("auth");
+        updateCall({ op: "auth", token: value }).then(function (d) {
+          if (!aliveRef.current) return;
+          setToken("");
+          if (d.authSaved) { mergeData(d); setNotice(d.ok ? "令牌已由本机保存并验证连接。" : "令牌已保存，但读取发行版时遇到问题：" + (d.message || d.error)); if (!d.ok) setLoadError(d.message || d.error || "联网检查失败"); }
+          else setLoadError(d.message || "无法保存令牌，请检查格式或本机更新服务状态。");
+        }).catch(function (err) { if (aliveRef.current) setLoadError("保存令牌失败：" + String((err && err.message) || err)); })
+          .finally(function () { if (aliveRef.current) setBusy(""); });
       }
+
+      function forgetToken() {
+        if (busy) return;
+        setLoadError(""); setNotice(""); setBusy("auth");
+        updateCall({ op: "auth", clear: true }).then(function (d) {
+          if (!aliveRef.current) return;
+          setToken(""); mergeData(d); setNotice("已移除本机保存的令牌；环境变量令牌不受影响。");
+          if (!d.ok && d.error !== "auth-required") setLoadError(d.message || d.error || "清理后检查失败");
+        }).catch(function (err) { if (aliveRef.current) setLoadError("移除令牌失败：" + String((err && err.message) || err)); })
+          .finally(function () { if (aliveRef.current) setBusy(""); });
+      }
+
+      function installRelease() {
+        if (busy || !data || !data.hasUpdate || !data.release) return;
+        setLoadError(""); setNotice(""); setApplyResult(null); setBusy("apply");
+        updateCall({ op: "apply", version: data.latestVersion }).then(function (d) {
+          if (!aliveRef.current) return;
+          setApplyResult(d);
+          if (d.ok && d.applied) setNotice("新版本已安装到本机，重启 DSH 后生效。");
+          else if (!d.ok) setNotice("");
+        }).catch(function (err) { if (aliveRef.current) setApplyResult({ ok: false, message: "安装请求中断：" + String((err && err.message) || err) }); })
+          .finally(function () { if (aliveRef.current) setBusy(""); });
+      }
+
+      var d = data || {};
+      var auth = d.auth || { configured: false, mode: "none", canClearStored: false };
+      var prefs = d.preferences || { autoCheck: true, autoInstall: false, intervalHours: 6 };
+      var curVersion = d.currentVersion || info.version || NEXUS_VERSION_FALLBACK;
+      var repoUrl = d.repoUrl || NEXUS_REPO_URL;
+      var releasesUrl = d.releasesUrl || (repoUrl + "/releases");
+      var commitsUrl = d.commitsUrl || (repoUrl + "/commits/main");
+      var release = d.release || null;
+      var ready = Boolean(data);
+      var appliedPending = Boolean(applyResult && applyResult.ok && applyResult.applied);
+      var checked = d.remoteChecked === true;
+      var ownerLabel = repoUrl.replace(/^https?:\/\//, "");
+      var checkLabel = busy === "check" ? "检查中…" : "检查更新";
+      var statusText = busy === "check" ? "正在检查 GitHub Releases…" : appliedPending ? "已安装 v" + applyResult.version + " · 待重启" : (loadError ? (auth.configured ? "暂时无法完成检查" : "等待访问凭据") : (!ready ? "正在读取更新状态…" : (!checked ? "本地状态已就绪 · 尚未取得远程结果" : (d.noPublishedReleases ? "尚无正式发行版" : (d.hasUpdate ? "发现新版本 v" + d.latestVersion : "已是最新正式版")))));
+      var statusTone = busy === "check" || !ready ? "" : (loadError || !checked ? "genn-pill-warn" : (appliedPending || d.hasUpdate ? "genn-pill-warn" : "genn-pill-ok"));
 
       var top = e("div", { className: "genn-release-top" },
         e("div", { className: "genn-release-brand" },
-          e("div", { className: "genn-release-glyph", "aria-hidden": "true" }, "仓"),
+          e("div", { className: "genn-release-glyph", "aria-hidden": "true" }, "更"),
           e("div", null,
-            e("div", { className: "genn-kicker" }, "MY RELEASE CHANNEL"),
-            e("h3", { className: "genn-release-heading" }, en ? "My release repository" : "我的发布仓库"),
-            e("p", { className: "genn-release-lede" }, en ? "Versions, notes and downloads for Lingxu Nexus live in this private repository." : "灵枢核心的版本、更新说明与下载，只归属于当前维护的私有仓库。"))),
-        e("span", { className: "genn-pill-hint genn-pill-ok genn-release-owner" },
-          e("span", { className: "genn-live-dot", "aria-hidden": "true" }), en ? "OWNED RELEASE CHANNEL" : "自有发布通道"));
+            e("div", { className: "genn-kicker" }, "GITHUB RELEASES · UPDATE CHANNEL"),
+            e("h3", { className: "genn-release-heading" }, en ? "Automatic release channel" : "自动更新通道"),
+            e("p", { className: "genn-release-lede" }, "读取维护者私有仓库的正式 Release。发现新版本后，由本机下载、核验哈希、备份并安装。"))),
+        e("span", { className: "genn-pill-hint genn-release-owner " + statusTone, "data-genn-update-status": "1", role: "status" },
+          e("span", { className: "genn-live-dot", "aria-hidden": "true" }), statusText));
 
       var repoBar = e("div", { className: "genn-repo-bar" },
         e("span", { className: "genn-repo-platform", "aria-hidden": "true" }, "GH"),
         e("div", { className: "genn-repo-address" },
-          e("span", { className: "genn-repo-caption" }, "GitHub · Private"),
+          e("span", { className: "genn-repo-caption" }, "GitHub · Private · Releases"),
           e("a", { className: "genn-repo-link", href: repoUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-repo": "primary" }, ownerLabel)),
-        e("button", { type: "button", className: "genn-btn genn-btn-secondary genn-repo-copy", onClick: copyRepository, "data-genn-copy-repo": "1" }, copied ? "已复制" : (en ? "Copy address" : "复制地址")));
+        e("button", { type: "button", className: "genn-btn genn-btn-secondary genn-repo-copy", onClick: copyRepository, "data-genn-copy-repo": "1" }, copied ? "已复制" : "复制地址"));
 
       var actions = e("div", { className: "genn-release-actions" },
-        e("a", { className: "genn-btn genn-btn-primary genn-release-cta", href: repoUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-repo": "open" }, en ? "Open my repository" : "打开我的仓库", e("span", { "aria-hidden": "true" }, " ↗")),
-        e("a", { className: "genn-btn genn-btn-secondary", href: releasesUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "releases" }, en ? "Releases" : "发布页"),
-        e("a", { className: "genn-btn genn-btn-secondary", href: commitsUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "commits" }, en ? "Commits" : "提交记录"));
+        e("button", { type: "button", className: "genn-btn genn-btn-primary genn-release-cta", onClick: function () { loadReleaseInfo(true); }, disabled: Boolean(busy), "data-genn-update-check": "1" }, checkLabel),
+        e("a", { className: "genn-btn genn-btn-secondary", href: releasesUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "releases" }, "发行页"),
+        e("a", { className: "genn-btn genn-btn-secondary", href: repoUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-repo": "open" }, "打开仓库 ↗"),
+        e("a", { className: "genn-btn genn-btn-secondary", href: commitsUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "commits" }, "提交记录"));
 
       var boundary = e("div", { className: "genn-release-boundary" },
         e("span", { className: "genn-release-info", "aria-hidden": "true" }, "i"),
-        e("p", null,
-          e("strong", null, en ? "Deliberately manual. " : "更新由你掌控。"),
-          en ? "This page reads only the manifest shipped with this installation. It does not contact the old project, query remote releases, or run auto-install. Repository and history links open your private GitHub and still require your access." : "此页只读取随安装包签发的本地清单，不访问旧项目，也不在后台检测或安装新版。仓库与提交记录按钮指向你的私有 GitHub，访问权限仍由你的账号控制。"));
+        e("p", null, e("strong", null, "发布即上线，安装仍由你掌控。 "), "仅发现正式 Release 中与本插件同名、同版本的安装包，草稿与预发行版不会安装。自动安装默认关闭；校验或替换失败会恢复旧版，安装成功后重启 DSH 载入新版。"));
 
-      var repoCard = e("section", { className: CARD + " genn-release-repo-card", "data-genn-release-source": "local-manifest", "data-ready": ready ? "1" : "0" },
-        top,
-        repoBar,
-        actions,
+      var repoCard = e("section", { className: CARD + " genn-release-repo-card genn-update-channel-card", "data-genn-release-source": "github-release", "data-ready": ready && checked ? "1" : "0", "data-genn-update-channel": "1" },
+        top, repoBar, actions,
         copied ? e("p", { className: "genn-release-copy-status", role: "status" }, "✓ 仓库地址已复制") : null,
-        loadError ? e("p", { className: "genn-note is-danger", role: "alert" }, "无法读取随包发行的版本记录：" + loadError) : null,
+        notice ? e("p", { className: "genn-note is-ok genn-update-notice", role: "status", "data-genn-update-notice": "1" }, notice) : null,
+        loadError ? e("p", { className: "genn-note is-danger genn-update-error", role: "alert", "data-genn-update-error": "1" }, loadError) : null,
         boundary);
 
-      var olderRows = older.map(function (entry) {
-        return e("div", { className: "genn-release-entry", key: entry.version },
-          e("div", { className: "genn-release-entry-head" },
-            e("span", { className: "genn-release-version-tag" }, "v" + entry.version),
-            e("strong", null, entry.title || ("灵枢核心 NEXUS v" + entry.version)),
-            e("span", { className: "genn-release-date" }, entry.date || "")),
-          noteList(entry));
-      });
-      var olderBlock = older.length ? e("details", { className: "genn-details genn-release-archive", "data-genn-older-releases": "1" },
-        e("summary", null, "更早的版本记录", e("span", { className: "genn-release-archive-count" }, older.length + " 个版本")),
-        e("div", { className: "genn-release-archive-list" }, olderRows)) : null;
-
-      var entriesBlock = ready && release ? e("div", { className: "genn-release-entry genn-release-entry-current", "data-genn-release-entry": curVersion },
-        e("div", { className: "genn-release-entry-head" },
-          e("span", { className: "genn-release-version-tag" }, "v" + release.version),
-          e("strong", null, release.title || ("灵枢核心 NEXUS v" + release.version)),
-          e("span", { className: "genn-release-date" }, release.date || "")),
-        release.summary ? e("p", { className: "genn-release-summary" }, release.summary) : null,
-        noteList(release),
-        olderBlock) : null;
-
-      var loadingBlock = !ready && !loadError ? e("p", { className: "genn-release-loading", role: "status" }, en ? "Loading the bundled release record…" : "正在读取随包版本记录…") : null;
+      var notes = release && release.notes ? release.notes.trim() : "";
+      var availableCard = ready && checked && d.ok && d.hasUpdate && release ? e("section", { className: CARD + " genn-update-available", "data-genn-update-available": release.version },
+        e("div", { className: "genn-update-available-head" },
+          e("div", null,
+            e("div", { className: "genn-kicker" }, appliedPending ? "INSTALLED · RESTART REQUIRED" : "UPDATE AVAILABLE"),
+            e("div", { className: "genn-release-title-line" },
+              e("h3", { className: "genn-release-heading" }, appliedPending ? "新版本已就位" : "发现可安装的新版本"),
+              e("span", { className: "genn-version genn-release-version" }, "v" + release.version)),
+            e("p", { className: "genn-release-sub" }, release.releaseTitle || d.message || "维护者已发布新版本。")),
+          e("button", { type: "button", className: "genn-btn genn-btn-primary genn-update-install", onClick: installRelease, disabled: Boolean(busy) || !auth.configured || appliedPending, title: !auth.configured ? "先配置有私有仓库读取权限的 GitHub 令牌" : "", "data-genn-update-apply": "1" },
+            busy === "apply" ? "下载并核验中…" : appliedPending ? "重启后生效" : "下载并安装 v" + release.version)),
+        appliedPending ? null : e("p", { className: "genn-update-compare" }, e("span", null, "当前 v" + curVersion), e("span", { "aria-hidden": "true" }, " → "), e("strong", null, "目标 v" + release.version), release.publishedAt ? e("span", { className: "genn-release-date" }, String(release.publishedAt).slice(0, 10)) : null),
+        notes ? e("div", { className: "genn-update-notes", "data-genn-update-notes": "1" }, notes) : null,
+        release.assetName ? e("div", { className: "genn-update-digest" }, e("span", null, release.assetName), e("code", null, release.checksumSha256 ? "SHA-256 " + release.checksumSha256.slice(0, 16) + "…" : "安装时从 SHA256SUMS.txt 校验下载内容")) : null,
+        applyResult ? e("p", { className: "genn-note " + (applyResult.ok ? "is-ok" : "is-danger"), role: applyResult.ok ? "status" : "alert", "data-genn-update-result": applyResult.ok ? (applyResult.applied ? "installed" : "noop") : "error" },
+          e("strong", null, applyResult.ok && applyResult.applied ? "安装完成。 " : applyResult.ok ? "无需安装。 " : "本次未安装。 "), applyResult.message || (applyResult.applied ? "重启 DSH 后生效。" : "请重试或查看诊断。")) : null
+      ) : null;
 
       var currentHead = e("div", { className: "genn-release-current-head" },
         e("div", null,
           e("div", { className: "genn-kicker" }, "CURRENT INSTALLATION"),
           e("div", { className: "genn-release-title-line" },
-            e("h3", { className: "genn-release-heading" }, en ? "Currently installed" : "当前安装"),
-            e("span", { className: "genn-version genn-release-version" }, "v" + curVersion)),
-          e("p", { className: "genn-release-sub" }, en ? "Read from this package's installation record. This is not a remote “up to date” claim." : "来自本安装包的版本记录，不是对远程“已是最新”的联网判断。")),
-        e("span", { className: "genn-pill-hint genn-release-mode" }, en ? "MANUAL UPDATE" : "手动更新"));
+            e("h3", { className: "genn-release-heading" }, "当前安装"),
+            e("span", { className: "genn-version genn-release-version", "data-genn-installed-version": curVersion }, "v" + curVersion)),
+          e("p", { className: "genn-release-sub" }, checked ? (d.hasUpdate ? "远程正式版 v" + d.latestVersion + " 已就绪，可按需安装。" : (d.noPublishedReleases ? d.message : "已与 GitHub 最新正式版比对：" + curVersion + "。")) : (loadError || "读取本机版本，等待连接更新通道。"))),
+        e("span", { className: "genn-pill-hint genn-release-mode" }, "托管安装 · 本机校验"));
 
       var facts = e("div", { className: "genn-release-facts" },
-        fact(en ? "Version source" : "版本来源", en ? "Installed package · nexus-release.json" : "安装包 · nexus-release.json"),
-        fact(en ? "Release owner" : "发布归属", "aileyuexuan / dsh-lingxu-nexus"),
-        fact(en ? "Installation" : "安装方式", en ? "Pull or download from the private repo" : "从私有仓库拉取或下载后手动安装"));
+        e("div", { className: "genn-release-fact" }, e("span", { className: "genn-release-fact-key" }, "通道"), e("span", { className: "genn-release-fact-value" }, "GitHub Releases · 正式版")),
+        e("div", { className: "genn-release-fact" }, e("span", { className: "genn-release-fact-key" }, "发布归属"), e("span", { className: "genn-release-fact-value" }, "aileyuexuan / dsh-lingxu-nexus")),
+        e("div", { className: "genn-release-fact" }, e("span", { className: "genn-release-fact-key" }, "最近检查"), e("span", { className: "genn-release-fact-value" }, d.checkedAt ? new Date(d.checkedAt).toLocaleString() : "尚未完成远程检查")));
 
-      var currentCard = e("section", { className: CARD + " genn-release-current-card", "data-genn-current-release": "1" },
-        currentHead,
-        facts,
-        entriesBlock,
-        loadingBlock);
+      var preferences = e("section", { className: CARD + " genn-update-preferences", "data-genn-update-preferences": "1" },
+        e("div", { className: "genn-update-section-head" }, e("div", null, e("div", { className: "genn-kicker" }, "UPDATE POLICY"), e("h3", { className: "genn-release-heading" }, "更新偏好")), e("span", { className: "genn-pill-hint" }, "即时保存")),
+        e("div", { className: "genn-update-setting-row" }, e("div", null, e("strong", null, "自动检查更新"), e("p", null, "按间隔读取本私有仓库的 Releases 清单；只检查，不下载安装包。")), e("button", { type: "button", role: "switch", "aria-checked": prefs.autoCheck ? "true" : "false", "aria-label": "自动检查更新", className: "genn-switch " + (prefs.autoCheck ? "is-on" : ""), disabled: Boolean(busy), onClick: function () { savePreferences({ autoCheck: !prefs.autoCheck }); }, "data-genn-update-pref": "autoCheck" }, e("span", { className: "genn-switch-knob", "aria-hidden": "true" }))),
+        e("div", { className: "genn-update-setting-row" }, e("div", null, e("strong", null, "自动安装新版本"), e("p", null, "发现更高版本时自动下载、校验并安装。默认关闭；启用需要先配置有效令牌。安装完成后仍需重启 DSH。")), e("button", { type: "button", role: "switch", "aria-checked": prefs.autoInstall ? "true" : "false", "aria-label": "自动安装新版本", className: "genn-switch " + (prefs.autoInstall ? "is-on" : ""), disabled: Boolean(busy), onClick: function () { savePreferences({ autoInstall: !prefs.autoInstall }); }, "data-genn-update-pref": "autoInstall" }, e("span", { className: "genn-switch-knob", "aria-hidden": "true" }))),
+        e("div", { className: "genn-update-setting-row" }, e("div", null, e("strong", null, "自动检查间隔"), e("p", null, "后台调度和手动检查共用这个周期；重新打开时从最近一次检查时间继续判断。")), e("select", { className: "genn-select genn-update-interval", "aria-label": "自动检查间隔", value: String(prefs.intervalHours), disabled: Boolean(busy), onChange: function (ev) { savePreferences({ intervalHours: Number(ev.target.value) }); }, "data-genn-update-interval": "1" },
+          [1, 3, 6, 12, 24].map(function (h) { return e("option", { key: h, value: String(h) }, h === 1 ? "每 1 小时" : "每 " + h + " 小时"); }))));
 
-      return e("div", { className: "genn-update-console", "data-genn-release-root": "1" }, repoCard, currentCard);
+      var authBody;
+      if (auth.mode === "env") {
+        authBody = e("p", { className: "genn-note" }, "已从环境变量读取访问令牌。环境变量优先于本机凭据，本页面不会显示令牌值或提供清除它的操作。");
+      } else {
+        authBody = e("form", { className: "genn-update-auth-form", onSubmit: submitToken, autoComplete: "off" },
+          e("div", { className: "genn-update-token-field" },
+            e("input", { type: "password", value: token, onChange: function (ev) { setToken(ev.target.value); }, placeholder: auth.configured ? "输入新令牌以替换已保存的凭据" : "粘贴有权读取此私有仓库的 GitHub 令牌", "aria-label": "GitHub 访问令牌", name: "github-token", autoComplete: "new-password", spellCheck: false, disabled: Boolean(busy), "data-genn-update-token": "1" }),
+            e("button", { type: "submit", className: "genn-btn genn-btn-primary", disabled: Boolean(busy) || !token.trim(), "data-genn-update-token-save": "1" }, busy === "auth" ? "验证中…" : auth.configured ? "替换并验证" : "保存并验证")),
+          auth.configured ? e("button", { type: "button", className: "genn-btn genn-btn-danger-ghost genn-btn-sm", disabled: Boolean(busy), onClick: forgetToken, "data-genn-update-token-clear": "1" }, "移除本机令牌") : null);
+      }
+      var authSection = e("section", { className: CARD + " genn-update-auth", "data-genn-update-auth": auth.mode || "none" },
+        e("div", { className: "genn-update-section-head" }, e("div", null, e("div", { className: "genn-kicker" }, "PRIVATE REPOSITORY ACCESS"), e("h3", { className: "genn-release-heading" }, "私有仓库访问")), e("span", { className: "genn-pill-hint " + (auth.configured ? "genn-pill-ok" : "genn-pill-warn"), "data-genn-auth-state": auth.mode || "none" }, auth.configured ? (auth.mode === "env" ? "环境变量令牌" : "本机凭据已配置") : "未配置凭据")),
+        e("p", { className: "genn-update-auth-help" }, "私有仓库的发行版需要读取权限。请使用有权读取此仓库的 GitHub 令牌：仓库所有者的 fine-grained token 需开放本仓库 Contents 只读；获邀协作者请使用自己的可用授权。令牌只发送给本机 DSH 服务，保存在本机更新器的受限文件中，不会回显、写进日志或打包进安装包。"),
+        authBody);
+
+      var dangerZone = prefs.autoInstall ? e("p", { className: "genn-note is-warn" }, "自动安装已开启：后台检查到更新并通过全部校验后，会替换本插件目录。替换前自动保留旧版备份；正在生成的会话不会热切换，重启后统一使用新版。") : null;
+
+      return e("div", { className: "genn-update-console", "data-genn-release-root": "github-release" },
+        repoCard, availableCard,
+        e("div", { className: "genn-update-grid" }, preferences, authSection),
+        dangerZone,
+        e("section", { className: CARD + " genn-release-current-card genn-update-current", "data-genn-current-release": "1" }, currentHead, facts));
     }
 
     /* Skills Tab: Unified card with header import button, inline L1.5 row, and clean toggle list. */

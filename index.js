@@ -37,6 +37,7 @@ import { registerGenNRoutes } from "./lib/web-routes.js";
 import * as skillsLib from "./lib/skills-library.js";
 import { streamWithRefusalRetry } from "./lib/stream-guard.js";
 import { createNexusAuditTool, NEXUS_ENGINE } from "./lib/nexus-audit.js";
+import { defaultHome, startUpdateScheduler } from "./lib/nexus-release.js";
 import { cleanAssistantHistory, createRefusalMemory } from "./lib/drift-guard.js";
 import { createDissolveController } from "./lib/dissolve.js";
 import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/assemble-guard.js";
@@ -171,7 +172,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.0.3";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.1.1";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1006,7 +1007,7 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v2.0.3";
+const PRESET_DISPLAY_VERSION = "v2.1.1";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
@@ -1690,6 +1691,19 @@ function applyPlugin(ctx, config) {
       if (typeof ctx.inject === "function") ctx.inject(["webServer"], () => { registerScopeRoute(ctx, config); });
     } catch {
       // 宿主子集没有 inject：靠上面的直接尝试
+    }
+    // 根实例只维护一个更新调度器；是否联网、是否自动安装由持久偏好决定。
+    // 下载/安装均由 nexus-release 的 HTTPS 白名单、摘要与校验和门控，启动检查只读 Releases。
+    try {
+      const stopUpdate = startUpdateScheduler({
+        home: defaultHome(process.env),
+        trace: (event, detail) => trace("nexus-update:" + event, detail),
+      });
+      if (typeof stopUpdate === "function" && typeof ctx.effect === "function") {
+        ctx.effect(() => stopUpdate, "dsh-lingxu-nexus: release update scheduler");
+      }
+    } catch (e) {
+      trace("nexus-update:init-error", String((e && e.message) || e));
     }
   }
 

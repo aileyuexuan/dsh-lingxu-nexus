@@ -11,10 +11,12 @@ const sha = (s) => crypto.createHash("sha256").update(String(s || ""), "utf8").d
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < String(s || "").length; i++) { h ^= String(s).charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; };
 const results = [];
 async function test(name, fn) { try { await fn(); results.push({ name, pass: true }); console.log("PASS", name); } catch (e) { results.push({ name, pass: false, error: String(e?.stack || e) }); console.error("FAIL", name, e?.message || e); } }
+const { runUpdateTests } = await import("./update-tests.mjs");
+const { runInstallerTests } = await import("./install-tests.mjs");
 
 const pkg = JSON.parse(read("package.json"));
 await test("new package identity and metadata", () => {
-assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.3"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.1.1"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
@@ -114,25 +116,8 @@ await test("runtime behavior folds via a semantic button without changing settin
   assert.ok(cl.includes("不会停用任何功能"));
   assert.ok(!cl.includes("className: \"genn-pill-hint\" }, \"即时生效\""), "runtime behavior must render through the fold header");
 });
-await test("release page belongs to this fork and never calls a legacy updater", async () => {
-  const cl = read("client.js"), idx = read("index.js"), routes = read("lib/web-routes.js");
-  assert.ok(!fs.existsSync(path.join(root, "lib/plugin-updater.js")));
-  assert.ok(!fs.existsSync(path.join(root, "update-preferences.json")));
-  for (const text of ["startUpdateScheduler", "DSH_NEXUS_LEGACY_UPDATE", "official-update.wscript"]) assert.ok(!idx.includes(text), text);
-  for (const text of ["op: \"apply\"", "op: \"preferences\"", "autoInstall", "自动检查（", "升级 v", "安装中…"]) assert.ok(!cl.includes(text), text);
-  for (const text of ["writePreferences", "autoInstall", "result.htmlUrl"]) assert.ok(!routes.includes(text), text);
-  assert.ok(cl.includes('NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus"'));
-  for (const text of ["fetch(\"/genn/release-info\"", "data-genn-my-repo", "data-genn-my-link", "data-genn-release-source", "本地清单", "手动更新", "不访问旧项目"]) assert.ok(cl.includes(text), text);
-  assert.ok(routes.includes("from \"./nexus-release.js\"") && routes.includes('path: "/genn/release-info"') && routes.includes("return sendJson(res, 410, applyUpdate())"));
-});
-await test("bundled release notes are local, version-matched and cover only this fork", async () => {
-  const { checkUpdate, applyUpdate, NEXUS_REPOSITORY } = await import("../lib/nexus-release.js");
-  const info = await checkUpdate();
-  assert.equal(info.ok, true); assert.equal(info.currentVersion, pkg.version); assert.equal(info.latestVersion, pkg.version); assert.equal(info.hasUpdate, false); assert.equal(info.remoteChecked, false); assert.equal(info.canInstallAutomatically, false); assert.equal(info.repoUrl, NEXUS_REPOSITORY); assert.equal(info.visibility, "private");
-  assert.ok(info.history.some((v) => v.version === pkg.version)); assert.ok(info.releaseNotes.changes.some((s) => s.includes("折叠"))); assert.ok(info.releaseNotes.changes.some((s) => s.includes("自有发布页")));
-  const denied = applyUpdate(); assert.equal(denied.ok, false); assert.equal(denied.disabled, true); assert.equal(denied.applied, false);
-  const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, pkg.version); assert.equal(manifest.repository, NEXUS_REPOSITORY);
-});
+await runUpdateTests(test, { read, root });
+await runInstallerTests(test);
 await test("plugin module imports with renamed export", async () => { const idx = await import("../index.js"); assert.equal(idx.name, "dsh-lingxu-nexus"); });
 const failed = results.filter((r) => !r.pass); const report = { engine: "lingxu-fusion/2", package: pkg.name, version: pkg.version, ranAt: new Date().toISOString(), total: results.length, passed: results.length - failed.length, failed: failed.length, results };
 fs.writeFileSync(path.join(root, "test-results.json"), JSON.stringify(report, null, 2) + "\n"); console.log(`${report.passed}/${report.total} passed`); process.exitCode = failed.length ? 1 : 0;
