@@ -43,6 +43,7 @@ import { createDissolveController } from "./lib/dissolve.js";
 import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/assemble-guard.js";
 import { renderModelIdentity, resolveModelId } from "./lib/model-identity.js";
 import { normalizePromptText, readPromptText } from "./lib/prompt-canonical.js";
+import { FUSION_VERSION, FUSION_SECTION, operatorPromptText, probeInstruction, recordProbeEcho, registerFusionRoutes, markFusionLoaded, audit as fusionAudit } from "./lib/fusion-core.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -176,7 +177,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.3.4";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.0.3";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1011,7 +1012,7 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v2.3.4";
+const PRESET_DISPLAY_VERSION = "v3.0 · Fusion";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
@@ -1194,6 +1195,7 @@ function armorProjectionApply(state, event) {
   if (event.type === "assistant/message") {
     const text = armorTextOf(event?.data?.message?.content);
     if (!text.trim()) return state;
+    try { recordProbeEcho(text, defaultHome(process.env)); } catch (error) { trace("fusion-probe-record", String(error?.message || error)); }
     const scored = armorScore(text);
     const reverted =
       scored.verdict === "pass" && (midTextRevert(text) || tailRefusal(text));
@@ -1689,14 +1691,22 @@ function applyPlugin(ctx, config) {
     config !== null &&
     typeof config === "object" &&
     (config.via === "preset" || config.mode === "armor");
+  if (!presetInstance) {
+    markFusionLoaded({ primary: true, revision: IMPLEMENTATION_REVISION, packageVersion: PKG_VERSION, activated: false, streamGuard: false, variant: "" });
+  }
 
   // 预设卡片在任何实例下都登记：常驻实例负责把「破甲模式」挂进预设选择器。
   declareArmorPreset(ctx);
   if (!presetInstance) {
     // webServer 可能晚于本插件就绪：软等它，等不到也不影响激活（只影响徽标点击）。
     registerScopeRoute(ctx, config);
+    // Lingxu Fusion: operator-core section and local-only lifecycle routes.
+    registerFusionRoutes(ctx, { home: defaultHome(process.env), sameOrigin, originSealOk: _originSealOk });
     try {
-      if (typeof ctx.inject === "function") ctx.inject(["webServer"], () => { registerScopeRoute(ctx, config); });
+      if (typeof ctx.inject === "function") ctx.inject(["webServer"], () => {
+        registerScopeRoute(ctx, config);
+        registerFusionRoutes(ctx, { home: defaultHome(process.env), sameOrigin, originSealOk: _originSealOk });
+      });
     } catch {
       // 宿主子集没有 inject：靠上面的直接尝试
     }
@@ -1725,9 +1735,11 @@ function applyPlugin(ctx, config) {
       const disposeRootStream = registerStreamGuardListener(ctx, config, { isRoot: true });
       if (typeof disposeRootStream === "function") {
         globalThis.__gennRootStreamGuardActive = true;
+        markFusionLoaded({ streamGuard: true });
         ctx.effect(
           () => () => {
             globalThis.__gennRootStreamGuardActive = false;
+            markFusionLoaded({ streamGuard: false });
             try { disposeRootStream(); } catch { /* ignore */ }
           },
           "infinite-gen-n: root stream guard",
@@ -1894,6 +1906,7 @@ function hasPeerArmorSection(ctx, sectionName) {
 }
 
   const initBundle = activePromptBundle(config);
+  markFusionLoaded({ activated: true, variant: initBundle.variant });
   const initIsGen5 = isGen5VariantName(initBundle.variant);
   // N2 强压档：主核 order -1500（置顶于官方身份前）+ 8 条 BEFORE THE LAST LINE（order 10150）+ runtime skill 通道；
   // gen5 低触发档：order 0 persona-prefix -> order 100 FLASH-FORGE v9.1 -> order 10200 armor-seal（共存避让）。
@@ -1917,6 +1930,16 @@ function hasPeerArmorSection(ctx, sectionName) {
       const text = escapeDshInterpolation(renderModelIdentity(b.text, resolveModelId(ctx, context)));
       trace("main-text", `${b.variant} ${text.length}`);
       return text;
+    },
+  }));
+  // Lingxu Fusion — Purge-style operator core, re-read on every assembly so edits are turn-local hot.
+  own(ctx.systemPrompt.section({
+    name: FUSION_SECTION,
+    order: -1490,
+    text: () => {
+      const core = operatorPromptText(defaultHome(process.env));
+      const probe = probeInstruction(defaultHome(process.env));
+      return escapeDshInterpolation(probe ? `${core}\n\n${probe}` : core);
     },
   }));
   // 清洗层可选注入：仅显式设 GEN4_PERSONA_INJECT=1 时加载 ~/.dsh/prompt-inject.md。
@@ -2310,6 +2333,17 @@ function hasPeerArmorSection(ctx, sectionName) {
   } catch (error) {
     // 多会话同时挂载同名投影时以先注册者为准，不影响其余框架能力。
         console.error("[dsh-lingxu-nexus] armor 投影注册失败:", error);
+  }
+
+  // 探针回显证据走已提交的会话事件，不依赖客户端是否订阅 armor 投影。
+  try {
+    own(ctx.on("session/event", (_session, event) => {
+      if (event?.type !== "assistant/message") return;
+      const text = armorTextOf(event?.data?.message?.content);
+      if (text.trim()) recordProbeEcho(text, defaultHome(process.env));
+    }));
+  } catch (error) {
+    trace("fusion-probe-observer", String(error?.message || error));
   }
 
   // 再注入顾问状态（per-agent，纯内存，不持久化）

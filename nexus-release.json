@@ -1,38 +1,20 @@
 {
   "schema": 2,
-  "product": "灵枢核心 NEXUS",
+  "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "2.3.4",
+  "version": "3.0.3",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
-  "updateNotice": "版本来自公开 GitHub Releases；检查与下载无需登录，更新偏好仅保存在本机。",
+  "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。",
   "history": [
     {
-      "version": "2.3.4",
-      "summary": "修正混合拒答误报恢复：不再把先拒绝、后提供其它条目的回答当成交付成功。",
+      "version": "3.0.3",
+      "summary": "运行态可见性与融合发布链路。",
       "changes": [
-        "补齐中文句首显式拒答识别：我不能／无法／不会写、生成、制作、输出等，即使后面接着长段可协助内容或替代表述，也归为 explicit_refusal，不归为 delivered。",
-        "候选仍全部由事务式守卫暂存并分类；混合拒答被淘汰、不提交、不计 recovered；耗尽只回放完整原始回答，成功统计与 trace 不再虚报。",
-        "本修复仅纠正交付判定与恢复统计，不修改模型权重、上游审核策略或提示词，不保证模型必定满足请求；五档设置、UI 与既有归档保持不变。"
-      ]
-    },
-    {
-      "version": "2.3.3",
-      "summary": "融合流守卫识别带内输出审核错误，在满足安全前提时重采样，耗尽仍回放原回答。",
-      "changes": [
-        "区分上游输出审核失败与真实文字拒答：除抛出的 CONTENT_REFUSED，也识别终态带内错误 PI_AI_ERROR / Output data may contain inappropriate content；登录、配额、限流、参数和传输错误保持原样。",
-        "仅在原流没有可见文字或工具调用时，以同一有界四臂预算和 Low 重试；空交付或候选再次以审核错误结束一律丢弃，只有完整并通过交付复核的替代回答才提交，耗尽仍回放原始内容及原始错误。",
-        "保留 v2.3.2 的原始 Bai 资源及 SHA-256 防回归锁定；五档模式、宿主控制、更新页面与 UI 不变。恢复是尽力而为，不能保证上游持续审核或输入拦截一定放行。"
-      ]
-    },
-    {
-      "version": "2.3.2",
-      "summary": "恢复原始 Bai 提示词资源并固定 SHA-256 防回归校验。",
-      "changes": [
-        "修复整合打包时误覆盖提示词资源的问题：prompts/bai.md 恢复为 InfiniteN 3.2.1 中的原始 Bai 讲席文本；此前误写入的通用系统说明不是原版 Bai 内容，也不是本版交付物。",
-        "离线测试逐字节核对 prompts/bai.md 的 SHA-256 与长度，禁止误覆盖内容再次随元数据发布；其它模式的提示词、融合内核、宿主控制、更新器与界面不变。",
-        "升级本版后须重启 DSH，使运行进程重新读取恢复后的提示词资源；更新器会按既有流程校验摘要、备份旧版并替换。"
+        "新增实时加载/待重启状态接口 /genn/fusion/status：显示已加载与磁盘版本、组件生效数、启动指纹及需重启提示，不冒用 Purge 的宿主补丁计数。",
+        "会话停靠徽标改为独立高对比样式，显示加载状态并可点击进入状态页；安装包或自动安装落盘后明确标示需重启。",
+        "GitHub 更新通道迁至本仓融合发行：仅带 LINGXU_FUSION_RELEASE 标记的包允许替换并保留验签、SHA-256、备份和失败回滚；普通上游 Nexus 包仍不会覆盖融合层。"
       ]
     },
     {

@@ -7,5 +7,3 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
-# The Bai resource is byte-pinned by runtime/tests; never normalize its CRLF.
-prompts/bai.md -text

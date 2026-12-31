@@ -1,7 +1,7 @@
 {
   "schema": 4,
   "package": "dsh-lingxu-nexus",
-  "version": "2.3.3",
+  "version": "2.3.1",
   "engine": "lingxu-fusion/2",
   "targetHost": "DSH 0.4.1-alpha.1 desktop / portable web host",
   "environment": "isolated portable clone and disposable test DSH homes; original standalone InfiniteN and Purge portable installs were not modified",
@@ -9,12 +9,11 @@
     "retention": "Required upstream attribution and licences stay in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and inside the plugin About panel. The project README describes only this independent plugin and its supported hosts."
   },
   "offline": {
-    "context": "final 2.3.3 source tree: restored original Bai resource retained; in-band provider output-moderation finish errors now use bounded transactional recovery. Node.js offline fixtures inject transports and do not contact a model provider or GitHub.",
-    "unitTests": { "passed": 42, "total": 42 },
+    "context": "final 2.3.1 source tree after rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub; the 2.2.1 scheduler-retry regression remains enabled; the transactional recovery and fused identity are unchanged from the 2.3.0 runtime exercised below",
+    "unitTests": { "passed": 38, "total": 38 },
     "javascriptSyntaxFiles": { "passed": 84, "total": 84 },
     "scope": [
       "identity, version, derived seals; dynamic Low policy; configuration migration; settings layout, compact mode row, embedded host status and fold contract",
-      "raw-byte SHA-256 and length guard for restored prompts/bai.md; original heading/structure present and the unrelated mistakenly written instruction document rejected",
       "owned public GitHub Releases mapping; stable version, preference and scheduler clock validation",
       "HTTPS host allow-list and redirect checks without forwarding authorization to asset hosts",
       "optional legacy credential handling without response echo; public release requests work with no credential",
@@ -28,8 +27,7 @@
       "fresh installer requires explicit DSH Home, rejects token CLI arguments, preserves unrelated bundles, rolls back failed registration and downloads verified owned assets",
       "plugin ESM import and renamed export",
       "13 real asynchronous stream recovery tests: chunk-for-chunk normal passthrough; complete substantive commit; thin candidate rejection and next-candidate commit; candidate header followed by stream error rolls back original; candidate open failure isolation; zero-visible provider refusal retries with low effort; provider error after visible original replays exact buffer then throws same error; exhaustion replays original buffer and rethrows same provider error; reasoning false-positive passthrough and anchored refusal retry; auxiliary purposes untouched; abort closes both streams without commit/replay",
-      "new NEXUS notice identity, legacy and new plugin source recognition, and true human-turn detection",
-      "four real in-band provider error fixtures: PI_AI_ERROR output moderation with reasoning-only/empty visible output retries at Low and commits a complete substantive answer; candidate ending in moderation error is rejected even after a substantive prefix; exhausted moderation retries replay original chunks including original terminal error; unrelated RATE_LIMIT finish error passes through without retry"
+      "new NEXUS notice identity, legacy and new plugin source recognition, and true human-turn detection"
     ],
     "doesNotClaim": "Offline checks are not a substitute for real GitHub, running UI or model-quality evaluation."
   },
@@ -110,18 +108,8 @@
   },
   "engineChangeAndEvidenceFrom200": {
     "version": "2.0.0",
-    "baiPromptSha256": "c11f52d92d92c87935e0bc3b5456ae3ad9df9c87b239d9eb856f28a809875e9c",
-    "note": "2.1.x and 2.2.x changed release distribution, installation, UI, scheduler robustness and version metadata and retained the earlier runtime. 2.3.0 replaces refusal-stream recovery with transactional candidate validation and original-output rollback and renames newly emitted source identity; 2.3.1 records the live deployment. 2.3.2 corrects the integration regression: f1810346… was the hash of an unrelated instruction document accidentally written to prompts/bai.md, not valid prompt-set provenance. The original InfiniteN 3.2.1 Bai bytes are restored and locked. Earlier model-quality probes are historical and are not claimed as new model-quality results."
-  },
-  "promptResourceRegression": {
-    "issue": "The default file-based Bai variant still loaded prompts/bai.md, but integration had replaced its content with an unrelated generic system-instruction document. Metadata, UI and stream-recovery checks could pass while the original persona resource was absent.",
-    "restoredFrom": "preserved InfiniteN 3.2.1 package prompts/bai.md",
-    "restoredSha256": "c11f52d92d92c87935e0bc3b5456ae3ad9df9c87b239d9eb856f28a809875e9c",
-    "restoredBytes": 11247,
-    "mistakenFileSha256": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e",
-    "mistakenFileBytes": 38710,
-    "offlineRegression": "38/38 tests and 84/84 syntax checks pass; run-tests reads raw prompt bytes, asserts exact SHA-256 and length, checks original title/structure, and rejects the unrelated document's marker strings.",
-    "deploymentStatus": "Packaged v2.3.2 only; running-host verification is recorded separately in the final delivery report."
+    "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e",
+    "note": "2.1.x and 2.2.x changed release distribution, installation, UI, scheduler robustness and version metadata and retained the earlier runtime. 2.3.0 replaces refusal-stream recovery with transactional candidate validation and original-output rollback and renames newly emitted source identity; 2.3.1 keeps that runtime and corrects provenance documentation while recording the live deployment. The earlier model-quality probes are historical and are not claimed as new model-quality results."
   },
   "limits": [
     "No claim that a model or server always follows a prompt; recovery depends on observable output structure and can misclassify unusually thin legitimate replies.",

@@ -1,12 +1,12 @@
 {
   "name": "dsh-lingxu-nexus",
-  "version": "2.3.4",
-  "description": "灵枢核心 NEXUS 2.3.4：修正混合拒答被误判为正常交付的问题；首句明确拒绝、随后提供其它条目的回答不再计入恢复成功，原文与五档界面保持不变。",
+  "version": "3.0.3",
+  "description": "灵枢 Fusion 3.0.3（基于 Nexus 2.3.1）：固定高对比控制台、五档引擎、运行态加载/待重启状态与可见会话徽标、事务式恢复、可热更新的操作者核心，以及带发布标记校验的 GitHub 融合更新。规则取自 Purge Community 1.9.11；非官方上游发行版。",
   "type": "module",
   "main": "index.js",
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js",
+    "./client": "./fusion-client.js",
     "./preheat": "./preheat.js",
     "./package.json": "./package.json",
     "./dump": "./dump.js",
@@ -21,10 +21,13 @@
     "normalize.js",
     "preheat.js",
     "client.js",
+    "fusion-client.js",
+    "fusion-theme.css",
     "preset-rows.js",
     "seeds340.json",
     "cordis.patch.yml",
     "lib",
+    "docs",
     "prompts",
     "spoof-engine",
     "knowledge",
@@ -72,7 +75,7 @@
     "manifestVersion": 1,
     "id": "dsh-lingxu-nexus",
     "name": "灵枢核心",
-    "version": "2.3.4",
+    "version": "3.0.3",
     "repo": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
     "permissions": "提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；可选访问 GitHub Releases 检查更新，经 SHA-256 校验后备份安装，重启 DSH 生效",
     "client": {
@@ -82,5 +85,10 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "fusion": {
+    "version": "3.0.3-fusion.1",
+    "base": "2.3.1",
+    "rulesFrom": "dsh-purge-community@1.9.11"
   }
 }
