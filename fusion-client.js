@@ -303,7 +303,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "Nexus 引擎"), h("code", null, "2.3.1 · 五档 / 流恢复")),
                 h("li", null, h("span", null, "Purge 规则层"), h("code", null, "1.9.11 · 提示词 / 探针 / 审计")),
- h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.0.4-fusion.1")),
+ h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.0-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -384,7 +384,7 @@ window.__ModuleLoader__.load({
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
         h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); } }, label))),
         h("main", null, tab === "console" ? viewConsole() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.0.4-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.0-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;

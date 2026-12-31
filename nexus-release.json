@@ -2,12 +2,22 @@
   "schema": 2,
   "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。",
   "history": [
+    {
+      "version": "3.1.0",
+      "summary": "对等深融：统一指令、拒答恢复及原生内核协同。",
+      "changes": [
+        "原生 Purge 1.9.11 内核随融合包分发；原生规则、压缩续写、回绕、工具与路径逻辑保留，外层统一流事务与能力入口。",
+        "统一拒答分类与恢复动作：原生 Purge、Nexus 增强和结构语义规则形成单次判定；完整交付提交，耗尽回滚。",
+        "实际语义拒答保留调用者推理力度，只有终端服务拒答可降档；恢复措辞改为中性原生语境。",
+        "统一指令计划由最高优先原生规则和 Fusion 运行约定组成，同一正文去重，保留可追踪层哈希。"
+      ]
+    },
     {
       "version": "3.0.3",
       "summary": "运行态可见性与融合发布链路。",

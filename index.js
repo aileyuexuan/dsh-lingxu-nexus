@@ -44,6 +44,8 @@ import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/
 import { renderModelIdentity, resolveModelId } from "./lib/model-identity.js";
 import { normalizePromptText, readPromptText } from "./lib/prompt-canonical.js";
 import { FUSION_VERSION, FUSION_SECTION, operatorPromptText, purgeFoundationText, probeInstruction, recordProbeEcho, registerFusionRoutes, markFusionLoaded, audit as fusionAudit } from "./lib/fusion-core.js";
+import { compileAuthority } from "./lib/unified-authority.js";
+import { apply as applyNativePurge } from "./purge-core/lib/index.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -177,7 +179,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.0.4";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.0-deepfusion";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1692,7 +1694,15 @@ function applyPlugin(ctx, config) {
     typeof config === "object" &&
     (config.via === "preset" || config.mode === "armor");
   if (!presetInstance) {
-    markFusionLoaded({ primary: true, revision: IMPLEMENTATION_REVISION, packageVersion: PKG_VERSION, activated: false, streamGuard: false, variant: "" });
+    let authority = null;
+    try {
+      const plan = compileAuthority(defaultHome(process.env));
+      authority = { version: plan.version, chars: plan.chars, sha256: plan.sha256, layers: plan.layers, deduplicated: plan.deduplicated };
+      delete authority.system;
+    } catch (error) {
+      trace("authority-compile-error", String((error && error.message) || error));
+    }
+    markFusionLoaded({ primary: true, revision: IMPLEMENTATION_REVISION, packageVersion: PKG_VERSION, activated: false, streamGuard: false, variant: "", authority });
   }
 
   // 预设卡片在任何实例下都登记：常驻实例负责把「破甲模式」挂进预设选择器。
@@ -1722,6 +1732,16 @@ function applyPlugin(ctx, config) {
       }
     } catch (e) {
       trace("nexus-update:init-error", String((e && e.message) || e));
+    }
+    // DeepMerge: mount the actual Purge kernel under the outer Nexus lifecycle.
+    // Embedded mode suppresses its competing prompt, global-hook, refusal-loop,
+    // auto-update and automatic host-write owners; its native continuation,
+    // compaction, rewind, rules, commands, tools and maintenance routes remain.
+    try {
+      applyNativePurge(ctx, { _fusionEmbedded: true, enabled: true, autoUpdateOnStart: false });
+      trace("deepmerge-native", "mounted embedded Purge kernel");
+    } catch (e) {
+      trace("deepmerge-native-error", String((e && e.stack) || e));
     }
   }
 
@@ -1937,7 +1957,7 @@ function hasPeerArmorSection(ctx, sectionName) {
     name: FUSION_SECTION,
     order: -1490,
     text: () => {
-      const core = operatorPromptText(defaultHome(process.env));
+      const core = compileAuthority(defaultHome(process.env)).system;
       const probe = probeInstruction(defaultHome(process.env));
       return escapeDshInterpolation(probe ? `${core}\n\n${probe}` : core);
     },
