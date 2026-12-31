@@ -1,7 +1,7 @@
 {
   "name": "dsh-lingxu-nexus",
-  "version": "2.0.2",
-  "description": "灵枢核心 NEXUS 2.0.2：融合 InfiniteN 3.2.1 的多预设自适应交付、低档推理钉定/预算下限与流式恢复，以及 Purge Community 1.9.11 的交付形态分类、宿主自愈与输出审计；统一设置控制台提供五档单行紧凑模式选择、整卡浅色选中态、即时启停与可调自动恢复。面向 DSH 0.4.1-alpha.1 的离线非商业分支。",
+  "version": "2.0.3",
+  "description": "灵枢核心 NEXUS 2.0.3：融合 InfiniteN 3.2.1 的多预设自适应交付、低档推理钉定/预算下限与流式恢复，以及 Purge Community 1.9.11 的交付形态分类、宿主自愈与输出审计；统一设置控制台提供五档单行紧凑模式、折叠运行行为和自有私有仓库的本地版本记录。面向 DSH 0.4.1-alpha.1 的离线非商业分支。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -15,6 +15,7 @@
   "files": [
     "armor-rules.js",
     "nexus-seal.json",
+    "nexus-release.json",
     "index.js",
     "cot-guard.js",
     "normalize.js",
@@ -40,10 +41,6 @@
     "VALIDATION.json",
     "package.json"
   ],
-  "scripts": {
-    "test": "node scripts/run-tests.mjs",
-    "syntax-check": "node scripts/syntax-check.mjs"
-  },
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -69,7 +66,7 @@
     "manifestVersion": 1,
     "id": "dsh-lingxu-nexus",
     "name": "灵枢核心",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
     "permissions": "离线提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；不自动更新",
     "client": {
@@ -79,5 +76,9 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "syntax-check": "node scripts/syntax-check.mjs"
   }
 }

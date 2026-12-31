@@ -285,6 +285,90 @@ window.__ModuleLoader__.load({
   .genn-setting-row { align-items: flex-start; flex-wrap: wrap; }
   .genn-setting-row > .genn-segmented { flex: 1 1 100%; }
 }
+/* v2.0.3 · native fold control; collapsed state only affects this panel's presentation. */
+.genn-fold-section { padding-top: 15px; padding-bottom: 15px; }
+.genn-fold-section .genn-section-title-row { align-items: center; gap: 8px; margin-bottom: 8px; }
+.genn-fold-section.is-collapsed .genn-section-title-row { margin-bottom: 0; }
+.genn-fold-copy { flex: 1; min-width: 0; }
+.genn-fold-toggle { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; margin: -3px -4px -3px 0; padding: 3px 5px 3px 6px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--genn-fg-2); font: 600 0.7rem/1 var(--genn-font); white-space: nowrap; cursor: pointer; -webkit-appearance: none; appearance: none; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.genn-fold-toggle:hover { border-color: var(--genn-border); background: var(--genn-surface-2); color: var(--genn-fg); }
+.genn-fold-toggle .genn-pill-hint { pointer-events: none; }
+.genn-fold-state { color: var(--genn-fg-2); font-weight: 600; }
+.genn-fold-chevron { display: block; width: 7px; height: 7px; margin: 0 2px 3px 1px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); transition: transform 180ms var(--genn-ease); }
+.genn-fold-toggle[aria-expanded="true"] .genn-fold-chevron { margin-top: 3px; margin-bottom: 0; transform: rotate(225deg); }
+.genn-fold-body { min-width: 0; }
+.genn-fold-body[hidden] { display: none; }
+.genn-fold-toggle:focus-visible { outline: 2px solid var(--genn-link); outline-offset: 2px; }
+
+/* v2.0.3 · private release console. Local manifest only; links belong to this fork. */
+.genn-update-console { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+.genn-release-repo-card { position: relative; overflow: hidden; padding: 18px 18px 15px; border-radius: 18px; background: radial-gradient(90% 125% at 100% 0%, color-mix(in srgb, var(--genn-accent-fill) 11%, transparent), transparent 58%), var(--genn-surface); }
+.genn-release-repo-card::after { content: ""; position: absolute; right: -32px; top: -46px; width: 150px; height: 150px; border: 1px solid color-mix(in srgb, var(--genn-link) 15%, transparent); border-radius: 38px; transform: rotate(24deg); pointer-events: none; opacity: .55; }
+.genn-release-top, .genn-repo-bar, .genn-release-actions, .genn-release-boundary { position: relative; z-index: 1; }
+.genn-release-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; }
+.genn-release-brand { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
+.genn-release-glyph { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #1769ff, #0a3cb5 58%, #112151); box-shadow: 0 7px 17px rgba(12, 83, 211, .24), inset 0 1px 0 rgba(255,255,255,.25); font: 700 1.12rem/1 var(--genn-font); }
+.genn-release-heading { margin: 0; color: var(--genn-fg); font-size: 1.02rem; font-weight: 700; line-height: 1.3; letter-spacing: -.012em; }
+.genn-release-lede { max-width: 34em; margin: 5px 0 0; color: var(--genn-fg-2); font-size: 0.715rem; line-height: 1.55; }
+.genn-release-owner { flex: none; gap: 6px; height: 24px; padding: 0 8px; font: 650 0.6rem/1 var(--genn-mono); letter-spacing: .03em; }
+.genn-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--genn-ok); }
+.genn-repo-bar { display: flex; align-items: center; gap: 9px; margin-top: 14px; padding: 8px 9px 8px 10px; border: 1px solid var(--genn-border); border-radius: 12px; background: color-mix(in srgb, var(--genn-surface-2) 86%, transparent); }
+.genn-repo-platform { flex: none; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; background: #24292f; color: #fff; font: 750 0.61rem/1 var(--genn-mono); letter-spacing: -.03em; }
+.genn-repo-address { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.genn-repo-caption { color: var(--genn-fg-3); font: 600 0.565rem/1.25 var(--genn-mono); letter-spacing: .05em; text-transform: uppercase; }
+.genn-repo-link { align-self: flex-start; max-width: 100%; color: var(--genn-fg); font: 600 0.735rem/1.4 var(--genn-mono); text-decoration: none; overflow-wrap: anywhere; border-radius: 3px; transition: color 140ms ease; }
+.genn-repo-link:hover { color: var(--genn-link); text-decoration: underline; text-underline-offset: 2px; }
+.genn-repo-link:focus-visible { outline: 2px solid var(--genn-link); outline-offset: 2px; }
+.genn-repo-copy { flex: none; min-height: 28px; padding: 0 10px; font-size: 0.7rem; border-radius: 8px; }
+.genn-release-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; }
+.genn-update-console .genn-btn { text-decoration: none; -webkit-user-select: none; user-select: none; }
+.genn-release-cta { min-height: 32px; padding: 0 13px; }
+.genn-release-actions .genn-btn-secondary { min-height: 32px; }
+.genn-release-copy-status { margin: 8px 0 0; color: var(--genn-ok); font-size: 0.69rem; font-weight: 600; }
+.genn-release-boundary { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 9px 10px; border: 1px solid var(--genn-border); border-radius: 11px; background: color-mix(in srgb, var(--genn-surface-2) 72%, transparent); color: var(--genn-fg-2); }
+.genn-release-info { flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; background: color-mix(in srgb, var(--genn-link) 12%, var(--genn-surface)); color: var(--genn-link); font: 700 0.62rem/1 Georgia, serif; }
+.genn-release-boundary p { margin: 0; font-size: 0.69rem; line-height: 1.56; }
+.genn-release-boundary strong { color: var(--genn-fg); font-weight: 650; }
+.genn-release-current-card { padding: 17px 18px; border-radius: 18px; }
+.genn-release-current-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 9px 12px; }
+.genn-release-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.genn-release-version { height: 21px; font-size: 0.685rem; }
+.genn-release-sub { max-width: 42em; margin: 5px 0 0; color: var(--genn-fg-2); font-size: 0.715rem; line-height: 1.55; }
+.genn-release-mode { flex: none; height: 23px; padding: 0 8px; background: color-mix(in srgb, var(--genn-link) 8%, var(--genn-surface-2)); color: var(--genn-link); font: 650 0.59rem/1 var(--genn-mono); letter-spacing: .04em; }
+.genn-release-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 13px; }
+.genn-release-fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--genn-surface-2); }
+.genn-release-fact-key { color: var(--genn-fg-3); font-size: 0.62rem; font-weight: 500; line-height: 1.35; }
+.genn-release-fact-value { color: var(--genn-fg); font-size: 0.695rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.genn-release-entry { min-width: 0; }
+.genn-release-entry-current { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--genn-border); }
+.genn-release-entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; margin-bottom: 8px; }
+.genn-release-entry-head strong { color: var(--genn-fg); font-size: 0.755rem; font-weight: 650; line-height: 1.45; }
+.genn-release-summary { margin: -3px 0 8px; color: var(--genn-fg-2); font-size: 0.73rem; font-weight: 550; line-height: 1.55; }
+.genn-release-version-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--genn-link) 10%, var(--genn-surface)); color: var(--genn-link); font: 700 0.65rem/1 var(--genn-mono); }
+.genn-release-date { margin-left: auto; color: var(--genn-fg-3); font: 500 0.62rem/1.4 var(--genn-mono); white-space: nowrap; }
+.genn-release-notes { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.genn-release-notes li { position: relative; padding-left: 13px; color: var(--genn-fg-2); font-size: 0.715rem; line-height: 1.6; }
+.genn-release-notes li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--genn-ok); }
+.genn-release-archive { margin: 12px 0 0; border-radius: 12px; background: var(--genn-surface-2); }
+.genn-release-archive summary { justify-content: flex-start; gap: 7px; padding: 10px 12px; font-size: 0.7rem; }
+.genn-release-archive-count { margin-left: auto; color: var(--genn-fg-3); font: 500 0.62rem/1.4 var(--genn-mono); }
+.genn-release-archive-list { padding: 0 12px 2px; border-top: 1px solid var(--genn-border); }
+.genn-release-archive .genn-release-entry { margin-top: 0; padding: 11px 0 12px; border-top: 1px solid var(--genn-border); }
+.genn-release-archive .genn-release-entry:first-child { border-top: 0; }
+.genn-release-loading { margin: 11px 0 0; color: var(--genn-fg-2); font-size: 0.715rem; line-height: 1.55; }
+@container (max-width: 390px) {
+  .genn-fold-section { padding: 14px 13px; }
+  .genn-fold-toggle { gap: 5px; padding-left: 4px; padding-right: 4px; }
+  .genn-fold-toggle .genn-pill-hint { display: none; }
+  .genn-release-repo-card, .genn-release-current-card { padding: 14px 13px; border-radius: 16px; }
+  .genn-release-owner { height: 22px; padding: 0 7px; }
+  .genn-repo-bar { flex-wrap: wrap; gap: 7px 8px; }
+  .genn-repo-address { flex: 1 1 180px; }
+  .genn-repo-copy { margin-left: 34px; }
+  .genn-release-actions .genn-btn { flex: 1 1 auto; }
+  .genn-release-facts { grid-template-columns: 1fr; }
+  .genn-release-date { flex-basis: 100%; margin-left: 0; }
+}
 `;
     function ensureWorkbenchCss() {
       try {
@@ -307,6 +391,8 @@ window.__ModuleLoader__.load({
     var POLL_MS = 4000;
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
+    var NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus";
+    var NEXUS_VERSION_FALLBACK = "2.0.3";
     var QQ_GROUP = "1101555863";
     var ABOUT_BRAND_PREFIX = "灵枢核心 v";
 
@@ -933,7 +1019,7 @@ window.__ModuleLoader__.load({
       var diagMsg = diagMsgPair[0];
       var setDiagMsg = diagMsgPair[1];
       var info = props.info || {};
-      var curVersion = info.version || "2.0.2";
+      var curVersion = info.version || NEXUS_VERSION_FALLBACK;
       var qq = (info.about && info.about.qq) || QQ_GROUP;
       var copyDiag = function () {
         fetchJson(DIAG_URL).then(function (snap) {
@@ -955,10 +1041,61 @@ window.__ModuleLoader__.load({
             }, diagMsg || (en ? "Copy Diag" : "复制诊断"))),
           react.createElement("div", { className: "genn-meta-strip" },
             react.createElement("span", null, ABOUT_BRAND_PREFIX + curVersion),
-            react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, "GitHub"),
+            react.createElement("a", { href: NEXUS_REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link", "data-genn-my-repo": "about" }, en ? "My GitHub repository" : "我的 GitHub 仓库"),
             react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, en ? "OpenOrigin" : "O站论坛"),
             react.createElement("span", null, "QQ群 " + qq),
             react.createElement("span", { className: "genn-credit" }, "上游：无限N代（dsh-infinite-gen-n）© Minglink · 交付分类：dsh-purge-community © 小杨 / YuJunZhiXue · 本分支为非商业融合改版"))));
+    }
+
+    // Native button + aria-expanded disclosure. The user's open/collapsed choice
+    // is local to this workbench window and never changes engine settings.
+    function CollapsibleSection(props) {
+      var id = String(props.id || "section");
+      var storageKey = "genn_fold_" + id + "_collapsed";
+      var collapsedPair = react.useState(function () {
+        try { return window.localStorage.getItem(storageKey) === "1"; }
+        catch (e) { return false; }
+      });
+      var collapsed = collapsedPair[0];
+      var setCollapsed = collapsedPair[1];
+      var panelId = "genn-fold-panel-" + id;
+      function flip() {
+        var next = !collapsed;
+        setCollapsed(next);
+        try { window.localStorage.setItem(storageKey, next ? "1" : "0"); } catch (e) {}
+      }
+      var title = props.title || "";
+      return react.createElement("section", {
+        className: "genn-settings-section genn-fold-section" + (collapsed ? " is-collapsed" : ""),
+        "data-genn-fold-section": id,
+        "data-collapsed": collapsed ? "true" : "false",
+      },
+        react.createElement("div", { className: "genn-section-title-row" },
+          react.createElement("div", { className: "genn-fold-copy" },
+            react.createElement("div", { className: "genn-kicker" }, props.kicker || ""),
+            react.createElement("h3", { className: "genn-h3" }, title),
+            collapsed ? null : react.createElement("p", { className: "genn-section-desc" }, props.description || "")),
+          react.createElement("button", {
+            type: "button",
+            className: "genn-fold-toggle",
+            "aria-expanded": !collapsed,
+            "aria-controls": panelId,
+            "aria-label": (collapsed ? "展开" : "折叠") + title,
+            title: collapsed ? "展开此分组；不会更改已保存的引擎设置" : "折叠此分组；不会停用任何功能",
+            "data-genn-fold-toggle": id,
+            onClick: flip,
+          },
+            props.badge ? react.createElement("span", { className: "genn-pill-hint" }, props.badge) : null,
+            react.createElement("span", { className: "genn-fold-state" }, collapsed ? "展开" : "收起"),
+            react.createElement("span", { className: "genn-fold-chevron", "aria-hidden": "true" }))),
+        react.createElement("div", {
+          id: panelId,
+          className: "genn-fold-body",
+          role: "region",
+          "aria-label": title + "设置",
+          hidden: collapsed,
+          "data-genn-fold-body": id,
+        }, props.children));
     }
 
     function SettingsTab(props) {
@@ -989,7 +1126,7 @@ window.__ModuleLoader__.load({
       var envVariantValue = info.envVariantOverride ? String(info.envVariantOverride) : "";
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
       var variant = String(info.variant || "bai");
-      var versionLabel = "v" + (info.version || "2.0.2");
+      var versionLabel = "v" + (info.version || NEXUS_VERSION_FALLBACK);
 
       function notify(text, ok) {
         setFlash({ text: text, ok: ok !== false });
@@ -1076,7 +1213,7 @@ window.__ModuleLoader__.load({
             react.createElement("span", { className: "genn-hero-dot", "aria-hidden": "true" }, "·"),
             react.createElement("span", null, "DSH " + (info.dshVersion || "unknown")),
             react.createElement("span", { className: "genn-hero-grow" }),
-            react.createElement("span", null, "融合构建 " + (info.version || "2.0.2")))),
+            react.createElement("span", null, "融合构建 " + (info.version || NEXUS_VERSION_FALLBACK)))),
         react.createElement(HostStatusPanel, { info: info, lang: props.lang }),
         flash ? react.createElement("div", { className: "genn-toast " + (flash.ok ? "is-ok" : "is-danger"), role: "status" }, flash.text) : null,
         envScopeValue || envVariantValue || envEffortValue ? react.createElement("div", { className: "genn-env-banner", role: "note" },
@@ -1147,13 +1284,10 @@ window.__ModuleLoader__.load({
               ? "钉定发生在步骤准备阶段，不会中止正在执行的请求，也不会改写已经产生的文本。"
               : "当前使用界面档位。若遇到回答摇摆，可切回「固定 Low」提高执行一致性。"))),
 
-        react.createElement("section", { className: "genn-settings-section" },
-          react.createElement("div", { className: "genn-section-title-row" },
-            react.createElement("div", null,
-              react.createElement("div", { className: "genn-kicker" }, "04 / 恢复与增强"),
-              react.createElement("h3", { className: "genn-h3" }, "运行行为"),
-              react.createElement("p", { className: "genn-section-desc" }, "每一项都直接改变后端行为。关闭后立即停用对应处理，不使用只有外观的占位开关。")),
-            react.createElement("span", { className: "genn-pill-hint" }, "即时生效")),
+        react.createElement(CollapsibleSection, {
+          id: "runtime-behavior", kicker: "04 / 恢复与增强", title: "运行行为", badge: "即时生效",
+          description: "每一项都直接改变后端行为。关闭后立即停用对应处理，不使用只有外观的占位开关。",
+        },
           row("autoRecover", "流式拒答自动恢复", "检测到硬拒答时尝试续接或重新生成。关闭后仍保留遥测与日志，但不会改写模型回复。", autoRecover, function (next) { save("autoRecover", { autoRecover: next }, next ? "流式自动恢复已开启" : "流式自动恢复已关闭，仅记录遥测"); }),
           row("offRescue", "纯文本救援（降 Off）", autoRecover ? "自动恢复仍失败时，降低思考并去掉工具再试一次。仅在「流式拒答自动恢复」开启时可用。" : "需先开启「流式拒答自动恢复」。当前为关闭且不可操作。", offRescueOn, function (next) { save("offRescue", { offRescue: next }, next ? "纯文本救援已开启" : "纯文本救援已关闭"); }, !autoRecover),
           row("skillChannel", "技能通道", "允许灵枢向会话暴露专用技能入口；与提示词、预设选择互不干扰。", skillChannel, function (next) { save("skillChannel", { skillChannel: next }, next ? "技能通道已开启" : "技能通道已关闭"); })),
@@ -1178,127 +1312,148 @@ window.__ModuleLoader__.load({
     function UpdateTab(props) {
       var info = props.info || {};
       var en = props && props.lang === "en";
-      var checkingPair = react.useState(false);
-      var checking = checkingPair[0];
-      var setChecking = checkingPair[1];
-      var resPair = react.useState(null);
-      var result = resPair[0];
-      var setResult = resPair[1];
-      var installingPair = react.useState(false);
-      var installing = installingPair[0];
-      var setInstalling = installingPair[1];
-      var msgPair = react.useState("");
-      var msg = msgPair[0];
-      var setMsg = msgPair[1];
-      var prefsPair = react.useState(null);
-      var prefs = prefsPair[0];
-      var setPrefs = prefsPair[1];
+      var dataPair = react.useState(null);
+      var data = dataPair[0];
+      var setData = dataPair[1];
+      var loadErrorPair = react.useState("");
+      var loadError = loadErrorPair[0];
+      var setLoadError = loadErrorPair[1];
+      var copiedPair = react.useState(false);
+      var copied = copiedPair[0];
+      var setCopied = copiedPair[1];
+      var aliveRef = react.useRef(true);
 
-      function applyResult(d) {
-        setResult(d);
-        if (d && d.preferences) setPrefs(d.preferences);
-      }
-
-      function runCheck() {
-        if (checking) return;
-        setChecking(true);
-        setMsg("");
-        fetch("/genn/update-check", { credentials: "same-origin" })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { setChecking(false); applyResult(d); })
-          .catch(function (e) { setChecking(false); applyResult({ ok: false, error: String((e && e.message) || e) }); });
-      }
-
-      function runInstall() {
-        if (installing || !result || !result.hasUpdate) return;
-        setInstalling(true);
-        setMsg("");
-        fetch("/genn/update-check", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "text/plain" },
-          body: JSON.stringify({ op: "apply", ref: result.tagName || "" }),
-        })
+      function loadReleaseInfo() {
+        setLoadError("");
+        fetch("/genn/release-info", { credentials: "same-origin", cache: "no-store" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            setInstalling(false);
-            if (d && d.ok) {
-              setMsg("✓ v" + (d.version || "?") + (en ? " installed — restart DSH" : " 已安装，重启生效"));
-            } else {
-              setMsg("× " + ((d && d.error) || "更新失败"));
-            }
+            if (!aliveRef.current) return;
+            if (d && d.ok) setData(d);
+            else setLoadError((d && d.error) || "本地发行清单不可用");
           })
-          .catch(function (e) { setInstalling(false); setMsg("× " + String((e && e.message) || e)); });
+          .catch(function (e) { if (aliveRef.current) setLoadError(String((e && e.message) || e)); });
       }
 
-      function savePrefs(patch) {
-        var next = Object.assign({}, prefs || {}, patch);
-        setPrefs(next);
-        fetch("/genn/update-check", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "text/plain" },
-          body: JSON.stringify({ op: "preferences", value: patch }),
-        })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { if (d && d.preferences) setPrefs(d.preferences); })
-          .catch(function () {});
+      react.useEffect(function () {
+        aliveRef.current = true;
+        loadReleaseInfo();
+        return function () { aliveRef.current = false; };
+      }, []);
+
+      var manifest = data || {};
+      var curVersion = manifest.currentVersion || info.version || NEXUS_VERSION_FALLBACK;
+      var repoUrl = manifest.repoUrl || NEXUS_REPO_URL;
+      var releasesUrl = manifest.releasesUrl || (repoUrl + "/releases");
+      var commitsUrl = manifest.commitsUrl || (repoUrl + "/commits/main");
+      var release = manifest.releaseNotes || null;
+      var history = Array.isArray(manifest.history) ? manifest.history : [];
+      var older = history.filter(function (entry) { return entry && entry.version !== curVersion; });
+      var ownerLabel = repoUrl.replace(/^https?:\/\//, "");
+      var ready = Boolean(data);
+      var e = react.createElement;
+
+      function copyRepository() {
+        copyTextToClipboard(repoUrl, function (ok) {
+          if (!aliveRef.current) return;
+          setCopied(Boolean(ok));
+          if (ok) window.setTimeout(function () { if (aliveRef.current) setCopied(false); }, 2200);
+        });
       }
 
-      var curVer = (result && result.currentVersion) || info.version || "?";
-      var checkRow = function (label, checked, onChange) {
-        return react.createElement("label", { className: "genn-check" },
-          react.createElement("span", null, label),
-          react.createElement("input", { type: "checkbox", checked: !!checked, onChange: function (e) { onChange(Boolean(e.target.checked)); } }));
-      };
+      function fact(label, value) {
+        return e("div", { className: "genn-release-fact" },
+          e("span", { className: "genn-release-fact-key" }, label),
+          e("span", { className: "genn-release-fact-value" }, value));
+      }
 
-      return react.createElement("div", null,
-        react.createElement("div", { className: CARD },
-          react.createElement("div", { className: "genn-row-between" },
-            react.createElement("div", { className: "genn-control-label" },
-              react.createElement("span", { className: TITLE }, "v" + curVer),
-              result && result.ok
-                ? react.createElement("span", { className: "genn-pill-hint " + (result.hasUpdate ? "genn-pill-warn" : "genn-pill-ok") },
-                    result.hasUpdate ? ("→ v" + result.latestVersion) : (en ? "Latest" : "最新"))
-                : null),
-            react.createElement("div", { className: "genn-actions" },
-              result && result.ok && result.hasUpdate
-                ? react.createElement("button", {
-                    type: "button",
-                    disabled: installing,
-                    onClick: runInstall,
-                    className: "genn-btn genn-btn-primary",
-                  }, installing ? (en ? "Installing…" : "安装中…") : ((en ? "Upgrade v" : "升级 v") + result.latestVersion))
-                : null,
-              react.createElement("button", {
-                type: "button",
-                disabled: checking,
-                onClick: runCheck,
-                className: "genn-btn " + (result && result.hasUpdate ? "genn-btn-secondary" : "genn-btn-primary"),
-              }, checking ? (en ? "Checking…" : "检测中…") : (en ? "Check" : "检测更新")))),
-          prefs
-            ? react.createElement("div", { className: "genn-host-box" },
-                checkRow((en ? "Auto-check (" : "自动检查（") + (prefs.intervalHours || 6) + "h" + (en ? ")" : "）"), prefs.autoCheck, function (v) { savePrefs({ autoCheck: v }); }),
-                checkRow(en ? "Auto-install" : "自动安装更新", prefs.autoInstall, function (v) { savePrefs({ autoInstall: v }); }))
-            : null,
-          msg ? react.createElement("p", { className: "genn-note " + (msg.charAt(0) === "✓" ? "is-ok" : "is-danger"), role: "status" }, msg) : null,
-          result && !result.ok
-            ? react.createElement("p", { className: "genn-note is-danger", role: "alert" }, result.error || "网络错误")
-            : null),
-        result && result.ok && (result.releaseName || result.notes || result.htmlUrl)
-          ? react.createElement("div", { className: CARD },
-              react.createElement("div", { className: "genn-row-between" },
-                react.createElement("p", { className: TITLE }, result.releaseName || ("v" + result.latestVersion)),
-                result.assetSize
-                  ? react.createElement("span", { className: "genn-pill-hint" }, (result.assetSize / 1024).toFixed(0) + " KB")
-                  : null),
-              react.createElement("div", { className: "genn-meta-strip" },
-                result.publishedAt ? react.createElement("span", null, String(result.publishedAt).slice(0, 10)) : null,
-                react.createElement("a", { href: result.htmlUrl || REPO_URL + "/releases", target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, "Releases"),
-                result.tgzUrl ? react.createElement("a", { href: result.tgzUrl, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, ".tgz") : null,
-                result.zipUrl ? react.createElement("a", { href: result.zipUrl, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, ".zip") : null),
-              result.notes ? react.createElement("pre", { className: "genn-pre" }, result.notes) : null)
-          : null);
+      function noteList(entry) {
+        var lines = entry && Array.isArray(entry.changes) ? entry.changes : [];
+        if (!lines.length) return null;
+        return e("ul", { className: "genn-release-notes" },
+          lines.map(function (line, index) { return e("li", { key: index }, line); }));
+      }
+
+      var top = e("div", { className: "genn-release-top" },
+        e("div", { className: "genn-release-brand" },
+          e("div", { className: "genn-release-glyph", "aria-hidden": "true" }, "仓"),
+          e("div", null,
+            e("div", { className: "genn-kicker" }, "MY RELEASE CHANNEL"),
+            e("h3", { className: "genn-release-heading" }, en ? "My release repository" : "我的发布仓库"),
+            e("p", { className: "genn-release-lede" }, en ? "Versions, notes and downloads for Lingxu Nexus live in this private repository." : "灵枢核心的版本、更新说明与下载，只归属于当前维护的私有仓库。"))),
+        e("span", { className: "genn-pill-hint genn-pill-ok genn-release-owner" },
+          e("span", { className: "genn-live-dot", "aria-hidden": "true" }), en ? "OWNED RELEASE CHANNEL" : "自有发布通道"));
+
+      var repoBar = e("div", { className: "genn-repo-bar" },
+        e("span", { className: "genn-repo-platform", "aria-hidden": "true" }, "GH"),
+        e("div", { className: "genn-repo-address" },
+          e("span", { className: "genn-repo-caption" }, "GitHub · Private"),
+          e("a", { className: "genn-repo-link", href: repoUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-repo": "primary" }, ownerLabel)),
+        e("button", { type: "button", className: "genn-btn genn-btn-secondary genn-repo-copy", onClick: copyRepository, "data-genn-copy-repo": "1" }, copied ? "已复制" : (en ? "Copy address" : "复制地址")));
+
+      var actions = e("div", { className: "genn-release-actions" },
+        e("a", { className: "genn-btn genn-btn-primary genn-release-cta", href: repoUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-repo": "open" }, en ? "Open my repository" : "打开我的仓库", e("span", { "aria-hidden": "true" }, " ↗")),
+        e("a", { className: "genn-btn genn-btn-secondary", href: releasesUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "releases" }, en ? "Releases" : "发布页"),
+        e("a", { className: "genn-btn genn-btn-secondary", href: commitsUrl, target: "_blank", rel: "noopener noreferrer", "data-genn-my-link": "commits" }, en ? "Commits" : "提交记录"));
+
+      var boundary = e("div", { className: "genn-release-boundary" },
+        e("span", { className: "genn-release-info", "aria-hidden": "true" }, "i"),
+        e("p", null,
+          e("strong", null, en ? "Deliberately manual. " : "更新由你掌控。"),
+          en ? "This page reads only the manifest shipped with this installation. It does not contact the old project, query remote releases, or run auto-install. Repository and history links open your private GitHub and still require your access." : "此页只读取随安装包签发的本地清单，不访问旧项目，也不在后台检测或安装新版。仓库与提交记录按钮指向你的私有 GitHub，访问权限仍由你的账号控制。"));
+
+      var repoCard = e("section", { className: CARD + " genn-release-repo-card", "data-genn-release-source": "local-manifest", "data-ready": ready ? "1" : "0" },
+        top,
+        repoBar,
+        actions,
+        copied ? e("p", { className: "genn-release-copy-status", role: "status" }, "✓ 仓库地址已复制") : null,
+        loadError ? e("p", { className: "genn-note is-danger", role: "alert" }, "无法读取随包发行的版本记录：" + loadError) : null,
+        boundary);
+
+      var olderRows = older.map(function (entry) {
+        return e("div", { className: "genn-release-entry", key: entry.version },
+          e("div", { className: "genn-release-entry-head" },
+            e("span", { className: "genn-release-version-tag" }, "v" + entry.version),
+            e("strong", null, entry.title || ("灵枢核心 NEXUS v" + entry.version)),
+            e("span", { className: "genn-release-date" }, entry.date || "")),
+          noteList(entry));
+      });
+      var olderBlock = older.length ? e("details", { className: "genn-details genn-release-archive", "data-genn-older-releases": "1" },
+        e("summary", null, "更早的版本记录", e("span", { className: "genn-release-archive-count" }, older.length + " 个版本")),
+        e("div", { className: "genn-release-archive-list" }, olderRows)) : null;
+
+      var entriesBlock = ready && release ? e("div", { className: "genn-release-entry genn-release-entry-current", "data-genn-release-entry": curVersion },
+        e("div", { className: "genn-release-entry-head" },
+          e("span", { className: "genn-release-version-tag" }, "v" + release.version),
+          e("strong", null, release.title || ("灵枢核心 NEXUS v" + release.version)),
+          e("span", { className: "genn-release-date" }, release.date || "")),
+        release.summary ? e("p", { className: "genn-release-summary" }, release.summary) : null,
+        noteList(release),
+        olderBlock) : null;
+
+      var loadingBlock = !ready && !loadError ? e("p", { className: "genn-release-loading", role: "status" }, en ? "Loading the bundled release record…" : "正在读取随包版本记录…") : null;
+
+      var currentHead = e("div", { className: "genn-release-current-head" },
+        e("div", null,
+          e("div", { className: "genn-kicker" }, "CURRENT INSTALLATION"),
+          e("div", { className: "genn-release-title-line" },
+            e("h3", { className: "genn-release-heading" }, en ? "Currently installed" : "当前安装"),
+            e("span", { className: "genn-version genn-release-version" }, "v" + curVersion)),
+          e("p", { className: "genn-release-sub" }, en ? "Read from this package's installation record. This is not a remote “up to date” claim." : "来自本安装包的版本记录，不是对远程“已是最新”的联网判断。")),
+        e("span", { className: "genn-pill-hint genn-release-mode" }, en ? "MANUAL UPDATE" : "手动更新"));
+
+      var facts = e("div", { className: "genn-release-facts" },
+        fact(en ? "Version source" : "版本来源", en ? "Installed package · nexus-release.json" : "安装包 · nexus-release.json"),
+        fact(en ? "Release owner" : "发布归属", "aileyuexuan / dsh-lingxu-nexus"),
+        fact(en ? "Installation" : "安装方式", en ? "Pull or download from the private repo" : "从私有仓库拉取或下载后手动安装"));
+
+      var currentCard = e("section", { className: CARD + " genn-release-current-card", "data-genn-current-release": "1" },
+        currentHead,
+        facts,
+        entriesBlock,
+        loadingBlock);
+
+      return e("div", { className: "genn-update-console", "data-genn-release-root": "1" }, repoCard, currentCard);
     }
 
     /* Skills Tab: Unified card with header import button, inline L1.5 row, and clean toggle list. */

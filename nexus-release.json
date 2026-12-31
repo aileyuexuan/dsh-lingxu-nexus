@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "product": "灵枢核心 NEXUS",
+  "package": "dsh-lingxu-nexus",
+  "version": "2.0.3",
+  "channel": "private-main",
+  "visibility": "private",
+  "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
+  "autoCheck": false,
+  "autoInstall": false,
+  "history": [
+    {
+      "version": "2.0.3",
+      "summary": "可折叠的运行行为设置，以及归属于本分支的发布页。",
+      "changes": [
+        "「恢复与增强 · 运行行为」可独立折叠与展开，并记住当前工作台窗口的选择。",
+        "更新页改为灵枢核心自有发布页：版本、说明和链接均来自本分支，不再显示 InfiniteN 旧版发行信息。",
+        "移除遗留的上游检查与安装代码；运行时不访问旧更新源、不保存 GitHub 凭据，也不会自动安装或替换插件。"
+      ]
+    },
+    {
+      "version": "2.0.2",
+      "summary": "宿主状态并入设置，五个引擎调整为紧凑单行。",
+      "changes": [
+        "宿主状态移入设置页顶部，五档模式卡压缩为约 92.8px 高并保持宽屏同排与窄窗横滑。"
+      ]
+    },
+    {
+      "version": "2.0.1",
+      "summary": "五卡单行、整卡选中、动态版本与同步工具。",
+      "changes": [
+        "统一模式命名与版本显示，完善设置的后端联动、明暗主题和可访问性。"
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "summary": "InfiniteN 与 Purge Community 的双引擎融合基线。",
+      "changes": [
+        "融合多预设提示词、Low 档位动态控制、交付形态审计与可回退宿主补丁，并提供完整设置控制台。"
+      ]
+    }
+  ]
+}

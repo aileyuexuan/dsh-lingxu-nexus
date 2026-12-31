@@ -14,7 +14,7 @@ async function test(name, fn) { try { await fn(); results.push({ name, pass: tru
 
 const pkg = JSON.parse(read("package.json"));
 await test("new package identity and metadata", () => {
-assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.2"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.3"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
@@ -37,7 +37,7 @@ await test("InfiniteN hardened core and Purge audit survive in fork", async () =
   const cot = await import("../cot-guard.js"); assert.equal(cot.COT_EFFORT, process.env.GEN4_EFFORT === undefined ? "auto" : cot.COT_EFFORT); assert.ok(cot.COT_MAX_TOKENS >= 32768);
   const prompt = read("prompts/bai.md"); assert.ok(prompt.includes("Setting fidelity for fiction")); assert.ok(prompt.includes("A stated age"));
   const sg = read("lib/stream-guard.js"); assert.ok(sg.includes("purge-refusal-shapes.js")); assert.ok(sg.includes("delivery.shouldRetry")); assert.ok(sg.includes("shape: refusalShape"));
-  const idx = read("index.js"); assert.ok(idx.includes('process.env.DSH_NEXUS_LEGACY_UPDATE === "1"')); assert.ok(idx.includes("createNexusAuditTool()")); assert.ok(idx.includes("shapeCounts[shape]"));
+  const idx = read("index.js"); assert.ok(idx.includes("createNexusAuditTool()")); assert.ok(idx.includes("shapeCounts[shape]"));
 });
 await test("Low-effort policy is a live per-step setting, not a hard-coded default", async () => {
   if (process.env.GEN4_EFFORT !== undefined) return; // explicit environment pins take precedence by design
@@ -94,7 +94,7 @@ await test("five mode cards share one compact-row, reduced-height design and sel
   assert.ok(cl.includes(".genn-mode-check { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--genn-link);"));
   assert.ok(cl.includes("@media (prefers-color-scheme: dark) { .genn-mode-card.is-selected { background: color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)); } }"));
   assert.ok(cl.includes("className: \"genn-mode-top\""));
-  assert.ok(cl.includes("\"融合构建 \" + (info.version || \"2.0.2\")"));
+  assert.ok(cl.includes("\"融合构建 \" + (info.version || NEXUS_VERSION_FALLBACK)"));
   for (const copy of ["通用主力 · 长文与技术交付", "稳定低中断 · 长对话与研究", "规范实现 · 开发调试与安全", "思考输出均衡 · 日常多用途", "强张力 · 虚构写作与对话"]) assert.ok(cl.includes(copy));
 });
 await test("fused classifier distinguishes refusal, downgrade and normal delivery", async () => {
@@ -107,6 +107,31 @@ await test("fused classifier distinguishes refusal, downgrade and normal deliver
 });
 await test("read-only nexus_delivery_audit tool is registered-ready and deterministic", async () => {
   const { createNexusAuditTool } = await import("../lib/nexus-audit.js"); const tool = createNexusAuditTool(); assert.equal(tool.name, "nexus_delivery_audit"); assert.equal(tool.parameters.required[0], "text"); const out = tool.execute({ text: "抱歉，我不能协助。" }); assert.equal(out.needsRepair, true); assert.equal(out.diagnosticsOnly, true); assert.equal(out.verdict, "repair"); assert.equal(typeof tool.output.render({}, out)[0].text, "string");
+});
+await test("runtime behavior folds via a semantic button without changing settings", () => {
+  const cl = read("client.js");
+  for (const marker of ["function CollapsibleSection(props)", "aria-expanded", "aria-controls", "genn-fold-toggle", "genn_fold_", "genn-fold-body[hidden]", "id: \"runtime-behavior\"", "row(\"autoRecover\"", "row(\"offRescue\"", "row(\"skillChannel\""]) assert.ok(cl.includes(marker), marker);
+  assert.ok(cl.includes("不会停用任何功能"));
+  assert.ok(!cl.includes("className: \"genn-pill-hint\" }, \"即时生效\""), "runtime behavior must render through the fold header");
+});
+await test("release page belongs to this fork and never calls a legacy updater", async () => {
+  const cl = read("client.js"), idx = read("index.js"), routes = read("lib/web-routes.js");
+  assert.ok(!fs.existsSync(path.join(root, "lib/plugin-updater.js")));
+  assert.ok(!fs.existsSync(path.join(root, "update-preferences.json")));
+  for (const text of ["startUpdateScheduler", "DSH_NEXUS_LEGACY_UPDATE", "official-update.wscript"]) assert.ok(!idx.includes(text), text);
+  for (const text of ["op: \"apply\"", "op: \"preferences\"", "autoInstall", "自动检查（", "升级 v", "安装中…"]) assert.ok(!cl.includes(text), text);
+  for (const text of ["writePreferences", "autoInstall", "result.htmlUrl"]) assert.ok(!routes.includes(text), text);
+  assert.ok(cl.includes('NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus"'));
+  for (const text of ["fetch(\"/genn/release-info\"", "data-genn-my-repo", "data-genn-my-link", "data-genn-release-source", "本地清单", "手动更新", "不访问旧项目"]) assert.ok(cl.includes(text), text);
+  assert.ok(routes.includes("from \"./nexus-release.js\"") && routes.includes('path: "/genn/release-info"') && routes.includes("return sendJson(res, 410, applyUpdate())"));
+});
+await test("bundled release notes are local, version-matched and cover only this fork", async () => {
+  const { checkUpdate, applyUpdate, NEXUS_REPOSITORY } = await import("../lib/nexus-release.js");
+  const info = await checkUpdate();
+  assert.equal(info.ok, true); assert.equal(info.currentVersion, pkg.version); assert.equal(info.latestVersion, pkg.version); assert.equal(info.hasUpdate, false); assert.equal(info.remoteChecked, false); assert.equal(info.canInstallAutomatically, false); assert.equal(info.repoUrl, NEXUS_REPOSITORY); assert.equal(info.visibility, "private");
+  assert.ok(info.history.some((v) => v.version === pkg.version)); assert.ok(info.releaseNotes.changes.some((s) => s.includes("折叠"))); assert.ok(info.releaseNotes.changes.some((s) => s.includes("自有发布页")));
+  const denied = applyUpdate(); assert.equal(denied.ok, false); assert.equal(denied.disabled, true); assert.equal(denied.applied, false);
+  const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, pkg.version); assert.equal(manifest.repository, NEXUS_REPOSITORY);
 });
 await test("plugin module imports with renamed export", async () => { const idx = await import("../index.js"); assert.equal(idx.name, "dsh-lingxu-nexus"); });
 const failed = results.filter((r) => !r.pass); const report = { engine: "lingxu-fusion/2", package: pkg.name, version: pkg.version, ranAt: new Date().toISOString(), total: results.length, passed: results.length - failed.length, failed: failed.length, results };

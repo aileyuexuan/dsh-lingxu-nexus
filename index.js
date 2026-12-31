@@ -35,7 +35,6 @@ import {
 } from "./lib/host-patch/official-update.js";
 import { registerGenNRoutes } from "./lib/web-routes.js";
 import * as skillsLib from "./lib/skills-library.js";
-import { startUpdateScheduler } from "./lib/plugin-updater.js";
 import { streamWithRefusalRetry } from "./lib/stream-guard.js";
 import { createNexusAuditTool, NEXUS_ENGINE } from "./lib/nexus-audit.js";
 import { cleanAssistantHistory, createRefusalMemory } from "./lib/drift-guard.js";
@@ -172,7 +171,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.0.2";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-2.0.3";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1007,7 +1006,7 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v2.0.2";
+const PRESET_DISPLAY_VERSION = "v2.0.3";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
@@ -1714,46 +1713,6 @@ function applyPlugin(ctx, config) {
       }
     } catch (e) {
       trace("stream-guard-root-init", String((e && e.message) || e));
-    }
-  }
-
-  // 灵枢离线分支默认停用上游自动更新与原版官方客户端重打补丁，
-  // 避免新插件被自动替换为 dsh-infinite-gen-n。显式设置
-  // DSH_NEXUS_LEGACY_UPDATE=1 才启用旧的更新检查（仅供上游维护测试）。
-  if (!presetInstance && process.env.DSH_NEXUS_LEGACY_UPDATE === "1") {
-    try {
-      ctx.effect(() => startUpdateScheduler({ home: process.env.DSH_HOME || join(homedir(), ".dsh") }), "infinite-gen-n: update scheduler");
-    } catch {
-      // 调度器异常不影响插件激活
-    }
-    // 官方客户端自动升级（如 0.3.0-rc.4 → 0.3.0-rc.5）后，official-update.wscript 会写下
-    // resources/infinite-gen-n-reapply-asar 标记；首次启动时检测该标记并自动解包重打补丁后重启，
-    // 先清标记防循环。
-    if (PATCH_ON && process.platform === "win32" && !globalThis.__gennUpgradeReapplyScheduled) {
-      try {
-        const exe = findDesktopAppExecutable();
-        if (exe && upgradeMarkerExists(exe) && !isOfficialUpdateInProgress(exe)) {
-          globalThis.__gennUpgradeReapplyScheduled = true;
-          clearUpgradeMarker(exe);
-          clearStaleExtractedApps(exe);
-          trace("upgrade-reapply", "detected official upgrade marker for " + exe);
-          setTimeout(async () => {
-            try {
-              const out = await patchApplyAll(patchCore, { allowRestart: true });
-              trace("upgrade-reapply", "applied hosts=" + (out && Array.isArray(out.hosts) ? out.hosts.length : 0) + " restarting=" + Boolean(out && out.restarting));
-              if (out && out.restarting && typeof patchCore.restartDesktopHost === "function") {
-                setTimeout(() => {
-                  try { patchCore.restartDesktopHost({ ctx, requireClean: true }); } catch (e) { trace("upgrade-reapply-ERR", String((e && e.message) || e)); }
-                }, 400);
-              }
-            } catch (e) {
-              trace("upgrade-reapply-ERR", String((e && e.message) || e));
-            }
-          }, 2500);
-        }
-      } catch {
-        // 检测失败不影响插件激活
-      }
     }
   }
 
