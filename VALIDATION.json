@@ -67,9 +67,15 @@
       "The real native dialog accepted the absolute local path of dsh-lingxu-nexus-2.2.1.tgz as a compressed archive and pnpm added dsh-lingxu-nexus@2.2.1 in 1.2s.",
       "The real dialog reported installed version 2.2.1; clicking Enable showed the plugin running with source file:E:\\…\\dsh-lingxu-nexus-2.2.1.tgz and version 2.2.1.",
       "After uninstalling through the manager, the real dialog accepted the public HTTPS raw.githubusercontent.com archive URL, downloaded one package and installed 2.2.1 in 2.5s; clicking Enable again made the plugin report enabled and version 2.2.1.",
-      "Direct github.com Git transport timed out in this network during the test, so that transport is not counted as passed. Direct public HTTPS archive transport and local archive transport both passed. 2.2.2 changes only documentation and release metadata from that tested runtime."
+      "Direct github.com Git transport initially timed out in this network, so that attempt was not counted as passed. It was retested after publication of 2.2.2; see postReleaseVerifiedWithFinal222 below."
     ],
-    "limits": "This is evidence from one isolated real DSH desktop host, not a claim about all hosts, networks or pnpm configurations. A user's normal DSH profile should not need the cloned-profile repair."
+    "postReleaseVerifiedWithFinal222": [
+      "The final 2.2.2 native plugin-manager dialog accepted the absolute local path of the published archive as a compressed archive; pnpm added dsh-lingxu-nexus@2.2.2 in 0.992s. Enable showed it running at version 2.2.2 with the local archive as source; the live scope returned version 2.2.2, enabled true and revision 20261231-lingxu-fusion-2.2.2.",
+      "The real dialog accepted https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.2.2.tgz as a compressed archive; pnpm downloaded and added 2.2.2 in 2.2s. Enable showed the plugin running at 2.2.2 with that public HTTPS archive as source.",
+      "The real dialog accepted https://github.com/aileyuexuan/dsh-lingxu-nexus as a Git repository; pnpm downloaded and added dsh-lingxu-nexus@2.2.2 in 5.7s. Enable showed it running at 2.2.2 with source github:aileyuexuan/dsh-lingxu-nexus; the live scope returned version 2.2.2, enabled true and revision 20261231-lingxu-fusion-2.2.2. Installed client, runtime, entry, manifest and README hashes matched repository main at a8a2960c0cfe7f497cb07d5e723b7bd3d10a6faa.",
+      "This addendum records post-publication checks of the immutable 2.2.2 archive; it does not change the archive hash or claim that these checks preceded publication."
+    ],
+    "limits": "This is evidence from one isolated real DSH desktop host, not a claim about all hosts, networks or pnpm configurations. The direct Git handshake timed out once and succeeded on retest. A user's normal DSH profile should not need the cloned-profile repair."
   },
   "historicalReleaseEvidence": {
     "v211": {
