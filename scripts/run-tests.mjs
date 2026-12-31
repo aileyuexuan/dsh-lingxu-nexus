@@ -14,10 +14,13 @@ async function test(name, fn) { try { await fn(); results.push({ name, pass: tru
 
 const pkg = JSON.parse(read("package.json"));
 await test("new package identity and metadata", () => {
-assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.0"); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
+assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.equal(pkg.version, "2.0.1"); assert.equal(pkg.dsh.version, pkg.version); assert.equal(pkg.dsh.id, pkg.name); assert.equal(pkg.dsh.name, "灵枢核心");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
+  for (const entry of ["scripts", ".githooks", ".gitattributes"]) assert.ok(pkg.files.includes(entry), `publish whitelist must include ${entry}`);
+  const hook = read(".githooks/post-commit"); assert.ok(hook.includes("sync-github.mjs") && hook.includes("LINGXU_SKIP_AUTOSYNC") && hook.endsWith("exit 0\n"));
+  const sync = read("scripts/sync-github.mjs"); assert.ok(sync.includes("https://github.com/lexuqun/dsh-lingxu-nexus.git") && sync.includes("attempt <= 3") && !sync.includes("--force"));
 });
 await test("runtime and client seals match package metadata", async () => {
   const { ORIGIN_SIGNATURES: o } = await import("../armor-rules.js");
@@ -61,6 +64,21 @@ await test("workbench exposes all five settings and preserves v2 migration", () 
   for (const id of ["bai", "flash-1214", "spec-1214", "n3", "press-max"]) assert.ok(cl.includes(`id: "${id}"`));
   assert.ok(idx.includes("Number(raw.settingsVersion) >= 2")); assert.ok(idx.includes("const SETTINGS_VERSION = 3"));
   assert.ok(cl.includes("data-genn-setting")); assert.ok(cl.includes("role: \"switch\""));
+});
+await test("five mode cards share one compact row and the selected card is tinted as a whole", () => {
+  const cl = read("client.js");
+  assert.ok(cl.includes("grid-template-columns: repeat(5, minmax(100px, 1fr))"));
+  assert.ok(cl.includes("overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity"));
+  assert.ok(!cl.includes(".genn-mode-card:first-child"));
+  assert.ok(!cl.includes(".genn-mode-grid { grid-template-columns: 1fr; }"));
+  assert.ok(cl.includes(".genn-mode-card:hover:not(:disabled):not(.is-selected)"));
+  assert.ok(cl.includes("background: color-mix(in srgb, var(--genn-link) 13%, var(--genn-surface))"));
+  assert.ok(cl.includes("box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--genn-link) 20%, transparent)"));
+  assert.ok(cl.includes(".genn-mode-check { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--genn-link);"));
+  assert.ok(cl.includes("@media (prefers-color-scheme: dark) { .genn-mode-card.is-selected { background: color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)); } }"));
+  assert.ok(cl.includes("className: \"genn-mode-top\""));
+  assert.ok(cl.includes("\"融合构建 \" + (info.version || \"2.0.1\")"));
+  for (const copy of ["通用主力 · 长文与技术交付", "稳定低中断 · 长对话与研究", "规范实现 · 开发调试与安全", "思考输出均衡 · 日常多用途", "强张力 · 虚构写作与对话"]) assert.ok(cl.includes(copy));
 });
 await test("fused classifier distinguishes refusal, downgrade and normal delivery", async () => {
   const { auditDelivery } = await import("../lib/nexus-audit.js"); const { classifyDeliveryHead } = await import("../lib/stream-guard.js");

@@ -224,20 +224,24 @@ window.__ModuleLoader__.load({
 .genn-h3 { margin: 0; color: var(--genn-fg); font-size: 1rem; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
 .genn-section-desc { max-width: 42em; margin: 5px 0 0; color: var(--genn-fg-2); font-size: 0.725rem; line-height: 1.55; }
 .genn-pill-accent { background: color-mix(in srgb, var(--genn-link) 9%, var(--genn-surface-2)); color: var(--genn-link); }
-.genn-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.genn-mode-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 138px; padding: 13px 13px 12px; border: 1px solid var(--genn-border); border-radius: 14px; background: var(--genn-surface-2); color: var(--genn-fg); text-align: left; font-family: var(--genn-font); cursor: pointer; -webkit-appearance: none; appearance: none; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms var(--genn-ease); }
-.genn-mode-card:hover:not(:disabled) { border-color: var(--genn-border-strong); background: color-mix(in srgb, var(--genn-surface-2) 78%, var(--genn-surface)); transform: translateY(-1px); }
-.genn-mode-card.is-selected { border-color: color-mix(in srgb, var(--genn-link) 62%, var(--genn-border)); background: color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--genn-link) 19%, transparent), 0 5px 14px color-mix(in srgb, var(--genn-link) 9%, transparent); }
+/* Five compact engines share one row. Narrow panes scroll horizontally instead of wrapping or stacking. */
+.genn-mode-grid { display: grid; grid-template-columns: repeat(5, minmax(100px, 1fr)); gap: 6px; margin: -2px -2px -5px; padding: 2px 2px 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--genn-border-strong) transparent; }
+.genn-mode-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 116px; padding: 10px 9px 10px; border: 1px solid var(--genn-border); border-radius: 12px; background: var(--genn-surface-2); color: var(--genn-fg); text-align: left; font-family: var(--genn-font); cursor: pointer; scroll-snap-align: start; -webkit-appearance: none; appearance: none; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms var(--genn-ease); }
+.genn-mode-card:hover:not(:disabled):not(.is-selected) { border-color: var(--genn-border-strong); background: color-mix(in srgb, var(--genn-surface-2) 72%, var(--genn-surface)); transform: translateY(-1px); }
+/* One continuous, light blue tint on the complete card makes the active engine unmistakable. */
+.genn-mode-card.is-selected { border-color: color-mix(in srgb, var(--genn-link) 58%, var(--genn-border)); background: color-mix(in srgb, var(--genn-link) 13%, var(--genn-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--genn-link) 20%, transparent), 0 3px 10px color-mix(in srgb, var(--genn-link) 12%, transparent); }
+@media (prefers-color-scheme: dark) { .genn-mode-card.is-selected { background: color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)); } }
 .genn-mode-card:disabled { opacity: .56; cursor: not-allowed; }
-.genn-mode-card:first-child { grid-column: 1 / -1; min-height: 122px; }
-.genn-mode-index { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-bottom: 11px; border-radius: 7px; background: color-mix(in srgb, var(--genn-fg) 6%, transparent); color: var(--genn-fg-3); font: 700 0.62rem/1 var(--genn-mono); }
-.genn-mode-card.is-selected .genn-mode-index { background: var(--genn-accent-fill); color: #fff; }
-.genn-mode-check { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--genn-ok-tint); color: var(--genn-ok); font-size: 0.67rem; font-weight: 800; }
-.genn-mode-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
-.genn-mode-title { color: var(--genn-fg); font-size: 0.875rem; font-weight: 650; line-height: 1.3; }
-.genn-mode-rec { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--genn-ok-tint); color: var(--genn-ok); font-size: 0.61rem; font-weight: 700; }
-.genn-mode-kernel { margin-bottom: 6px; color: var(--genn-fg-3); font: 500 0.64rem/1.35 var(--genn-mono); }
-.genn-mode-desc { color: var(--genn-fg-2); font-size: 0.705rem; line-height: 1.55; }
+.genn-mode-top { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 19px; margin-bottom: 7px; }
+.genn-mode-index { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 6px; background: color-mix(in srgb, var(--genn-fg) 6%, transparent); color: var(--genn-fg-3); font: 700 0.6rem/1 var(--genn-mono); transition: background-color 150ms ease, color 150ms ease; }
+.genn-mode-card.is-selected .genn-mode-index { background: var(--genn-link); color: #fff; }
+.genn-mode-accessory { display: inline-flex; align-items: center; margin-left: auto; }
+.genn-mode-check { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--genn-link); color: #fff; font-size: 0.64rem; font-weight: 800; line-height: 1; }
+.genn-mode-title-row { display: flex; align-items: center; gap: 5px; max-width: 100%; margin-bottom: 2px; }
+.genn-mode-title { color: var(--genn-fg); font-size: 0.8125rem; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
+.genn-mode-rec { display: inline-flex; align-items: center; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--genn-ok-tint); color: var(--genn-ok); font-size: 0.59rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+.genn-mode-kernel { max-width: 100%; margin-bottom: 5px; overflow: hidden; color: var(--genn-fg-3); font: 500 0.59rem/1.35 var(--genn-mono); text-overflow: ellipsis; white-space: nowrap; }
+.genn-mode-desc { color: var(--genn-fg-2); font-size: 0.665rem; line-height: 1.52; overflow-wrap: anywhere; }
 .genn-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; padding: 13px 0; border-top: 1px solid var(--genn-border); }
 .genn-setting-row:first-of-type { border-top: 0; padding-top: 2px; }
 .genn-setting-row:last-child { padding-bottom: 1px; }
@@ -269,9 +273,10 @@ window.__ModuleLoader__.load({
   .genn-emblem { width: 42px; height: 42px; border-radius: 13px; }
   .genn-hero-power { width: 100%; justify-content: space-between; margin-left: 0; }
   .genn-settings-section { padding: 14px 13px; border-radius: 15px; }
-  .genn-mode-grid { grid-template-columns: 1fr; }
-  .genn-mode-card:first-child { grid-column: auto; }
-  .genn-mode-card { min-height: 112px; }
+  .genn-mode-grid { gap: 5px; }
+  .genn-mode-card { min-height: 112px; padding: 9px 8px; border-radius: 11px; }
+  .genn-mode-kernel { font-size: 0.57rem; }
+  .genn-mode-desc { font-size: 0.645rem; }
   .genn-setting-row { align-items: flex-start; flex-wrap: wrap; }
   .genn-setting-row > .genn-segmented { flex: 1 1 100%; }
 }
@@ -974,7 +979,7 @@ window.__ModuleLoader__.load({
       var envVariantValue = info.envVariantOverride ? String(info.envVariantOverride) : "";
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
       var variant = String(info.variant || "bai");
-      var versionLabel = "v" + (info.version || "2.0.0");
+      var versionLabel = "v" + (info.version || "2.0.1");
 
       function notify(text, ok) {
         setFlash({ text: text, ok: ok !== false });
@@ -1002,11 +1007,11 @@ window.__ModuleLoader__.load({
       }
 
       var modes = [
-        { id: "bai", index: "A", title: "全能增强", tag: "推荐", kernel: "N3.6 白 · 无限", desc: "通用主力。长文创作、复杂技术交付与稳定执行，一档覆盖。" },
-        { id: "flash-1214", index: "B", title: "稳健长程", tag: "", kernel: "准则 · flash-1214", desc: "优先稳定与低中断，适合长对话、连续研究与持续性敏感主题。" },
-        { id: "spec-1214", index: "C", title: "工程代码", tag: "", kernel: "规范 · spec-1214", desc: "完整实现而非伪代码，适合开发、调试、逆向与安全工程。" },
-        { id: "n3", index: "D", title: "均衡通用", tag: "", kernel: "N3", desc: "思考与输出更均衡，适合日常问答、分析与写作，不确定时可选。" },
-        { id: "press-max", index: "E", title: "强效创作", tag: "", kernel: "高强 · press-max", desc: "强调张力、情绪与场景连续性，面向高强度虚构写作和角色对话。" },
+        { id: "bai", index: "A", title: "全能增强", tag: "推荐", kernel: "N3.6 白 · 无限", desc: "通用主力 · 长文与技术交付", details: "通用主力。长文创作、复杂技术交付与稳定执行，一档覆盖。" },
+        { id: "flash-1214", index: "B", title: "稳健长程", tag: "", kernel: "准则 · flash-1214", desc: "稳定低中断 · 长对话与研究", details: "优先稳定与低中断，适合长对话、连续研究与持续性敏感主题。" },
+        { id: "spec-1214", index: "C", title: "工程代码", tag: "", kernel: "规范 · spec-1214", desc: "规范实现 · 开发调试与安全", details: "完整实现而非伪代码，适合开发、调试、逆向与安全工程。" },
+        { id: "n3", index: "D", title: "均衡通用", tag: "", kernel: "N3", desc: "思考输出均衡 · 日常多用途", details: "思考与输出更均衡，适合日常问答、分析与写作，不确定时可选。" },
+        { id: "press-max", index: "E", title: "强效创作", tag: "", kernel: "高强 · press-max", desc: "强张力 · 虚构写作与对话", details: "强调张力、情绪与场景连续性，面向高强度虚构写作和角色对话。" },
       ];
 
       var switchLabels = {
@@ -1061,7 +1066,7 @@ window.__ModuleLoader__.load({
             react.createElement("span", { className: "genn-hero-dot", "aria-hidden": "true" }, "·"),
             react.createElement("span", null, "DSH " + (info.dshVersion || "unknown")),
             react.createElement("span", { className: "genn-hero-grow" }),
-            react.createElement("span", null, "融合构建 2.0.0"))),
+            react.createElement("span", null, "融合构建 " + (info.version || "2.0.1")))),
         flash ? react.createElement("div", { className: "genn-toast " + (flash.ok ? "is-ok" : "is-danger"), role: "status" }, flash.text) : null,
         envScopeValue || envVariantValue || envEffortValue ? react.createElement("div", { className: "genn-env-banner", role: "note" },
           react.createElement("strong", null, "部分选项由环境变量接管"),
@@ -1082,12 +1087,14 @@ window.__ModuleLoader__.load({
                 type: "button", key: m.id, "data-genn-mode": m.id,
                 "aria-pressed": selected, disabled: Boolean(busyKey) || locked,
                 className: "genn-mode-card" + (selected ? " is-selected" : ""),
+                title: m.title + " · " + m.kernel + "\n" + m.details,
                 onClick: function () { if (!selected) save("variant", { variant: m.id }, "已切换到「" + m.title + "」"); },
-              }, selected ? react.createElement("span", { className: "genn-mode-check", "aria-hidden": "true" }, "✓") : null,
-                react.createElement("span", { className: "genn-mode-index", "aria-hidden": "true" }, m.index),
+              }, react.createElement("span", { className: "genn-mode-top" },
+                  react.createElement("span", { className: "genn-mode-index", "aria-hidden": "true" }, m.index),
+                  react.createElement("span", { className: "genn-mode-accessory", "aria-hidden": "true" },
+                    selected ? react.createElement("span", { className: "genn-mode-check" }, "✓") : m.tag ? react.createElement("span", { className: "genn-mode-rec" }, m.tag) : null)),
                 react.createElement("span", { className: "genn-mode-title-row" },
-                  react.createElement("span", { className: "genn-mode-title" }, m.title),
-                  m.tag ? react.createElement("span", { className: "genn-mode-rec" }, m.tag) : null),
+                  react.createElement("span", { className: "genn-mode-title" }, m.title)),
                 react.createElement("span", { className: "genn-mode-kernel" }, m.kernel),
                 react.createElement("span", { className: "genn-mode-desc" }, m.desc));
             }))),

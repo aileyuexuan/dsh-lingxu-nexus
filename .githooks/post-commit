@@ -1,0 +1,22 @@
+#!/bin/sh
+# Lingxu Nexus delivery sync: a successful local commit on main is pushed to the private origin.
+# Only explicit commits trigger this hook. The installed runtime never fetches or updates code.
+if [ "${LINGXU_SKIP_AUTOSYNC:-0}" = "1" ]; then
+  exit 0
+fi
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+if [ "$branch" != "main" ]; then
+  exit 0
+fi
+if command -v node >/dev/null 2>&1; then
+  node "$root/scripts/sync-github.mjs" --from-hook
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    printf '%s [WARN] Auto-sync exited %s. Local commit is safe; run node scripts/sync-github.mjs to retry.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status" >&2
+  fi
+else
+  printf '%s [ERROR] Auto-sync could not find node. Local commit is safe; install Node.js and run node scripts/sync-github.mjs.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >&2
+fi
+# post-commit must never invalidate an already-created local commit.
+exit 0

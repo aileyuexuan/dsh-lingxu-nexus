@@ -1,4 +1,4 @@
-# 灵枢核心 NEXUS v2.0.0
+# 灵枢核心 NEXUS v2.0.1
 
 面向 **DSH 0.4.1-alpha.1** 的离线、非商业融合分支。独立包名 `dsh-lingxu-nexus`、显示名「灵枢核心」，不会与原来的 `dsh-infinite-gen-n` 或 `dsh-purge-community` 抢注册名。
 
@@ -29,7 +29,7 @@
 
 侧栏 **灵枢核心** → 顶部五个分页：设置 / 宿主状态 / 技能库 / 日志 / 更新。
 
-- **工作模式 A–E**：全能增强 `bai`（推荐）、稳健长程 `flash-1214`、工程代码 `spec-1214`、均衡通用 `n3`、强效创作 `press-max`。选择立即落盘。
+- **工作模式 A–E**：全能增强 `bai`（推荐）、稳健长程 `flash-1214`、工程代码 `spec-1214`、均衡通用 `n3`、强效创作 `press-max`。五张紧凑等宽卡固定在同一行；面板较窄时横向滚动，不换行堆叠。选中卡的整块背景使用连续浅蓝填充并加强边框，未选中卡保持中性底色；悬停可看完整说明。选择立即落盘。
 - **作用范围**：仅灵枢预设或全部会话。全局模式在普通智能体会话也注入；徽标同步显示绿色「全部会话」或当前预设。
 - **思考策略**：
   - 固定 Low · 推荐：每次新的步骤准备都把请求档位设为 `low`；若你手动切回 High，下次步骤仍会拉回 Low。
@@ -54,14 +54,14 @@
 
 ### 方式 B：手动装入另一个已准备宿主补丁的副本
 
-1. 将 `dsh-lingxu-nexus-2.0.0.tgz` 解到 `Home\plugins\dsh-lingxu-nexus`，保持 `package.json`、`index.js` 与 `lib/` 在同一层。
+1. 将 `dsh-lingxu-nexus-2.0.1.tgz` 解到 `Home\plugins\dsh-lingxu-nexus`，保持 `package.json`、`index.js` 与 `lib/` 在同一层。
 2. 在该副本的 `Home\profiles\desktop\package.json` 的 `dependencies` 加入：
    `"dsh-lingxu-nexus": "file:../../plugins/dsh-lingxu-nexus"`
 3. 在 `bundles` 中加入 `dsh-lingxu-nexus`。若 `node_modules/dsh-lingxu-nexus` 是旧链接或旧实体目录，先备份再移除，让宿主从新的 `Home/plugins` 路径解析。
 4. 若要用五档侧栏图标和 `armor-*` 预设，将本包 `prompts/*.md` 和 `language/*` 等上游预设资源按你宿主已验证的方式同步到其预设目录。**完整可运行参考就是上述克隆**；不要照搬原上游安装器去覆盖本包目录。
 5. 用副本自身的启动器启动；新会话才读取新提示词，旧回复不会被重写。
 
-包内 `install.ps1`、`uninstall.*` 等为上游保留的兼容/审计资料，存在旧标识或旧更新器路径；本分支默认关闭自动更新，**不要求也不建议运行它们来安装本包**。手动部署与隔离克隆是本版验收的路径。
+旧上游的 `install.ps1`、`uninstall.*`、自动更新器等不进入本发布白名单，且本分支默认禁用旧更新器；**不要用它们安装本包**。手动部署与隔离克隆是本版验收的路径。
 
 ## 4. 配置与覆盖优先级
 
@@ -73,12 +73,20 @@
 
 ## 5. 证据与边界
 
-- **离线回归**：`node scripts/run-tests.mjs`，当前 8 项通过；`syntax-check.mjs` 77 个 JavaScript 文件通过。包括身份/派生签名、默认策略、动态钉定状态机、迁移与工作台标签、融合交付分类、只读工具、ESM 导入。
-- **真实界面**：独立浏览器连接克隆，17/17 控件/API 往返断言通过，覆盖五模式、范围、各开关、禁用态与恢复。最终动态 Low 补丁部署后，又以真实新会话生成复核。
-- **真实执行**：固定Low开启，界面初始High，首轮日志 `cot-effort high → low`、`cot-budget max_tokens → 32768`，界面变Low；切换跟随界面后同会话下一轮日志 `low → high`，界面回到High；暂停引擎后真实回复照常返回，但 trace 无新增插件装配/effort记录，守卫调用数不增长；重新启用后下一轮再次 `high → low`。
+- **离线回归**：`node scripts/run-tests.mjs`，当前 9 项通过；`syntax-check.mjs` 79 个 JavaScript 文件通过。包括身份/派生签名、默认策略、动态钉定状态机、迁移与工作台标签、五卡单行与整卡选中样式、融合交付分类、只读工具、ESM 导入。
+- **真实界面（2.0.1）**：独立浏览器连接真实克隆工作台，48/48 回归断言通过。五卡在宽屏等宽单行（各 224.4px、高 116px），五张逐一点击后仅所选卡整块浅蓝填充，后端模式同步、无障碍状态跟随；暗色与窄窗横滑另行检查。早期 2.0.0 的 17/17 控件/API 往返作为历史证据保留在 `VALIDATION.json`。
+- **真实执行（2.0.0 内核验证）**：固定Low开启，界面初始High，首轮日志 `cot-effort high → low`、`cot-budget max_tokens → 32768`，界面变Low；切换跟随界面后同会话下一轮日志 `low → high`，界面回到High；暂停引擎后真实回复照常返回，但 trace 无新增插件装配/effort记录，守卫调用数不增长；重新启用后下一轮再次 `high → low`。2.0.1 仅改界面/版本与同步工具，没有重跑长回复生成测试，也不把旧结果冒充新版本基准。
 - **宿主**：0.4.1-alpha.1 可加载、预设声明 8 个成功、鉴权路由与原生界面正常。未在其他宿主版本上宣称兼容。
 - **行为边界**：守卫只处理它能见的流式/交付结构，不能保证任意模型或任意内容都满足请求。分类器可能把极短但合理的回复误判为“薄”，纯文本救援也不保证服务端一定放行。自动重试耗尽会如实暴露，不伪造成功。精确参数和实际模型输出质量仍须按你的任务验收。
 
-## 6. 许可与署名
+## 6. 版本线与私有仓库自动同步
+
+- 当前版本 **2.0.1**（补丁版）：相对 2.0.0 重排五种模式的卡片密度与响应式列数，并将选中反馈扩展到整张卡；后端执行策略不变。宿主界面显示的「融合构建」读取运行时包版本，不再写死旧号。
+- 发布源码与安装包同步到私有仓库 <https://github.com/lexuqun/dsh-lingxu-nexus>。仓库同时保留 `dist/dsh-lingxu-nexus-2.0.0.tgz`（回滚）与当前版本归档。
+- **这里的自动同步是开发发布流程，不是插件联网自更新。** 运行时插件保持离线，不拉取仓库内容，也不覆盖宿主。
+- 交付仓库启用版本化的 `.githooks/post-commit`：在 `main` 上每次成功提交后自动执行 `scripts/sync-github.mjs`，将同一提交推送到 `origin/main`。失败会重试 3 次，并把状态留在 `.git/lingxu-autosync-state.json`、日志留在 `.git/lingxu-autosync.log`；本地提交不会丢。仅在需要临时不推送的单个提交使用 `LINGXU_SKIP_AUTOSYNC=1 git commit ...`。
+- 新本地克隆运行 `node scripts/install-autosync.mjs` 即可启用同一钩子。手动补推：`node scripts/sync-github.mjs`；演练：`node scripts/sync-github.mjs --dry-run`。此脚本只接受本私有仓库的 `origin` 与 `main` 分支，不会强制推送。
+
+## 7. 许可与署名
 
 本分支保留上游 `LICENSE`、`NOTICE.md`、`THIRD-PARTY-MIT-LICENSE.txt` 及源代码中的原作者信息；原 InfiniteN © Minglink，Purge Community © 小杨及相关贡献者。修改和再分发请遵守随包非商业/第三方 MIT 条款。本包是社区融合实验，不是 DeepSeek 官方发行物。
