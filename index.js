@@ -179,7 +179,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.1-release-repair";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.2-skill-alignment";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {

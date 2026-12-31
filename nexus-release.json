@@ -2,12 +2,21 @@
   "schema": 2,
   "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。",
   "history": [
+    {
+      "version": "3.1.2",
+      "summary": "技能库操作区收口：固定状态、启停与删除三列，同类控件跨内置和导入技能对齐。",
+      "changes": [
+        "技能行右侧改为等宽三列网格：启用状态固定在首列，启停按钮固定在次列，删除仅出现在导入技能的第三列；内置技能保留删除列的空位，不再因按钮数量不同而错位。",
+        "状态胶囊与按钮统一宽高、居中方式和间距；修正按钮字体声明，使启停、删除和下载入口使用一致的 12px 界面字体。",
+        "空间不足时操作区整体换行并靠右，保留逐项启停、导入、删除及更新下载链路；发行 3.1.2-fusion.1 供自仓更新器校验安装。"
+      ]
+    },
     {
       "version": "3.1.1",
       "summary": "恢复 Fusion 技能库管理入口，补齐 GitHub 仓库与发行包下载入口，修复自仓更新链路。",

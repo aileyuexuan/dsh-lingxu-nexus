@@ -128,7 +128,7 @@ window.__ModuleLoader__.load({
 .lf-textarea::placeholder { color: #64748b; }
 .lf-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
 .lf-btn {
-  appearance: none; font: 650 12px inherit; cursor: pointer; border-radius: 8px; border: 1px solid #9fb0c4;
+  appearance: none; font-family: inherit; font-size: 12px; font-weight: 650; line-height: 1.2; cursor: pointer; border-radius: 8px; border: 1px solid #9fb0c4;
   padding: 9px 14px; background: #ffffff; color: #18324d;
 }
 .lf-btn.primary { background: #0f766e; color: #ffffff; border-color: #0f766e; }
@@ -149,8 +149,15 @@ window.__ModuleLoader__.load({
 .lf-skill code.lf-skill-name { display: inline-block; font: 700 13px ui-monospace, Consolas, monospace; color: #10243e; background: transparent; word-break: break-word; }
 .lf-skill p { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: #334155; }
 .lf-skill .lf-skill-use { color: #475569; }
-.lf-skill-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.lf-skill-state { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 4px 9px; color: #475569; background: #e2e8f0; white-space: nowrap; }
+.lf-skill-actions {
+  display: grid; grid-template-columns: repeat(3, 64px); align-items: center; justify-content: end;
+  column-gap: 8px; flex: 0 0 auto; margin-left: auto;
+}
+.lf-skill-state {
+  display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 24px; padding: 0;
+  font-size: 11px; font-weight: 700; line-height: 1; border-radius: 999px; color: #475569; background: #e2e8f0; white-space: nowrap;
+}
+.lf-skill-actions .lf-btn { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 32px; padding: 0; white-space: nowrap; }
 .lf-skill.on .lf-skill-state { color: #116149; background: #d6f2e8; }
 .lf-skill small.lf-skill-kind { display: inline-block; margin-left: 7px; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #475569; }
 .lf-link { display: inline-flex; align-items: center; text-decoration: none; }
@@ -348,7 +355,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "Nexus 引擎"), h("code", null, "2.3.1 · 五档 / 流恢复")),
                 h("li", null, h("span", null, "Purge 规则层"), h("code", null, "1.9.11 · 提示词 / 探针 / 审计")),
- h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.1-fusion.1")),
+ h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.2-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -462,7 +469,7 @@ window.__ModuleLoader__.load({
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
         h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); } }, label))),
         h("main", null, tab === "console" ? viewConsole() : tab === "skills" ? viewSkills() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.1-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.2-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;
