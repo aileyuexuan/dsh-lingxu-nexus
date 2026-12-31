@@ -2,12 +2,21 @@
   "schema": 2,
   "product": "灵枢核心 NEXUS",
   "package": "dsh-lingxu-nexus",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自公开 GitHub Releases；检查与下载无需登录，更新偏好仅保存在本机。",
   "history": [
+    {
+      "version": "2.3.2",
+      "summary": "恢复原始 Bai 提示词资源并固定 SHA-256 防回归校验。",
+      "changes": [
+        "修复整合打包时误覆盖提示词资源的问题：prompts/bai.md 恢复为 InfiniteN 3.2.1 中的原始 Bai 讲席文本；此前误写入的通用系统说明不是原版 Bai 内容，也不是本版交付物。",
+        "离线测试逐字节核对 prompts/bai.md 的 SHA-256 与长度，禁止误覆盖内容再次随元数据发布；其它模式的提示词、融合内核、宿主控制、更新器与界面不变。",
+        "升级本版后须重启 DSH，使运行进程重新读取恢复后的提示词资源；更新器会按既有流程校验摘要、备份旧版并替换。"
+      ]
+    },
     {
       "version": "2.3.1",
       "summary": "实机部署验收与来源边界勘误。",

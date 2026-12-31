@@ -1,6 +1,6 @@
-# 灵枢核心 NEXUS · v2.3.1
+# 灵枢核心 NEXUS · v2.3.2
 
-[![Release](https://img.shields.io/badge/release-v2.3.1-blue)](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases) [![License](https://img.shields.io/badge/license-NOTICE-orange)](NOTICE.md)
+[![Release](https://img.shields.io/badge/release-v2.3.2-blue)](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases) [![License](https://img.shields.io/badge/license-NOTICE-orange)](NOTICE.md)
 
 DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式、思考策略和运行行为，在「更新」页从本仓库公开的 GitHub Releases 检查、下载、校验并安装新版。
 
@@ -10,8 +10,8 @@ DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式�
 
 | 安装来源 | 粘贴内容 | 说明 |
 |---|---|---|
-| **在线安装包（推荐）** | `https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.3.1.tgz` | 公开 HTTPS 直链，DSH 会识别为「压缩包」。 |
-| **本地文件** | `D:\你的下载目录\dsh-lingxu-nexus-2.3.1.tgz` | 从[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)下载后，填该文件的绝对路径。 |
+| **在线安装包（推荐）** | `https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.3.2.tgz` | 公开 HTTPS 直链，DSH 会识别为「压缩包」。 |
+| **本地文件** | `D:\你的下载目录\dsh-lingxu-nexus-2.3.2.tgz` | 从[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)下载后，填该文件的绝对路径。 |
 | **GitHub 仓库** | `https://github.com/aileyuexuan/dsh-lingxu-nexus` | 需要本机能访问 GitHub Git 服务；同样由「添加插件」直接识别。 |
 
 安装成功后点「立即启用」（或关闭弹窗后刷新插件列表），侧栏出现「灵枢核心」即可使用。升级到新版本时，可在插件详情中卸载后重新安装，或直接使用已安装版本的「更新」页。
@@ -22,12 +22,11 @@ DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式�
 - 当前实测：**Windows DSH 0.4.1-alpha.1** 的插件安装、启用、设置页与自动更新；设置界面在 DSH Portable Community 1.8.19 的隔离副本也验证过。
 - 包声明兼容 `@deepseek-ai/dsh >=0.2.0-rc.1 <0.5.0-0`。更新器和安装工具需要 Node.js ≥ 20（DSH 自带运行时）；直接使用插件中心安装不需要另装环境。
 
-## v2.3.1｜真实融合内核与可靠恢复
+## v2.3.2｜原始 Bai 资源恢复与打包防回归
 
-- **融合的是核心能力，不是安装目录**：本插件把原有的流式续跑/交付守卫内核，与另一套拒答分类、分级恢复、硬约束审计和可回退宿主策略合并到同一个引擎，并叠加灵枢自己的五档模式、Low 档动态控制、交付形态审计和紧凑设置/更新界面。没有把另一版本的整套面板原样装入，也没有把多个便携版的数据目录互相覆盖。
-- **流式恢复改为先完成、后提交**：模型输出先暂停保留；候选必须正常结束，并复核为有实质内容的交付，才替换原文并计为“已恢复”。重试开头看似成功、随后报错或只剩空话，都不再计入恢复。
-- **失败回放原文**：所有候选耗尽、上游异常或用户取消时，回放完整的第一轮原文；不再把最后一次重试的拒绝开头当成恢复结果。普通输出逐块透传，推理前的安全讨论不会被关键词误判成拒绝，压缩、标题等辅助任务不触发重试。
-- **身份和旧记录**：新注入与恢复消息标记为 `plugin:dsh-lingxu-nexus`；旧会话里的历史标记仍可识别，旧配置与回滚备份保留。模型本身是否愿意配合仍由模型和上游策略决定，插件不承诺让每个模型都无条件服从。
+- **修复实际回归**：此前整合时 `prompts/bai.md` 被误覆盖成一段通用系统说明，导致默认 Bai 模式没有使用原版讲席人格。本版恢复原来的 Bai 提示词，五档引擎、宿主控制与界面保持 v2.3.1。
+- **防止再次发错包**：离线测试现在固定核对恢复后提示词资源的 SHA-256 与长度；任何后续构建或发布若再次替换该文件，校验会直接失败。其它提示词文件原本就与来源一致，本版未修改。
+- **已有安装**：在「更新」页检测到 v2.3.2 后点「下载并更新」，按提示重启 DSH。更新会校验摘要并备份旧版；重启后新请求才读取恢复后的资源。
 - 每个正式版本的 tgz 继续保存在本机、仓库 `dist/` 和 GitHub Releases。完整记录见 [VALIDATION.json](VALIDATION.json)、[UPGRADE-NOTES.md](UPGRADE-NOTES.md) 与[发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases)。
 
 ## 更新页
