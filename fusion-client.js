@@ -140,6 +140,10 @@ window.__ModuleLoader__.load({
   background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px;
   color: #102a43; font: 11px/1.8 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 250px; overflow: auto;
 }
+.lf-log-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lf-log-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.lf-log-meta { color: #475569; font-size: 11px; line-height: 1.6; white-space: nowrap; }
+.lf-log-view { margin-top: 12px; max-height: 360px; min-height: 96px; }
 .lf-notice { border: 1px solid #69b8ab; background: #e7f6f1; color: #134e4a; padding: 10px 13px; border-radius: 10px; font-size: 12px; line-height: 1.6; margin-bottom: 13px; white-space: pre-wrap; }
 .lf-notice.err { border-color: #e09aa2; background: #fff1f0; color: #8f1d25; }
 .lf-skill { border: 1px solid #cbd5e1; border-radius: 11px; padding: 13px 14px; margin-top: 10px; background: #f8fafc; }
@@ -276,7 +280,7 @@ window.__ModuleLoader__.load({
       const [probe, setProbe] = useState(null);
       const [update, setUpdate] = useState(null);
       const [skills, setSkills] = useState(null);
-      const [logs, setLogs] = useState("");
+      const [logSnap, setLogSnap] = useState(null);
       const draftDirty = useRef(false);
       const skillFileRef = useRef(null);
       const alive = useRef(true);
@@ -305,7 +309,50 @@ window.__ModuleLoader__.load({
         } catch (e) { say("更新检查：" + (e.message || e), true); } finally { setBusy(""); }
       }
       async function updateOp(body, label) { setBusy("update"); try { const u = await post("/genn/release-info", body); setUpdate(prev => Object.assign({}, prev || {}, u)); await refresh(true); say(label + "：" + (u.message || (u.ok ? "成功" : u.error || "失败")), u.ok === false); } catch (e) { say(label + "：" + (e.message || e), true); } finally { setBusy(""); } }
-      async function loadLogs() { setBusy("logs"); try { const r = await getJson("/genn/logs?redact=1"); setLogs(r.text || ""); } catch (e) { setLogs("日志读取失败：" + (e.message || e)); } finally { setBusy(""); } }
+      function applyLogSnapshot(d) {
+        if (!d) return;
+        setLogSnap({ text: d.redactedText || d.text || "", mode: d.mode || "issues", bytes: Number(d.bytes || 0), maxBytes: Number(d.maxBytes || 1048576), dshVersion: d.dshVersion || s?.dshVersion || "", pluginVersion: d.pluginVersion || "", refreshedAt: Date.now() });
+      }
+      async function loadLogs(announce) {
+        if (busy) return;
+        setBusy("logs");
+        try { const r = await getJson("/genn/logs?redact=1"); applyLogSnapshot(r); if (announce) say("运行日志已刷新，显示与复制均使用脱敏文本。"); }
+        catch (e) { say("日志读取失败：" + (e.message || e), true); }
+        finally { setBusy(""); }
+      }
+      async function changeLogMode(mode) {
+        if (busy || !logSnap || logSnap.mode === mode) return;
+        setBusy("logs");
+        try { const r = await post("/genn/logs", { op: "mode", mode }); applyLogSnapshot(r); say("日志保存级别已切换为「" + (mode === "off" ? "关闭" : mode === "detail" ? "详细日志" : "仅问题日志") + "」。"); }
+        catch (e) { say("日志级别修改失败：" + (e.message || e), true); }
+        finally { setBusy(""); }
+      }
+      async function clearLogs() {
+        if (busy || !logSnap) return;
+        if (!window.confirm("确认清空运行日志？此操作只清理日志文件，不会删除技能、配置或更新记录。")) return;
+        setBusy("logs");
+        try { const r = await post("/genn/logs", { op: "clear" }); applyLogSnapshot(r); say("运行日志已清空。"); }
+        catch (e) { say("清空日志失败：" + (e.message || e), true); }
+        finally { setBusy(""); }
+      }
+      async function copyRedactedLogs() {
+        if (busy || !logSnap) return;
+        setBusy("logs");
+        let copied = false;
+        try {
+          const r = await getJson("/genn/logs?redact=1");
+          const text = r.redactedText || r.text || "";
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try { await navigator.clipboard.writeText(text); copied = true; } catch (clipErr) { copied = false; }
+          }
+          if (!copied) {
+            const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select(); try { copied = document.execCommand("copy") === true; } finally { document.body.removeChild(ta); }
+          }
+          if (copied) say("已复制脱敏运行日志。"); else say("复制失败：当前窗口无法写入剪贴板。", true);
+        } catch (e) { say("复制失败：" + (e.message || e), true); }
+        finally { setBusy(""); }
+      }
       async function skillOp(body, okText) {
         setBusy("skills");
         try { const r = await post(SKILLS_API, body); if (r && Array.isArray(r.skills)) setSkills(r); await refresh(true); say(okText || "技能库已更新。"); return r; }
@@ -355,7 +402,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "Nexus 引擎"), h("code", null, "2.3.1 · 五档 / 流恢复")),
                 h("li", null, h("span", null, "Purge 规则层"), h("code", null, "1.9.11 · 提示词 / 探针 / 审计")),
- h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.2-fusion.1")),
+ h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.3-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -448,13 +495,21 @@ window.__ModuleLoader__.load({
       function viewDiagnostics() {
         const tel = s.telemetry || {}; const st = tel.stream || {}; const audit = (f.audit || []).slice(-12).reverse();
         const json = { implementationRevision: s.implementationRevision, dshVersion: s.dshVersion, promptSetHash: s.promptSetHash, variant: s.variant, patchLayer: s.patchLayer, pendingPatches: s.pendingPatches, sealedDesktop: s.sealedDesktop, presetDeclare: s.presetDeclare, telemetry: tel };
+        const logKb = n => (Number(n || 0) / 1024).toFixed(1) + " KB";
         return h(react.Fragment, null,
           tcard("宿主与引擎状态", "证据来自当前运行实例的 /genn/scope；pendingPatches 为 null 表示尚未完成采集，不等于 0。",
             h("ul", { className: "lf-list" },
               [["运行时修订", s.implementationRevision], ["宿主版本", s.dshVersion], ["提示词装配哈希", s.promptSetHash], ["宿主补丁层", s.patchLayer], ["待应用补丁", s.pendingPatches === null || s.pendingPatches === undefined ? "待采集" : s.pendingPatches], ["归档补丁状态", s.sealedDesktop ? "检测到归档 / 待核验" : "目录模式"], ["预设登记", s.presetDeclare && s.presetDeclare.ok ? "已登记" : "见下方诊断"], ["流调用 / 恢复", String(st.calls || 0) + " / " + String(st.recovered || 0)]]
                 .map(([k, v]) => h("li", { key: k }, h("span", null, k), h("code", null, String(v))))),
-            h("div", { className: "lf-row" }, btn("查看脱敏运行日志", loadLogs), btn("记录一次自检审计", async () => { await fusionOp({ op: "audit", action: "selfcheck.panel" }, "已记录到融合审计"); }, "", false)),
-            logs ? h("div", { className: "lf-code", style: { marginTop: 12 } }, logs) : null),
+            h("div", { className: "lf-row" }, btn("记录一次自检审计", async () => { await fusionOp({ op: "audit", action: "selfcheck.panel" }, "已记录到融合审计"); }, "", false))),
+          tcard("运行日志中心 · 脱敏可复制", "沿用宿主 1 MiB 轮转日志，显示与复制仅使用脱敏文本。关闭只暂停写入，不会删除已有日志；清空仅清理日志，不影响技能、配置或更新记录。",
+            h("div", { className: "lf-log-toolbar" },
+              h("div", { className: "lf-log-group", role: "group", "aria-label": "日志保存级别" },
+                [["off", "关闭"], ["issues", "仅问题日志"], ["detail", "详细日志"]].map(([id, label]) => h("button", { key: id, type: "button", className: "lf-btn" + (logSnap?.mode === id ? " primary" : ""), "aria-pressed": !!logSnap && logSnap.mode === id, disabled: !!busy || !logSnap, onClick: () => changeLogMode(id) }, label))),
+              h("div", { className: "lf-log-group" },
+                btn("刷新", () => loadLogs(true), "", !logSnap), btn("复制脱敏日志", copyRedactedLogs, "", !logSnap), btn("清空", clearLogs, "", !logSnap))),
+            h("div", { className: "lf-log-meta", "data-lf-log-meta": "", style: { marginTop: 10 } }, logSnap ? "DSH " + (logSnap.dshVersion || "unknown") + " · " + logKb(logSnap.bytes) + " / " + (logSnap.maxBytes / 1048576).toFixed(1) + " MB · 刷新于 " + new Date(logSnap.refreshedAt).toLocaleTimeString("zh-CN", { hour12: false }) : "读取中…"),
+            h("pre", { className: "lf-code lf-log-view", tabIndex: 0, role: "region", "aria-label": "脱敏运行日志内容", "data-lf-log-view": "" }, logSnap ? (logSnap.text || "（当前没有日志记录）") : "读取中…")),
           h("div", { className: "lf-split" },
             tcard("融合审计 · 最近动作", "本机追加记录，2 MiB 轮转。", audit.length ? h("ul", { className: "lf-list" }, audit.map((a, i) => h("li", { key: i }, h("span", null, (a.at || "").replace("T", " ").slice(0, 19)), h("code", null, a.action || "event")))) : h("div", { className: "lf-empty" }, "尚无动作。保存核心指令、轮换探针或运行自检后会出现在这里。")),
             tcard("诊断对象", "保存 / 出问题时交给维护者。", h("div", { className: "lf-code" }, JSON.stringify(json, null, 2)))));
@@ -467,9 +522,9 @@ window.__ModuleLoader__.load({
           h("div", { className: "lf-herometa" }, h("span", { className: "lf-chip" }, "五档推理引擎"), h("span", { className: "lf-chip" }, "Operator Core"), h("span", { className: "lf-chip" }, "事务式恢复"), h("span", { className: "lf-chip" }, "链上更新 · 本地融合"))),
         h("div", { className: "lf-stats" }, metric("当前推理引擎", mode.name, (s.variant || "—") + " / " + (mode.tag || "MODE")), metric("操作者核心", (f.chars || 0).toLocaleString() + " chars", f.custom ? "本地自定义 · 热读取" : "内置规则 · 随包分发"), metric("交付守护", s.autoRecover === false ? "仅审计" : "事务恢复", s.enabled === false ? "总开关已暂停" : "流恢复 " + (s.autoRecover === false ? "OFF" : "ON")), metric("运行态", status ? (st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : "读取中…", status ? (st.restartRequired ? "磁盘已更新 · 当前仍是 " + (st.runtime && st.runtime.fusionVersion || "旧进程") : "当前进程已生效") : "GET /genn/fusion/status")),
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
-        h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); } }, label))),
+        h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); if (id === "diagnostics" && !busy) loadLogs(false); } }, label))),
         h("main", null, tab === "console" ? viewConsole() : tab === "skills" ? viewSkills() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.2-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.3-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;
