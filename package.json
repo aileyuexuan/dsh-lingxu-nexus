@@ -1,7 +1,7 @@
 {
   "name": "dsh-lingxu-nexus",
-  "version": "2.3.3",
-  "description": "灵枢核心 NEXUS 2.3.3：保留原始 Bai 提示词资源，新增对上游以带内错误形式返回的输出审核失败进行有界、可回滚的流恢复；五档模式、事务式交付校验与更新界面不变。",
+  "version": "2.3.4",
+  "description": "灵枢核心 NEXUS 2.3.4：修正混合拒答被误判为正常交付的问题；首句明确拒绝、随后提供其它条目的回答不再计入恢复成功，原文与五档界面保持不变。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -72,7 +72,7 @@
     "manifestVersion": 1,
     "id": "dsh-lingxu-nexus",
     "name": "灵枢核心",
-    "version": "2.3.3",
+    "version": "2.3.4",
     "repo": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
     "permissions": "提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；可选访问 GitHub Releases 检查更新，经 SHA-256 校验后备份安装，重启 DSH 生效",
     "client": {

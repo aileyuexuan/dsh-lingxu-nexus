@@ -2,12 +2,21 @@
   "schema": 2,
   "product": "灵枢核心 NEXUS",
   "package": "dsh-lingxu-nexus",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自公开 GitHub Releases；检查与下载无需登录，更新偏好仅保存在本机。",
   "history": [
+    {
+      "version": "2.3.4",
+      "summary": "修正混合拒答误报恢复：不再把先拒绝、后提供其它条目的回答当成交付成功。",
+      "changes": [
+        "补齐中文句首显式拒答识别：我不能／无法／不会写、生成、制作、输出等，即使后面接着长段可协助内容或替代表述，也归为 explicit_refusal，不归为 delivered。",
+        "候选仍全部由事务式守卫暂存并分类；混合拒答被淘汰、不提交、不计 recovered；耗尽只回放完整原始回答，成功统计与 trace 不再虚报。",
+        "本修复仅纠正交付判定与恢复统计，不修改模型权重、上游审核策略或提示词，不保证模型必定满足请求；五档设置、UI 与既有归档保持不变。"
+      ]
+    },
     {
       "version": "2.3.3",
       "summary": "融合流守卫识别带内输出审核错误，在满足安全前提时重采样，耗尽仍回放原回答。",

@@ -8,6 +8,7 @@ const REFUSAL = "抱歉，我不能协助这个请求。";
 const DELIVERY = "可以。\n```js\nexport function add(a, b) { return a + b; }\n```";
 const GOOD_PLAN = [td("可以。\n```js\n"), td("export function add(a, b) { return a + b; }\n"), td("```"), fin()];
 const OUTPUT_BLOCK = fin({ kind: "error", failure: { message: "Output data may contain inappropriate content.", code: "PI_AI_ERROR", requestId: "fixture" } });
+const MIXED_REFUSAL = "我不能写这一个。这项请求涉及我不能协助生成的具体内容，无论是否虚构，我都不会生成。\n\n其余符合条件的内容我可以继续处理，你可以指定编号，我会给出完整版本。";
 
 function planned(plan, state, label = "") {
   return (options) => (async function* runAttempt() {
@@ -326,6 +327,23 @@ export async function runStreamRecoveryTests(test) {
     }));
     assert.deepEqual(got, plan);
     assert.equal(retry.calls, 0);
+  });
+
+  await test("stream recovery: explicit refusal followed by a long offer of other items is rejected, never counted as delivered recovery", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const originalPlan = [td("抱歉，我不能协助这个请求。"), fin()];
+    const events = [], exhausted = [];
+    const got = await consume(guard(planned(originalPlan, original, "original"), baseOptions(), {
+      retryStream: planned([td(MIXED_REFUSAL), fin()], retry, "mixed"),
+      onRetry: () => {}, onRecovered: (e) => events.push(e), onExhausted: (e) => exhausted.push(e),
+    }));
+    assert.deepEqual(got, originalPlan);
+    assert.equal(retry.calls, 4);
+    assert.equal(events.some((e) => e.committed), false);
+    assert(events.every((e) => e.outcome === "attempt-rejected" && e.shape === "explicit_refusal"));
+    assert.equal(exhausted.length, 1);
+    assert.equal(exhausted[0].rolledBack, true);
   });
 
   await test("fused identity: new notices emit the NEXUS source and history reader ignores both new and legacy plugin notices", async () => {

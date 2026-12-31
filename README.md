@@ -1,6 +1,6 @@
-# 灵枢核心 NEXUS · v2.3.3
+# 灵枢核心 NEXUS · v2.3.4
 
-[![Release](https://img.shields.io/badge/release-v2.3.3-blue)](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases) [![License](https://img.shields.io/badge/license-NOTICE-orange)](NOTICE.md)
+[![Release](https://img.shields.io/badge/release-v2.3.4-blue)](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases) [![License](https://img.shields.io/badge/license-NOTICE-orange)](NOTICE.md)
 
 DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式、思考策略和运行行为，在「更新」页从本仓库公开的 GitHub Releases 检查、下载、校验并安装新版。
 
@@ -10,8 +10,8 @@ DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式�
 
 | 安装来源 | 粘贴内容 | 说明 |
 |---|---|---|
-| **在线安装包（推荐）** | `https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.3.3.tgz` | 公开 HTTPS 直链，DSH 会识别为「压缩包」。 |
-| **本地文件** | `D:\你的下载目录\dsh-lingxu-nexus-2.3.3.tgz` | 从[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)下载后，填该文件的绝对路径。 |
+| **在线安装包（推荐）** | `https://raw.githubusercontent.com/aileyuexuan/dsh-lingxu-nexus/main/dist/dsh-lingxu-nexus-2.3.4.tgz` | 公开 HTTPS 直链，DSH 会识别为「压缩包」。 |
+| **本地文件** | `D:\你的下载目录\dsh-lingxu-nexus-2.3.4.tgz` | 从[最新正式版](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/latest)下载后，填该文件的绝对路径。 |
 | **GitHub 仓库** | `https://github.com/aileyuexuan/dsh-lingxu-nexus` | 需要本机能访问 GitHub Git 服务；同样由「添加插件」直接识别。 |
 
 安装成功后点「立即启用」（或关闭弹窗后刷新插件列表），侧栏出现「灵枢核心」即可使用。升级到新版本时，可在插件详情中卸载后重新安装，或直接使用已安装版本的「更新」页。
@@ -22,12 +22,12 @@ DeepSeek Harness（DSH）的普通插件：在设置页切换五档工作模式�
 - 当前实测：**Windows DSH 0.4.1-alpha.1** 的插件安装、启用、设置页与自动更新；设置界面在 DSH Portable Community 1.8.19 的隔离副本也验证过。
 - 包声明兼容 `@deepseek-ai/dsh >=0.2.0-rc.1 <0.5.0-0`。更新器和安装工具需要 Node.js ≥ 20（DSH 自带运行时）；直接使用插件中心安装不需要另装环境。
 
-## v2.3.3｜带内输出审核错误的可回滚恢复
+## v2.3.4｜带内输出审核错误的可回滚恢复
 
 - **修复类型识别缺口**：有些上游把输出审核失败放进流的终态错误（例如 `PI_AI_ERROR`），旧守卫只识别抛出的 `CONTENT_REFUSED`，因此会在没有可见正文时直接显示失败。现在可识别这一种失败，并在同一有界预算内重采样。
 - **不把半截或错误当成成功**：只有完整结束并通过交付复核的候选才替代原输出；候选空交付或再次以审核错误结束会被丢弃，预算耗尽回放原始流和原错误。无关服务错误、原本已有可见正文或工具调用的情况不触发该类重试。
 - **仍是尽力而为**：这不是关闭上游审核，也不能保证换模型或重试必然成功；输入侧拦截、模型确实拒答、账号或参数错误是不同情况。v2.3.2 修复的原始 Bai 资源继续保留并有字节校验。
-- **已有安装**：在「更新」页检测到 v2.3.3 后下载并更新，按提示重启 DSH，新会话才会使用新逻辑。
+- **已有安装**：在「更新」页检测到 v2.3.4 后下载并更新，按提示重启 DSH，新会话才会使用新逻辑。
 
 ## v2.3.2｜原始 Bai 资源恢复与打包防回归
 

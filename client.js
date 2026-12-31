@@ -485,7 +485,7 @@ window.__ModuleLoader__.load({
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
     var NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus";
-var NEXUS_VERSION_FALLBACK = "2.3.3";
+var NEXUS_VERSION_FALLBACK = "2.3.4";
     var QQ_GROUP = "1101555863";
     var ABOUT_BRAND_PREFIX = "灵枢核心 v";
 
