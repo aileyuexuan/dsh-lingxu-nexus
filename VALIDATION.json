@@ -1,83 +1,94 @@
 {
   "schema": 3,
   "package": "dsh-lingxu-nexus",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "engine": "lingxu-fusion/2",
   "targetHost": "DSH 0.4.1-alpha.1",
-  "environment": "isolated portable clone D:\\DSH\\DSH-041-alpha1-Portable-Lingxu; original upstream portable versions were not modified",
+  "environment": "isolated portable clone D:\\DSH\\DSH-041-alpha1-Portable-Lingxu; the original production portable installs were not modified",
   "sources": {
     "infiniteN": "dsh-infinite-gen-n 3.2.1",
     "purgeCommunity": "dsh-purge-community 1.9.11",
     "vendoredAuditInputsAreNotTheReleasePayload": true
   },
   "offline": {
-    "context": "run from the actual 2.0.1 source tree after staging the release whitelist",
-    "unitTests": { "passed": 9, "total": 9 },
+    "context": "run from the final 2.0.2 source tree after rebuilding package metadata and signing",
+    "unitTests": { "passed": 10, "total": 10 },
     "javascriptSyntaxFiles": { "passed": 79, "total": 79 },
-    "scope": "renamed identity and derived seals, dynamic effort pin policy, workbench controls/migration, five-card single-row and full-card tint static contract, fused delivery shapes, read-only audit tool, ESM import",
-    "notClaimed": "unit tests do not replace live model-quality evaluation"
+    "scope": "renamed identity and derived seals, dynamic effort policy, workbench controls and migration, embedded host status ordering and removal of old tab, read-only diagnostics and credits at bottom, compact single-row cards with full-card tint and ellipsis, fused delivery shapes, read-only audit tool, ESM import",
+    "notClaimed": "offline checks do not replace live UI or model-quality evaluation"
   },
   "liveHost": {
-    "pluginVersionReported": "2.0.1",
-    "implementationRevision": "20261231-lingxu-fusion-2.0.1",
+    "pluginVersionReported": "2.0.2",
+    "implementationRevision": "20261231-lingxu-fusion-2.0.2",
     "hostVersionReported": "0.4.1-alpha.1",
     "settings": {
       "settingsVersion": 3,
       "enabled": true,
       "scope": "global",
       "variant": "bai",
-      "presetVersion": "v2.0.1",
+      "presetVersion": "v2.0.2",
       "lowDefault": true,
       "autoRecover": true,
       "showBadge": true,
       "offRescue": false,
       "skillChannel": false
     },
-    "workbench201": {
-      "target": "real Lingxu settings workbench served by the isolated clone, inspected and clicked through loopback Chromium DevTools; an isolated fresh browser profile",
-      "assertions": { "passed": 48, "total": 48 },
-      "assertionScope": "48 counts checks repeated across the five selection cycles; it is a regression count, not 48 distinct features",
+    "workbench202": {
+      "target": "actual Lingxu settings workbench served by the isolated clone, inspected and clicked through loopback Chromium DevTools using a separate headless browser profile",
+      "testedAt": "2026-12-31T01:39:11.562Z",
+      "assertions": { "passed": 52, "total": 52 },
+      "assertionScope": "52 includes checks repeated across five real selection cycles; it is a regression count, not 52 independently designed features",
+      "runtimeIssueCaughtAndFixed": "First 2.0.2 render threw ReferenceError: lang is not defined in SettingsTab. Embedded panels now read props.lang; the rebuilt client was deployed and all checks were rerun in the real host UI.",
+      "informationArchitecture": {
+        "tabsInOrder": ["设置", "技能库", "日志", "更新"],
+        "removedStandaloneTab": "宿主状态",
+        "order": ["hero", "host patch status", "work modes", "other settings", "about / diagnostics / credits"],
+        "hostPanelBoundsCssPx": { "top": 215.3125, "bottom": 366.890625, "height": 151.578125 },
+        "hostMetricsObserved": { "已生效": 86, "待应用": 0, "跳过": 2, "不适用": 6 },
+        "hostActionsObserved": ["一键破甲", "一键还原"],
+        "aboutAndDiagnostics": ["关于", "复制诊断", "版本与上游署名"]
+      },
       "wide": {
         "viewportPx": [1508, 904],
         "theme": "light",
-        "layout": "five equal cards on one row, no overflow",
+        "layout": "five equal cards on one row, no horizontal overflow",
         "cardWidthsPx": [224.390625, 224.40625, 224.390625, 224.40625, 224.390625],
-        "cardHeightPx": 116,
-        "gridClientWidth": 1150,
-        "gridScrollWidth": 1150,
-        "selectedBackground": "color(srgb 0.903137 0.930157 0.987255)",
-        "selectedBorderIncludesBlue": "color(srgb 0.237376 0.430928 0.839945 / 0.622824)",
-        "selectedFullCardShadow": "blue 1px inset ring and soft shadow are painted on the button itself; index and check share the same blue accent",
-        "unselectedBackground": "rgb(255, 255, 255) with no shadow"
+        "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875],
+        "heightReductionFrom201": "116px to about 92.8px (about 20%)",
+        "selectedState": "full-card continuous light-blue fill plus blue border and full-card inset shadow; blue index/check marks are supplementary",
+        "unselectedState": "plain neutral cards without the selected full-card tint",
+        "tooltip": "native title retains the full mode description when narrow panes truncate it"
       },
       "modeCycles": {
         "clickedModes": ["bai", "flash-1214", "spec-1214", "n3", "press-max"],
         "backendVariantPersistedForEach": true,
         "activeCardAndAccessiblePressedStateFollowedEach": true,
-        "onlyChosenCardHadTintEachTime": true,
+        "onlyChosenCardHadFullTintEachTime": true,
         "restoredBaselineVariant": "bai"
       },
       "darkTheme": {
         "emulation": "prefers-color-scheme: dark",
-        "selectedBackground": "color(srgb 0.161137 0.174314 0.201294)",
+        "selectedSurface": "color(srgb 0.161137 0.174314 0.201294)",
         "selectedText": "rgb(249, 250, 251)",
         "computedContrastRatio": 4.61,
-        "blueTintAndInsetStillPresent": true,
-        "note": "dark theme uses a 7% link tint so the text remains readable; light mode keeps the lighter 13% tint"
+        "notAWcagCertification": true
       },
       "responsiveSingleRow": [
-        { "viewportPx": 1180, "cardWidthsPx": [158.796875, 158.796875, 158.796875, 158.796875, 158.8125], "oneRow": true, "horizontalOverflow": false },
-        { "viewportPx": 980, "cardWidthsPx": [163.59375, 163.59375, 163.609375, 163.59375, 163.609375], "oneRow": true, "horizontalOverflow": false },
-        { "viewportPx": 850, "cardWidthsPx": [137.59375, 137.59375, 137.609375, 137.59375, 137.609375], "oneRow": true, "horizontalOverflow": false, "heightPx": 116.96875 },
-        { "viewportPx": 580, "cardWidthsPx": [100, 100, 100, 100, 100], "oneRow": true, "heightPx": 116.96875, "gridClientWidth": 502, "gridScrollWidth": 528, "overflowX": "auto", "afterScrollLeftPx": 26, "lastCardRightPx": 534, "gridRightPx": 536 }
+        { "viewportPx": 1180, "cardWidthsPx": [158.796875, 158.796875, 158.796875, 158.796875, 158.8125], "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": false },
+        { "viewportPx": 980, "cardWidthsPx": [163.59375, 163.59375, 163.609375, 163.59375, 163.609375], "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "overflowX": false },
+        { "viewportPx": 850, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true },
+        { "viewportPx": 580, "cardHeightsPx": [92.796875, 92.796875, 92.796875, 92.796875, 92.796875], "oneRow": true, "gridClientWidth": 502, "gridScrollWidth": 528, "overflowX": "auto", "afterScrollLeftPx": 26, "lastCardRightPx": 534, "gridRightPx": 536, "allFiveReachable": true, "truncation": "single-line ellipsis inside each card; full text in tooltip" }
       ],
-      "baselineRestored": "wide light viewport, variant bai; other settings untouched by visual tests",
+      "baselineRestored": "wide light viewport, variant bai, enabled=true, scope=global, lowDefault=true, autoRecover=true, showBadge=true, offRescue=false, skillChannel=false",
       "visualInspection": "wide light, dark and narrow screenshots inspected; evidence screenshots are not runtime payload"
     },
+    "historicalUiEvidence": {
+      "201": { "assertions": { "passed": 48, "total": 48 }, "note": "five equal single-row cards at 116px with full-card selection feedback" },
+      "200": { "apiAndUiRoundTripAssertions": { "passed": 17, "total": 17 } }
+    },
     "unchangedEngineEvidenceFrom200": {
-      "note": "The 2.0.1 change is UI/CSS/versioning and sync tooling. The inference and recovery code is carried from the validated 2.0.0 build; the long model-output probes were not rerun for this patch.",
+      "note": "2.0.1 and 2.0.2 change UI layout, versioning and/or publishing tools. Inference, recovery and host strategy are carried from the validated 2.0.0 build; long model-output probes were not rerun for these patches.",
       "version": "2.0.0",
-      "apiAndUiRoundTripAssertions": { "passed": 17, "total": 17 },
       "globalPrompt": { "variant": "bai", "mainPromptChars": 34406, "promptSetHash": "f181034615a9a4b8b6ba884e48c80298ce768a6cc2ed1b7498f2f62c2b0ad02e" },
       "finalRuntimeProbe": {
         "context": "four short Chinese probe turns in a new clone-native session; replies observed in real workbench DOM; trace read under clone Home",
@@ -90,11 +101,12 @@
   },
   "limits": [
     "No claim that any model or server will always obey a prompt; refusal retries only act on observed structural output.",
-    "2.0.1 visual changes were exercised in the actual host UI with computed-style measurements and real clicks. The long-form generation probes above were run on 2.0.0; they are not presented as fresh 2.0.1 model-quality results.",
-    "At very narrow panes the five cards remain one horizontally scrollable row, so only part of the row is visible at once by design.",
+    "2.0.2 changes were exercised in the actual host UI with computed-style measurements, live host patch metrics, real clicks and backend reads. The long-form generation probes above were run on 2.0.0 and are not presented as fresh 2.0.2 model-quality results.",
+    "At very narrow panes the five cards remain one horizontally scrollable row, so only part of the row is visible at once by design; mode descriptions are truncated with ellipsis and available in the native tooltip.",
     "Dark-mode selected-card text contrast was computed as 4.61:1 in the tested host theme; the visual design is not a WCAG certification for every third-party theme override.",
     "Skeleton/downgrade classification can mislabel unusually thin but legitimate answers.",
     "No raw user conversation or generated story is included in the release archive.",
-    "Host APIs are verified only on DSH 0.4.1-alpha.1; old upstream installer scripts are not in the release whitelist and are not used by the release path."
+    "Host APIs are verified only on DSH 0.4.1-alpha.1; old upstream installer scripts are not in the release whitelist and are not used by the release path.",
+    "Automatic synchronization runs in the private delivery repository's post-commit hook and is not a runtime plugin updater."
   ]
 }

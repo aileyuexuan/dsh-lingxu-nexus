@@ -224,24 +224,29 @@ window.__ModuleLoader__.load({
 .genn-h3 { margin: 0; color: var(--genn-fg); font-size: 1rem; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
 .genn-section-desc { max-width: 42em; margin: 5px 0 0; color: var(--genn-fg-2); font-size: 0.725rem; line-height: 1.55; }
 .genn-pill-accent { background: color-mix(in srgb, var(--genn-link) 9%, var(--genn-surface-2)); color: var(--genn-link); }
-/* Five compact engines share one row. Narrow panes scroll horizontally instead of wrapping or stacking. */
+/* Host patching lives in Settings, directly beneath the hero. */
+.genn-host-panel { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+.genn-host-panel > .genn-card { padding: 14px 17px; border-radius: 17px; box-shadow: var(--genn-shadow); }
+.genn-host-panel .genn-loading { margin: 0; padding: 16px 17px; border: 1px solid var(--genn-border); border-radius: 17px; background: var(--genn-surface); box-shadow: var(--genn-shadow); }
+.genn-about-panel { margin-top: 2px; }
+/* Five low-profile engines share one row. Narrow panes scroll horizontally instead of stacking. */
 .genn-mode-grid { display: grid; grid-template-columns: repeat(5, minmax(100px, 1fr)); gap: 6px; margin: -2px -2px -5px; padding: 2px 2px 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--genn-border-strong) transparent; }
-.genn-mode-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 116px; padding: 10px 9px 10px; border: 1px solid var(--genn-border); border-radius: 12px; background: var(--genn-surface-2); color: var(--genn-fg); text-align: left; font-family: var(--genn-font); cursor: pointer; scroll-snap-align: start; -webkit-appearance: none; appearance: none; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms var(--genn-ease); }
+.genn-mode-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 92px; padding: 8px 9px; border: 1px solid var(--genn-border); border-radius: 11px; background: var(--genn-surface-2); color: var(--genn-fg); text-align: left; font-family: var(--genn-font); cursor: pointer; scroll-snap-align: start; -webkit-appearance: none; appearance: none; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms var(--genn-ease); }
 .genn-mode-card:hover:not(:disabled):not(.is-selected) { border-color: var(--genn-border-strong); background: color-mix(in srgb, var(--genn-surface-2) 72%, var(--genn-surface)); transform: translateY(-1px); }
 /* One continuous, light blue tint on the complete card makes the active engine unmistakable. */
 .genn-mode-card.is-selected { border-color: color-mix(in srgb, var(--genn-link) 58%, var(--genn-border)); background: color-mix(in srgb, var(--genn-link) 13%, var(--genn-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--genn-link) 20%, transparent), 0 3px 10px color-mix(in srgb, var(--genn-link) 12%, transparent); }
 @media (prefers-color-scheme: dark) { .genn-mode-card.is-selected { background: color-mix(in srgb, var(--genn-link) 7%, var(--genn-surface)); } }
 .genn-mode-card:disabled { opacity: .56; cursor: not-allowed; }
-.genn-mode-top { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 19px; margin-bottom: 7px; }
-.genn-mode-index { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 6px; background: color-mix(in srgb, var(--genn-fg) 6%, transparent); color: var(--genn-fg-3); font: 700 0.6rem/1 var(--genn-mono); transition: background-color 150ms ease, color 150ms ease; }
+.genn-mode-top { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 18px; margin-bottom: 5px; }
+.genn-mode-index { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: color-mix(in srgb, var(--genn-fg) 6%, transparent); color: var(--genn-fg-3); font: 700 0.6rem/1 var(--genn-mono); transition: background-color 150ms ease, color 150ms ease; }
 .genn-mode-card.is-selected .genn-mode-index { background: var(--genn-link); color: #fff; }
 .genn-mode-accessory { display: inline-flex; align-items: center; margin-left: auto; }
-.genn-mode-check { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--genn-link); color: #fff; font-size: 0.64rem; font-weight: 800; line-height: 1; }
+.genn-mode-check { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--genn-link); color: #fff; font-size: 0.62rem; font-weight: 800; line-height: 1; }
 .genn-mode-title-row { display: flex; align-items: center; gap: 5px; max-width: 100%; margin-bottom: 2px; }
 .genn-mode-title { color: var(--genn-fg); font-size: 0.8125rem; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
 .genn-mode-rec { display: inline-flex; align-items: center; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--genn-ok-tint); color: var(--genn-ok); font-size: 0.59rem; font-weight: 700; line-height: 1; white-space: nowrap; }
-.genn-mode-kernel { max-width: 100%; margin-bottom: 5px; overflow: hidden; color: var(--genn-fg-3); font: 500 0.59rem/1.35 var(--genn-mono); text-overflow: ellipsis; white-space: nowrap; }
-.genn-mode-desc { color: var(--genn-fg-2); font-size: 0.665rem; line-height: 1.52; overflow-wrap: anywhere; }
+.genn-mode-kernel { max-width: 100%; margin-bottom: 4px; overflow: hidden; color: var(--genn-fg-3); font: 500 0.59rem/1.35 var(--genn-mono); text-overflow: ellipsis; white-space: nowrap; }
+.genn-mode-desc { display: block; max-width: 100%; color: var(--genn-fg-2); font-size: 0.665rem; line-height: 1.52; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .genn-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; padding: 13px 0; border-top: 1px solid var(--genn-border); }
 .genn-setting-row:first-of-type { border-top: 0; padding-top: 2px; }
 .genn-setting-row:last-child { padding-bottom: 1px; }
@@ -274,7 +279,7 @@ window.__ModuleLoader__.load({
   .genn-hero-power { width: 100%; justify-content: space-between; margin-left: 0; }
   .genn-settings-section { padding: 14px 13px; border-radius: 15px; }
   .genn-mode-grid { gap: 5px; }
-  .genn-mode-card { min-height: 112px; padding: 9px 8px; border-radius: 11px; }
+  .genn-mode-card { min-height: 92px; padding: 8px; }
   .genn-mode-kernel { font-size: 0.57rem; }
   .genn-mode-desc { font-size: 0.645rem; }
   .genn-setting-row { align-items: flex-start; flex-wrap: wrap; }
@@ -795,7 +800,7 @@ window.__ModuleLoader__.load({
           : null);
     }
 
-    function PatchTab(props) {
+    function HostStatusPanel(props) {
       var en = props && props.lang === "en";
       var stPair = react.useState(null);
       var st = stPair[0];
@@ -806,9 +811,6 @@ window.__ModuleLoader__.load({
       var resultPair = react.useState(null);
       var result = resultPair[0];
       var setResult = resultPair[1];
-      var diagMsgPair = react.useState("");
-      var diagMsg = diagMsgPair[0];
-      var setDiagMsg = diagMsgPair[1];
 
       var load = function () {
         setBusy(true);
@@ -817,7 +819,8 @@ window.__ModuleLoader__.load({
       react.useEffect(function () { load(); }, []);
 
       if (!st) {
-        return react.createElement("p", { className: "genn-loading " + MUTED }, en ? "Loading…" : "读取中…");
+        return react.createElement("section", { className: "genn-host-panel", "data-genn-host-status": "1", "data-genn-host-loading": "1", "aria-label": en ? "Host patch status" : "宿主补丁状态" },
+          react.createElement("p", { className: "genn-loading " + MUTED, role: "status" }, en ? "Reading host patch status…" : "正在读取宿主状态…"));
       }
 
       var on = st.gen4Patch === "on";
@@ -864,16 +867,6 @@ window.__ModuleLoader__.load({
         });
       };
 
-      var copyDiag = function () {
-        fetchJson(DIAG_URL).then(function (snap) {
-          var payload = JSON.stringify(snap || { version: st.version }, null, 2);
-          copyTextToClipboard(payload, function (ok) {
-            setDiagMsg(ok ? (en ? "✓ Copied" : "✓ 已复制") : (en ? "× Failed" : "× 复制失败"));
-            setTimeout(function () { setDiagMsg(""); }, 2200);
-          });
-        });
-      };
-
       var btn = function (label, action, primary, tip) {
         return react.createElement("button", {
           type: "button",
@@ -895,10 +888,7 @@ window.__ModuleLoader__.load({
               ? (en ? "Patches Pending" : "补丁待更新")
               : (en ? "Ready" : "已就绪");
 
-      var curVersion = (st && st.version) || (props && props.info && props.info.version) || "3.1.9";
-      var qq = (props && props.info && props.info.about && props.info.about.qq) || QQ_GROUP;
-
-      return react.createElement("div", null,
+      return react.createElement("section", { className: "genn-host-panel", "data-genn-host-status": "1", "aria-label": en ? "Host patch status" : "宿主补丁状态" },
         st.error
           ? react.createElement("div", { className: CARD + " genn-card-danger", role: "alert" },
               react.createElement("p", { className: "genn-tone-danger" }, st.error))
@@ -934,7 +924,27 @@ window.__ModuleLoader__.load({
         st.coexistence
           ? react.createElement("div", { className: CARD + " genn-card-warn" },
               react.createElement("p", null, "infinite-gen-n 共存中 · 回滚请用单一插件"))
-          : null,
+          : null);
+    }
+
+    function AboutPanel(props) {
+      var en = props && props.lang === "en";
+      var diagMsgPair = react.useState("");
+      var diagMsg = diagMsgPair[0];
+      var setDiagMsg = diagMsgPair[1];
+      var info = props.info || {};
+      var curVersion = info.version || "2.0.2";
+      var qq = (info.about && info.about.qq) || QQ_GROUP;
+      var copyDiag = function () {
+        fetchJson(DIAG_URL).then(function (snap) {
+          var payload = JSON.stringify(snap || { version: curVersion }, null, 2);
+          copyTextToClipboard(payload, function (ok) {
+            setDiagMsg(ok ? (en ? "✓ Copied" : "✓ 已复制") : (en ? "× Failed" : "× 复制失败"));
+            setTimeout(function () { setDiagMsg(""); }, 2200);
+          });
+        });
+      };
+      return react.createElement("section", { className: "genn-about-panel", "data-genn-about": "1", "aria-label": en ? "About" : "关于" },
         react.createElement("div", { className: CARD },
           react.createElement("div", { className: "genn-row-between" },
             react.createElement("p", { className: TITLE }, "关于"),
@@ -979,7 +989,7 @@ window.__ModuleLoader__.load({
       var envVariantValue = info.envVariantOverride ? String(info.envVariantOverride) : "";
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
       var variant = String(info.variant || "bai");
-      var versionLabel = "v" + (info.version || "2.0.1");
+      var versionLabel = "v" + (info.version || "2.0.2");
 
       function notify(text, ok) {
         setFlash({ text: text, ok: ok !== false });
@@ -1066,7 +1076,8 @@ window.__ModuleLoader__.load({
             react.createElement("span", { className: "genn-hero-dot", "aria-hidden": "true" }, "·"),
             react.createElement("span", null, "DSH " + (info.dshVersion || "unknown")),
             react.createElement("span", { className: "genn-hero-grow" }),
-            react.createElement("span", null, "融合构建 " + (info.version || "2.0.1")))),
+            react.createElement("span", null, "融合构建 " + (info.version || "2.0.2")))),
+        react.createElement(HostStatusPanel, { info: info, lang: props.lang }),
         flash ? react.createElement("div", { className: "genn-toast " + (flash.ok ? "is-ok" : "is-danger"), role: "status" }, flash.text) : null,
         envScopeValue || envVariantValue || envEffortValue ? react.createElement("div", { className: "genn-env-banner", role: "note" },
           react.createElement("strong", null, "部分选项由环境变量接管"),
@@ -1161,7 +1172,8 @@ window.__ModuleLoader__.load({
               react.createElement(KV, { k: "融合版本", v: versionLabel }),
               react.createElement(KV, { k: "构建修订", v: info.implementationRevision || "?", mono: true }),
               react.createElement(KV, { k: "提示词指纹", v: (info.promptSetHash || "?").slice(0, 12), mono: true }),
-              react.createElement(KV, { k: "引擎内核", v: modes.filter(function (m) { return m.id === variant; })[0] ? (modes.filter(function (m) { return m.id === variant; })[0]).kernel : variant })))));
+              react.createElement(KV, { k: "引擎内核", v: modes.filter(function (m) { return m.id === variant; })[0] ? (modes.filter(function (m) { return m.id === variant; })[0]).kernel : variant })))),
+        react.createElement(AboutPanel, { info: info, lang: props.lang }));
     }
     function UpdateTab(props) {
       var info = props.info || {};
@@ -1580,7 +1592,6 @@ window.__ModuleLoader__.load({
 
       var TABS = [
         ["settings", lang === "en" ? "Settings" : "设置"],
-        ["patch", lang === "en" ? "Patches" : "宿主状态"],
         ["skills", lang === "en" ? "Skills" : "技能库"],
         ["logs", lang === "en" ? "Logs" : "日志"],
         ["update", lang === "en" ? "Updates" : "更新"],
@@ -1625,7 +1636,6 @@ window.__ModuleLoader__.load({
           }, lang === "en" ? "中文" : "EN")
         ),
         react.createElement("div", { className: "genn-body", "data-genn-workbench-body": "1" },
-          activeTab === "patch" ? react.createElement(PatchTab, { info: info, lang: lang }) : null,
           activeTab === "settings" ? react.createElement(SettingsTab, { info: info, lang: lang, onInfo: setInfo }) : null,
           activeTab === "skills" ? react.createElement(SkillsTab, { info: info, lang: lang }) : null,
           activeTab === "logs" ? react.createElement(LogsTab, { info: info, lang: lang }) : null,
