@@ -52,7 +52,9 @@ function releaseFixture(version = "9.9.9") {
   const tgz = tgzOf(Object.entries(fixtureFiles(version)).map(([name, body]) => ({ name, body })));
   const assetName = `dsh-lingxu-nexus-${version}.tgz`;
   let sums = `${hash(tgz)}  ${assetName}\n`;
-  const release = { tag_name: "v" + version, name: "Nexus " + version, body: "Real release notes for " + version, published_at: "2026-12-31T00:00:00Z", draft: false, prerelease: false, assets: [
+  // Model the actual Fusion channel contract: maintenance installs require the explicit marker.
+  const body = "Real release notes for " + version + "\n\n<!-- LINGXU_FUSION_RELEASE:" + version + "-fusion.1 -->";
+  const release = { tag_name: "v" + version, name: "Nexus " + version, body, published_at: "2026-12-31T00:00:00Z", draft: false, prerelease: false, assets: [
     { id: 101, name: "SHA256SUMS.txt", size: Buffer.byteLength(sums), digest: "sha256:" + hash(Buffer.from(sums)) },
     { id: 102, name: assetName, size: tgz.length, digest: "sha256:" + hash(tgz) },
   ] };
@@ -145,7 +147,7 @@ export async function runUpdateTests(test, { read, root }) {
     await test("verified update stages, verifies, backs up and swaps only after every gate passes", async () => {
       const home = tempHome(), root = oldInstall(tempHome()), fake = releaseFixture(), trace = []; u.resetReleaseCache();
       const info = await u.applyUpdate({ home, env: {}, fetchImpl: fake.fetchImpl, installRoot: root, now: () => 1760000000000, trace: (ev, detail) => trace.push([ev, detail]) });
-      assert.equal(info.ok, true, JSON.stringify(info)); assert.equal(info.applied, true); assert.equal(info.updatedFrom, u.localVersion()); assert.equal(info.version, "9.9.9"); assert.equal(info.restartRequired, true); assert.equal(info.sha256, hash(fake.tgz));
+      assert.equal(info.ok, true, JSON.stringify(info)); assert.equal(info.applied, true); assert.equal(info.updatedFrom, "2.3.1"); assert.equal(info.version, "9.9.9"); assert.equal(info.restartRequired, true); assert.equal(info.sha256, hash(fake.tgz));
       assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version, "9.9.9"); assert.equal(fs.existsSync(path.join(root, "old-only.txt")), false);
       const backup = path.join(u.stateDir(home), "backups", info.backup); assert.equal(fs.readFileSync(path.join(backup, "old-only.txt"), "utf8"), "KEEP-OLD-INSTALLATION"); assert.equal(hash(fs.readFileSync(path.join(u.stateDir(home), "downloads", "v9.9.9", fake.assetName))), hash(fake.tgz));
       assert.ok(trace.some(([e]) => e === "update-verify") && trace.some(([e]) => e === "update-installed")); assert.equal(fake.calls.length, 3, "one listing and two authorized asset requests");
@@ -194,7 +196,7 @@ export async function runUpdateTests(test, { read, root }) {
       const baseHome = tempHome(); u.writePreferences({ autoCheck: false }, { home: baseHome }); let checkCount = 0, applyCount = 0;
       let stop = u.startUpdateScheduler({ home: baseHome, initialDelayMs: 1, intervalMs: 100000, check: async () => { checkCount += 1; return { ok: true, currentVersion: "2.1.0" }; } }); await pause(25); stop(); assert.equal(checkCount, 0);
       const home = tempHome(); let status;
-      const result = { ok: true, hasUpdate: true, currentVersion: "2.1.0", latestVersion: "9.9.9", message: "found" };
+      const result = { ok: true, hasUpdate: true, currentVersion: "2.1.0", latestVersion: "9.9.9", canInstallAutomatically: true, message: "found" };
       stop = u.startUpdateScheduler({ home, initialDelayMs: 1, intervalMs: 100000, check: async () => { checkCount += 1; return result; }, apply: async () => { applyCount += 1; return { ok: true, applied: true }; } });
       for (let i = 0; i < 20 && !fs.existsSync(path.join(u.stateDir(home), "update-status.json")); i += 1) await pause(10); stop(); status = u.readUpdateStatus(home); assert.equal(status.ok, true); assert.equal(status.latestVersion, "9.9.9"); assert.equal(status.autoInstall, undefined); assert.equal(applyCount, 0);
       const autoHome = tempHome(); u.writePreferences({ autoCheck: true, autoInstall: true, intervalHours: 1 }, { home: autoHome }); let autoApplied = false;
@@ -230,7 +232,7 @@ export async function runUpdateTests(test, { read, root }) {
       for (const t of ['function UpdateTab(props)', 'genn-update-simple', 'data-genn-update-check', 'data-genn-update-apply', 'data-genn-update-pref', 'data-genn-update-interval', 'genn-us-notes', '自动检查更新', '自动安装更新', '已校验并安装，重启 DSH 后生效', 'SHA256SUMS.txt', 'data-genn-my-link']) assert.ok(cl.includes(t), t);
       for (const t of ['data-genn-update-token', 'data-genn-auth-state', '私有仓库访问', '访问令牌', 'GitHub · Private', '我的发布仓库']) assert.ok(!updateUi.includes(t), "public compact update UI must not expose: " + t);
       assert.ok(!cl.includes("本地清单") && !cl.includes("手动更新") && !cl.includes("升级 v"), "obsolete static-manual update copy must be gone");
-      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history.map((entry) => entry.version).join(","), "2.3.1,2.3.0,2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
+      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history[0].version, manifest.version); assert.equal(manifest.history.map((entry) => entry.version).join(","), "3.1.1,3.1.0,3.0.3,2.3.1,2.3.0,2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
       for (const t of ["op: \"apply\"", "autoInstall", "data-genn-update-pref\": \"autoInstall\""]) assert.ok(cl.includes(t), t);
     });
 

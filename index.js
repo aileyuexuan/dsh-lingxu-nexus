@@ -179,7 +179,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.0-deepfusion";
+const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.1-release-repair";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1635,6 +1635,10 @@ function registerStreamGuardListener(ctx, config, { isRoot = false } = {}) {
         : typeof ctx.get === "function"
           ? ctx.get("llm")
           : ctx.llm;
+    RUNTIME_TELEMETRY.stream.retryAvailable = Boolean(llmRuntime && typeof llmRuntime.stream === "function");
+    RUNTIME_TELEMETRY.stream.runtimeSource = llmRuntime && typeof llmRuntime.stream === "function"
+      ? (this && typeof this.stream === "function" ? "hook-this" : "ctx-get-llm")
+      : "unavailable";
     const streamUserText = lastRealUserText(options?.messages || []);
     const streamDomainLevel = REFUSAL_MEMORY.levelFor(streamUserText);
     return streamWithRefusalRetry(next, options, {

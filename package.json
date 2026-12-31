@@ -1,7 +1,7 @@
 {
   "name": "dsh-lingxu-nexus",
-  "version": "3.1.0",
-  "description": "灵枢 Fusion 3.1.0 对等深度融合候选：Nexus 2.3.1 的引擎、装配与事务流恢复 + Purge Community 1.9.11 的原生规则、拒答分类与恢复内核、宿主工具和压缩续写。统一指令编译、单一拒答决策与提交边界。",
+  "version": "3.1.1",
+  "description": "灵枢 Fusion 3.1.1 对等深度融合维护版：Nexus 2.3.1 的引擎、装配与事务流恢复 + Purge Community 1.9.11 的原生规则、拒答分类与恢复内核、宿主工具和压缩续写。统一指令编译、单一拒答决策与提交边界。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -76,7 +76,7 @@
     "manifestVersion": 1,
     "id": "dsh-lingxu-nexus",
     "name": "灵枢核心",
-    "version": "3.1.0",
+    "version": "3.1.1",
     "repo": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
     "permissions": "提示词与预设引擎、流式交付守卫、交付自检工具、客户端设置控制台；可选访问 GitHub Releases 检查更新，经 SHA-256 校验后备份安装，重启 DSH 生效",
     "client": {
@@ -88,7 +88,7 @@
     }
   },
   "fusion": {
-    "version": "3.1.0-fusion.1",
+    "version": "3.1.1-fusion.1",
     "base": "2.3.1",
     "rulesFrom": "dsh-purge-community@1.9.11"
   }

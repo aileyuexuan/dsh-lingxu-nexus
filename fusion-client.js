@@ -14,6 +14,9 @@ window.__ModuleLoader__.load({
     const PANEL_ID = "genn-workbench-panel";
     const API = "/genn/fusion";
     const STATUS_API = "/genn/fusion/status";
+    const SKILLS_API = "/genn/skills";
+    const REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus";
+    const RELEASES_URL = REPO_URL + "/releases";
     const MODES = [
       { id: "bai", name: "全能增强", tag: "BAI / ∞", desc: "默认主力 · 通用交付与长文创作", glyph: "∞" },
       { id: "n3", name: "均衡通用", tag: "N3", desc: "日常问答、分析与写作均衡", glyph: "N" },
@@ -139,6 +142,18 @@ window.__ModuleLoader__.load({
 }
 .lf-notice { border: 1px solid #69b8ab; background: #e7f6f1; color: #134e4a; padding: 10px 13px; border-radius: 10px; font-size: 12px; line-height: 1.6; margin-bottom: 13px; white-space: pre-wrap; }
 .lf-notice.err { border-color: #e09aa2; background: #fff1f0; color: #8f1d25; }
+.lf-skill { border: 1px solid #cbd5e1; border-radius: 11px; padding: 13px 14px; margin-top: 10px; background: #f8fafc; }
+.lf-skill.on { border-color: #63a89d; background: #effaf7; }
+.lf-skill-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.lf-skill-main > div:first-child { flex: 1 1 360px; min-width: 0; }
+.lf-skill code.lf-skill-name { display: inline-block; font: 700 13px ui-monospace, Consolas, monospace; color: #10243e; background: transparent; word-break: break-word; }
+.lf-skill p { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: #334155; }
+.lf-skill .lf-skill-use { color: #475569; }
+.lf-skill-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.lf-skill-state { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 4px 9px; color: #475569; background: #e2e8f0; white-space: nowrap; }
+.lf-skill.on .lf-skill-state { color: #116149; background: #d6f2e8; }
+.lf-skill small.lf-skill-kind { display: inline-block; margin-left: 7px; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #475569; }
+.lf-link { display: inline-flex; align-items: center; text-decoration: none; }
 .lf-probe { border: 1px dashed #4c9f94; border-radius: 11px; padding: 13px; background: #eef9f6; }
 .lf-probe strong { font: 700 18px ui-monospace, Consolas, monospace; color: #0b6259; letter-spacing: .03em; }
 .lf-list { list-style: none; padding: 0; margin: 0; }
@@ -253,15 +268,18 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = useState("");
       const [probe, setProbe] = useState(null);
       const [update, setUpdate] = useState(null);
+      const [skills, setSkills] = useState(null);
       const [logs, setLogs] = useState("");
       const draftDirty = useRef(false);
+      const skillFileRef = useRef(null);
       const alive = useRef(true);
       const say = (msg, bad) => { setNotice(msg); setError(!!bad); };
       const refresh = useCallback(async (quiet) => {
         try {
-          const [s, f, st] = await Promise.all([getJson("/genn/scope"), getJson(API), getJson(STATUS_API).catch(() => null)]);
+          const [s, f, st, sk] = await Promise.all([getJson("/genn/scope"), getJson(API), getJson(STATUS_API).catch(() => null), getJson(SKILLS_API).catch(() => null)]);
           if (!alive.current) return;
           setScope(s); setFusion(f); setStatus(st);
+          if (sk && sk.ok !== false) setSkills(sk);
           if (!draftDirty.current) setDraft(f.text || "");
           if (f.probe && !probe) setProbe(f.probe);
           if (!quiet) setError(false);
@@ -269,7 +287,7 @@ window.__ModuleLoader__.load({
       }, [probe]);
       useEffect(() => { alive.current = true; refresh(true); const t = setInterval(() => refresh(true), 12000); return () => { alive.current = false; clearInterval(t); }; }, []);
       async function change(patch, label) {
-        setBusy(label || "scope"); try { const s = await post("/genn/scope", patch); setScope(s); say("设置已保存并即时生效。"); } catch (e) { say("保存失败：" + (e.message || e), true); } finally { setBusy(""); }
+        setBusy(label || "scope"); try { const s = await post("/genn/scope", patch); setScope(s); if (Object.prototype.hasOwnProperty.call(patch, "skillChannel")) { try { setSkills(await getJson(SKILLS_API)); } catch (e) {} } say("设置已保存并即时生效。"); } catch (e) { say("保存失败：" + (e.message || e), true); } finally { setBusy(""); }
       }
       async function fusionOp(body, ok) { setBusy("fusion"); try { const r = await post(API, body); if (body.op === "probe") setProbe(r.probe); say(ok || "已完成。"); await refresh(true); return r; } catch (e) { say("操作失败：" + (e.message || e), true); return null; } finally { setBusy(""); } }
       async function check(fresh) {
@@ -281,6 +299,33 @@ window.__ModuleLoader__.load({
       }
       async function updateOp(body, label) { setBusy("update"); try { const u = await post("/genn/release-info", body); setUpdate(prev => Object.assign({}, prev || {}, u)); await refresh(true); say(label + "：" + (u.message || (u.ok ? "成功" : u.error || "失败")), u.ok === false); } catch (e) { say(label + "：" + (e.message || e), true); } finally { setBusy(""); } }
       async function loadLogs() { setBusy("logs"); try { const r = await getJson("/genn/logs?redact=1"); setLogs(r.text || ""); } catch (e) { setLogs("日志读取失败：" + (e.message || e)); } finally { setBusy(""); } }
+      async function skillOp(body, okText) {
+        setBusy("skills");
+        try { const r = await post(SKILLS_API, body); if (r && Array.isArray(r.skills)) setSkills(r); await refresh(true); say(okText || "技能库已更新。"); return r; }
+        catch (e) { say("技能库操作失败：" + (e.message || e), true); return null; }
+        finally { setBusy(""); }
+      }
+      async function toggleSkill(item) { await skillOp({ op: "toggle", name: item.name, enabled: !item.enabled }, "已" + (item.enabled ? "停用" : "启用") + "技能 " + item.name + "。"); }
+      async function removeSkill(item) {
+        if (!window.confirm("确认从技能库删除导入的技能 " + item.name + "？内置技能不会被删除。")) return;
+        await skillOp({ op: "remove", name: item.name }, "已删除导入技能 " + item.name + "。");
+      }
+      async function loadSkills() {
+        setBusy("skills");
+        try { const r = await getJson(SKILLS_API); setSkills(r); say("技能列表已刷新。"); }
+        catch (e) { say("刷新技能失败：" + (e.message || e), true); }
+        finally { setBusy(""); }
+      }
+      async function importSkill(ev) {
+        const input = ev && ev.target; const file = input && input.files && input.files[0]; if (!file) return;
+        if (file.size > 12 * 1024 * 1024) { say("导入失败：技能包超过 12 MB 上限。", true); try { input.value = ""; } catch (e) {} return; }
+        setBusy("skills");
+        try {
+          const r = await getJson(SKILLS_API + "?filename=" + encodeURIComponent(file.name), { method: "POST", headers: { accept: "application/json", "content-type": "application/zip" }, body: file });
+          if (r && Array.isArray(r.skills)) setSkills(r); await refresh(true); say("已导入 " + file.name + "；新技能默认停用，请在列表中按需启用。");
+        } catch (e) { say("导入失败：" + (e.message || e), true); }
+        finally { setBusy(""); try { input.value = ""; } catch (e) {} }
+      }
       if (!scope && !fusion) return h("div", { className: "lf-studio", "data-lf-studio": "1" }, h("style", null, CSS + DOCK_CSS), h("div", { className: "lf-shell" }, h("div", { className: "lf-empty" }, "正在连接 Lingxu Fusion …"), notice ? h("div", { className: "lf-notice" + (error ? " err" : "") }, notice) : null));
       const s = scope || {}; const f = fusion || {}; const st = status || {};
       const mode = MODES.find(m => m.id === s.variant) || { name: s.variant || "—", tag: "ENGINE" };
@@ -303,7 +348,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "Nexus 引擎"), h("code", null, "2.3.1 · 五档 / 流恢复")),
                 h("li", null, h("span", null, "Purge 规则层"), h("code", null, "1.9.11 · 提示词 / 探针 / 审计")),
- h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.0-fusion.1")),
+ h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.1-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -342,18 +387,51 @@ window.__ModuleLoader__.load({
             tcard("融合路由自检", "探针与审计只写当前便携 Home，不修改宿主文件。",
               h("ul", { className: "lf-list" }, h("li", null, h("span", null, "操作者核心段"), h("code", null, "infinite-gen-n:fusion-operator")), h("li", null, h("span", null, "注入位置"), h("code", null, "order −1490 · 主核之后")), h("li", null, h("span", null, "默认状态"), h("code", null, f.enabled ? "enabled" : "disabled")), h("li", null, h("span", null, "状态接口"), h("code", null, "GET /genn/fusion"))))));
       }
+      function viewSkills() {
+        const sk = skills || {}; const rows = Array.isArray(sk.skills) ? sk.skills : [];
+        const channelOn = sk.channel === true; const envLocked = sk.channelEnv !== null && sk.channelEnv !== undefined;
+        const enabledCount = rows.filter(item => item.enabled).length;
+        const skillRow = item => {
+          const locked = item.locked === true;
+          return h("div", { key: item.name, className: "lf-skill" + (item.enabled ? " on" : ""), "data-lf-skill": item.name },
+            h("div", { className: "lf-skill-main" },
+              h("div", null, h("code", { className: "lf-skill-name" }, item.name), h("small", { className: "lf-skill-kind" }, item.builtin ? "内置" : "导入"),
+                h("p", null, item.description || "未提供说明。"),
+                item.whenToUse ? h("p", { className: "lf-skill-use" }, "适用场景：" + item.whenToUse) : null,
+                !item.builtin && typeof item.contentLength === "number" ? h("p", { className: "lf-skill-use" }, "内容长度：" + item.contentLength.toLocaleString() + " 字符") : null),
+              h("div", { className: "lf-skill-actions" }, h("span", { className: "lf-skill-state" }, item.enabled ? "已启用" : "未启用"),
+                h("button", { type: "button", className: "lf-btn " + (item.enabled ? "" : "primary"), disabled: !!busy || (locked && item.enabled), title: locked ? "此项已锁定" : "", "aria-label": (item.enabled ? "停用" : "启用") + "技能 " + item.name, onClick: () => toggleSkill(item) }, locked ? "已锁定" : (item.enabled ? "停用" : "启用")),
+                item.builtin ? null : h("button", { type: "button", className: "lf-btn danger", disabled: !!busy, "aria-label": "删除导入技能 " + item.name, onClick: () => removeSkill(item) }, "删除"))));
+        };
+        return h(react.Fragment, null,
+          h("input", { ref: skillFileRef, type: "file", accept: ".zip,application/zip", style: { display: "none" }, onChange: importSkill, "data-lf-skill-upload": "1" }),
+          tcard("技能库 · 分层技能与导入 ZIP", "沿用 Nexus 原生技能库后端。内置与导入技能逐项开关，新导入技能默认停用；开关写入当前便携 Home，即时生效状态以列表为准。",
+            h("div", { className: "lf-row", style: { marginTop: 0, marginBottom: 10 } }, h("span", { className: "lf-chip" }, "已启用 " + enabledCount + " / " + rows.length), h("span", { className: "lf-chip" }, "自动注入通道 " + (channelOn ? "开启" : "关闭")), sk.variant ? h("span", { className: "lf-chip" }, "当前引擎 " + sk.variant) : null),
+            rows.length ? rows.map(skillRow) : h("div", { className: "lf-empty" }, skills ? "技能库为空。可导入 .zip 添加技能。" : "尚未读取到技能库；请确认 Fusion 后端已重启并载入 /genn/skills。"),
+            h("div", { className: "lf-row" }, btn("导入技能 .zip", () => { if (!busy && skillFileRef.current) skillFileRef.current.click(); }, "primary", false), btn(busy === "skills" ? "处理中…" : "刷新技能列表", loadSkills, "", false), h("small", { style: { color: "#475569", fontSize: "12px" } }, "支持 .zip，最大 12 MB；只写入技能库，不覆盖宿主或 Fusion 核心。"))),
+          tcard("分层技能通道 · genn-exec 自动注入", "沿用原生 skillChannel 开关。关闭时仍可在上方逐个启用或停用技能；开启后允许分层技能入口接入自动注入。",
+            h(Switch, { on: channelOn, title: "分层技能通道", sub: envLocked ? "由环境变量强制控制，当前面板不可改写" : "写入当前便携 Home · 控制 genn-exec 自动注入", busy: !!busy || envLocked, onClick: () => change({ skillChannel: !channelOn }, "技能通道") }),
+            sk.file ? h("p", { className: "lf-note", style: { marginBottom: 0 } }, "状态文件：" + sk.file) : null));
+      }
       function viewUpdates() {
         const u = update || {}; const rel = u.release || {}; const p = u.preferences || prefs;
+        const repoHref = u.repoUrl || REPO_URL; const releasesHref = u.releasesUrl || RELEASES_URL;
+        const downloadHref = rel.tagName && rel.assetName ? releasesHref.replace(/\/$/, "") + "/download/" + encodeURIComponent(rel.tagName) + "/" + encodeURIComponent(rel.assetName) : "";
+        const channelText = u.ok === false ? (u.error || "暂不可用") : u.hasUpdate ? (u.canInstallAutomatically ? (rel.fusionRelease ? "发现 Fusion 正式更新 · 可应用" : "上游普通包 · 不替换融合层") : "发现更新 · 当前环境需手动下载") : (u.installedNewer ? "本机版本高于远端 · 仓库待同步" : "已是最新融合正式版");
         return h(react.Fragment, null,
           tcard("GitHub Releases · Fusion 自有更新通道", "仓库 aileyuexuan/dsh-lingxu-nexus，沿用公开 GitHub API。只接受带 Fusion 发布标记的维护包；下载、SHA-256、校验解包、备份、失败回滚全部沿用 Nexus 原生实现。",
             h("div", { className: "lf-row", style: { marginTop: 0 } }, btn(busy === "update" ? "检查中…" : "检查更新", () => check(true), "primary", busy),
               u.hasUpdate && u.latestVersion && u.canInstallAutomatically && rel.fusionRelease ? btn("下载并安装 Fusion v" + u.latestVersion, () => { if (window.confirm("确认下载、校验并安装 Fusion v" + u.latestVersion + "？安装后旧版先保留备份，再重启当前便携版使新版本生效。")) updateOp({ op: "apply", version: u.latestVersion }, "安装更新"); }, "good", busy) : null),
+            h("div", { className: "lf-row", style: { marginTop: 10 }, "data-lf-download-entry": "1" }, h("a", { className: "lf-btn lf-link", href: repoHref, target: "_blank", rel: "noopener noreferrer" }, "GitHub 仓库"), h("a", { className: "lf-btn lf-link", href: releasesHref, target: "_blank", rel: "noopener noreferrer" }, "Releases 下载入口"), downloadHref ? h("a", { className: "lf-btn good lf-link", href: downloadHref, target: "_blank", rel: "noopener noreferrer" }, "直接下载安装包 · " + rel.assetName) : null),
             u && Object.keys(u).length ? h("div", { style: { marginTop: 14 } }, h("div", { className: "lf-notice" + (u.ok === false ? " err" : "") }, u.message || (u.ok ? "更新状态已同步。" : "更新检查失败。")), h("ul", { className: "lf-list" },
               h("li", null, h("span", null, "本机版本"), h("code", null, u.currentVersion || s.version || "2.3.1")),
               h("li", null, h("span", null, "远端最新"), h("code", null, u.latestVersion || "—")),
-              h("li", null, h("span", null, "通道状态"), h("code", null, u.hasUpdate ? (u.canInstallAutomatically ? "发现 Fusion 正式更新" : "上游普通包 · 不替换融合层") : (u.ok ? "已是最新融合正式版" : (u.error || "暂不可用")))), 
-              rel.name ? h("li", null, h("span", null, "发行标题"), h("code", null, rel.name)) : null,
+              h("li", null, h("span", null, "通道状态"), h("code", null, channelText)),
+              rel.tagName ? h("li", null, h("span", null, "发行标签"), h("code", null, rel.tagName)) : null,
+              (rel.releaseName || rel.name) ? h("li", null, h("span", null, "发行标题"), h("code", null, rel.releaseName || rel.name)) : null,
               rel.publishedAt ? h("li", null, h("span", null, "发布时间"), h("code", null, rel.publishedAt)) : null,
+              rel.assetName ? h("li", null, h("span", null, "发行安装包"), h("code", null, rel.assetName)) : null,
+              rel.checksumSha256 ? h("li", null, h("span", null, "SHA-256"), h("code", { title: rel.checksumSha256 }, pct(rel.checksumSha256))) : null,
               u.checkedAt ? h("li", null, h("span", null, "检查时间"), h("code", null, u.checkedAt)) : null)) : h("p", { className: "lf-note", style: { marginTop: 13, marginBottom: 0 } }, "点击检查更新后将在此显示上游正式版信息；离线或 GitHub 不可用时保持失败原因，不退回伪造状态。"),
             h("p", { className: "lf-note", style: { marginTop: 14, marginBottom: 0 } }, "融合版说明：本仓维护独立语义化版本，2.3.1 仅表示所基于的 Nexus 内核。带 LINGXU_FUSION_RELEASE 标记的融合维护包可安装；普通 Nexus 包仍被保护，不会覆盖本地融合层。安装成功后本页和输入区徽标会提示重启。")),
           tcard("更新偏好", "与原生自动更新调度器共用同一份偏好文件。",
@@ -374,7 +452,7 @@ window.__ModuleLoader__.load({
             tcard("融合审计 · 最近动作", "本机追加记录，2 MiB 轮转。", audit.length ? h("ul", { className: "lf-list" }, audit.map((a, i) => h("li", { key: i }, h("span", null, (a.at || "").replace("T", " ").slice(0, 19)), h("code", null, a.action || "event")))) : h("div", { className: "lf-empty" }, "尚无动作。保存核心指令、轮换探针或运行自检后会出现在这里。")),
             tcard("诊断对象", "保存 / 出问题时交给维护者。", h("div", { className: "lf-code" }, JSON.stringify(json, null, 2)))));
       }
-      const tabs = [["console", "工作台"], ["status", "运行状态"], ["operator", "操作者核心"], ["updates", "更新"], ["diagnostics", "诊断"]];
+      const tabs = [["console", "工作台"], ["skills", "技能库"], ["status", "运行状态"], ["operator", "操作者核心"], ["updates", "更新"], ["diagnostics", "诊断"]];
       return h("div", { className: "lf-studio", "data-lf-studio": "fusion-3" }, h("style", null, CSS + DOCK_CSS), h("div", { className: "lf-shell" },
         h("header", { className: "lf-top" }, h("div", { className: "lf-brand" }, h("div", { className: "lf-logo" }, "枢"), h("div", null, h("strong", null, "灵枢核心 · Fusion Studio"), h("small", null, "operator console / local build"))),
           h("div", { className: "lf-headright" }, h("span", { className: "lf-pill" + (s.ok === false || !f.enabled ? " warn" : "") }, h("i", null), f.enabled ? (s.enabled === false ? "已暂停" : "核心在线") : "核心关闭"), status ? h("span", { className: "lf-pill" }, st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : null, h("span", { className: "lf-pill" }, "NEXUS " + (s.version || "2.3.1")), h("button", { className: "lf-refresh", onClick: async () => { await refresh(false); say("已刷新运行状态。"); } }, "刷新状态"))),
@@ -383,8 +461,8 @@ window.__ModuleLoader__.load({
         h("div", { className: "lf-stats" }, metric("当前推理引擎", mode.name, (s.variant || "—") + " / " + (mode.tag || "MODE")), metric("操作者核心", (f.chars || 0).toLocaleString() + " chars", f.custom ? "本地自定义 · 热读取" : "内置规则 · 随包分发"), metric("交付守护", s.autoRecover === false ? "仅审计" : "事务恢复", s.enabled === false ? "总开关已暂停" : "流恢复 " + (s.autoRecover === false ? "OFF" : "ON")), metric("运行态", status ? (st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : "读取中…", status ? (st.restartRequired ? "磁盘已更新 · 当前仍是 " + (st.runtime && st.runtime.fusionVersion || "旧进程") : "当前进程已生效") : "GET /genn/fusion/status")),
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
         h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); } }, label))),
-        h("main", null, tab === "console" ? viewConsole() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.0-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
+        h("main", null, tab === "console" ? viewConsole() : tab === "skills" ? viewSkills() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.1-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, "NEXUS 2.3.1  ·  PURGE 1.9.11  ·  " + (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;

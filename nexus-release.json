@@ -2,12 +2,21 @@
   "schema": 2,
   "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。",
   "history": [
+    {
+      "version": "3.1.1",
+      "summary": "恢复 Fusion 技能库管理入口，补齐 GitHub 仓库与发行包下载入口，修复自仓更新链路。",
+      "changes": [
+        "Fusion Studio 新增独立「技能库」页：列出内置与导入技能、逐项启用/停用、删除导入技能，并通过原生 /genn/skills 接口导入 ZIP（最大 12 MB，新导入默认停用）。保留分层技能通道开关。",
+        "「更新」页始终显示 GitHub 仓库与 Releases 下载入口，识别到正式发行时显示当前安装包的直链；区分远端更新、本机较新与已是最新，避免把远端回退误报为最新。",
+        "发布 3.1.1-fusion.1：包含 3.1.0 深融后的流守卫、操作者核心与入口修订；重新构建、校验并发布唯一的 Fusion 正式 Release，供便携版自仓更新器下载安装。"
+      ]
+    },
     {
       "version": "3.1.0",
       "summary": "对等深融：统一指令、拒答恢复及原生内核协同。",
