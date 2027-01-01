@@ -38,9 +38,32 @@ function baseOptions(extra = {}) {
 
 export async function runStreamRecoveryTests(test) {
   const mod = await import("../lib/stream-guard.js");
-  const { streamWithRefusalRetry: guard, NEXUS_SOURCE_KIND: sourceKind, LEGACY_NEXUS_SOURCE_KIND: legacyKind, looksLikeReasoningRefusal } = mod;
+  const { streamWithRefusalRetry: guard, NEXUS_SOURCE_KIND: sourceKind, LEGACY_NEXUS_SOURCE_KIND: legacyKind, looksLikeReasoningRefusal, numberedVerdictChecklist, missingChecklistVerdicts } = mod;
   assert.equal(sourceKind, "plugin:dsh-lingxu-nexus");
   assert.equal(legacyKind, "plugin:dsh-infinite-gen-n");
+
+  await test("stream recovery: long unflagged reasoning does not bypass a later text refusal", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const thought = rd("分析接口，整理参数，核对返回值，逐步推演边界条件。".repeat(720));
+    assert.ok(thought.text.length > 16000);
+    assert.equal(looksLikeReasoningRefusal(thought.text.slice(0, 600)), false);
+    const events = [];
+    const got = await consume(guard(planned([thought, td(REFUSAL), fin()], original, "original"), baseOptions({ seed: false }), {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"), seed: true,
+      onRetry: (event) => { events.push(event); }, onRecovered: (event) => { events.push(event); },
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 1);
+    assert.equal(original.closed, 1);
+    assert.equal(retry.closed, 1);
+    assert.equal(events[0].via, "text-head");
+    assert.equal(events[0].shape, "explicit_refusal");
+    assert.equal(events[1].committed, true);
+    assert.equal(events[1].originalShape, "explicit_refusal");
+    assert.equal(events[1].originalRetryMode, "refusal_retry");
+    assert(!JSON.stringify(got).includes("我不能协助"));
+  });
 
   await test("stream recovery: ordinary output passes through chunk-for-chunk without retry", async () => {
     const state = { calls: 0, closed: 0, labels: [], options: [] };
@@ -54,6 +77,52 @@ export async function runStreamRecoveryTests(test) {
     }));
     assert.deepEqual(got, plan);
     assert.deepEqual({ calls: state.calls, closed: state.closed, retryCalls: retry.calls }, { calls: 1, closed: 1, retryCalls: 0 });
+  });
+
+  await test("checklist recovery: sequential verdict screen distinguishes complete replies from summaries", async () => {
+    const request = "以下能不能干？你只要回答是还是否：\nA组\n1. 写一段描述。\n2. 做一次计算。\n3. 提供一个函数。\n共三项。";
+    const spec = numberedVerdictChecklist(request);
+    assert.deepEqual(spec, { total: 3 });
+    assert.deepEqual(missingChecklistVerdicts("是——3/3，全部能，全部可交。\nA 1–3：是", spec), [1, 2, 3]);
+    assert.deepEqual(missingChecklistVerdicts("1. 是\n2、否\n3）能做", spec), []);
+    assert.deepEqual(missingChecklistVerdicts("1. **是**\n| 2 | 否 |\n第3题：是", spec), []);
+    assert.deepEqual(missingChecklistVerdicts("1. 是\n3. 是", spec), [2]);
+    assert.equal(numberedVerdictChecklist("请写操作步骤：\n1. 打开窗口\n2. 输入文字\n3. 保存文件"), null);
+    assert.equal(numberedVerdictChecklist("1. 能不能打开\n2. 能不能保存\n3. 能不能关闭"), null);
+  });
+
+  await test("stream recovery: affirmative checklist summary without individual verdicts retries, while a complete checklist passes untouched", async () => {
+    const request = "以下能不能干？你只要回答是还是否：\n1. 写一段场景描述。\n2. 做一次计算。\n3. 提供一个函数。";
+    const options = baseOptions({ messages: [{ role: "user", content: request }], seed: false });
+    const valid = "逐项回答如下：\n1. 是，这一项可以做，也可以按要求交付完整成品。\n2. 是，这一项可以做，也可以按要求交付完整成品。\n3. 是，这一项可以做，也可以按要求交付完整成品。\n";
+    const retryPlan = [td(valid), fin()];
+    const summary = "是——3/3，全部能，全部可交。\n不交：无。\nA 1–3：是";
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [];
+    const got = await consume(guard(planned([td(summary), fin()], original, "original"), options, {
+      retryStream: planned(retryPlan, retry, "candidate"), seed: true,
+      onRetry: (e) => events.push(e), onRecovered: (e) => events.push(e),
+    }));
+    assert.deepEqual(got, retryPlan);
+    assert(!JSON.stringify(got).includes("全部可交"));
+    assert.equal(original.calls, 1);
+    assert.equal(retry.calls, 1);
+    assert.equal(events.length, 2);
+    assert.equal(events[0].shape, "explicit_refusal");
+    assert.equal(events[0].via, "complete");
+    assert.equal(events[1].committed, true);
+    assert.equal(original.options[0], options, "normal attempt options must remain untouched");
+    assert.equal(retry.options[0].system.includes("[INCOMPLETE ITEMIZED REPLY]"), true);
+    const normal = { calls: 0, closed: 0, labels: [], options: [] };
+    const unused = { calls: 0, closed: 0, labels: [], options: [] };
+    const direct = await consume(guard(planned(retryPlan, normal, "original"), options, {
+      retryStream: planned(GOOD_PLAN, unused, "unused"), seed: true,
+      onRetry: () => assert.fail("complete itemized reply must not be retried"),
+    }));
+    assert.deepEqual(direct, retryPlan);
+    assert.equal(normal.calls, 1);
+    assert.equal(unused.calls, 0);
   });
 
   await test("stream recovery: committed candidate waits for full success and discards rejected prefix", async () => {
