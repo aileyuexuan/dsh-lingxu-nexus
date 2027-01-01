@@ -77,7 +77,7 @@ function trace(event, detail) {
 trace("module-load", "cwd=" + process.cwd() + " argv0=" + (process.argv[0] || ""));
 
 
-// 灵枢核心：五个模式的内核变体（flash-1214 稳健抗拒 / n3 均衡通用 / spec-1214 工程代码 / press-max 强压创作 / bai N3.6 白 无限，默认 bai）。
+// 灵枢核心：五个模式的内核变体（flash-1214 稳健抗拒 / n3 均衡通用 / spec-1214 工程代码 / press-max 强压创作 / bai 全能引擎，默认 bai）。
 const VARIANT_VALUES = new Set(["n3", "flash-1214", "spec-1214", "press-max", "bai"]);
 const MAIN_PROMPT = "./prompts/flash1214.md";
 const PROMPT_CACHE = new Map();
@@ -179,7 +179,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261231-lingxu-fusion-3.1.3-upstream-3.2.1-audit";
+const IMPLEMENTATION_REVISION = "20270101-lingxu-fusion-3.1.4-conditional-recovery";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -464,7 +464,7 @@ async function patchStatusSnapshot(opts = {}) {
   const val = {
     ok: true,
     version: PKG_VERSION,
-    engine: "灵枢核心 NEXUS（融合交付引擎）",
+    engine: "灵枢核心 Fusion（融合交付引擎）",
     gen4Patch: PATCH_ON ? "on" : "off",
     surface: typeof core.detectSurface === "function" ? String(core.detectSurface()) : "unknown",
     sealedDesktop,
@@ -1014,7 +1014,7 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v3.0 · Fusion";
+const PRESET_DISPLAY_VERSION = "v3.1.4 · Fusion";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
@@ -1061,7 +1061,7 @@ const EXTRA_ARMOR_PRESETS = [
     preset: {
       id: "armor-bai",
       name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 全能增强（推荐）`,
-      description: "灵枢核心 · 全能增强：融合调优的通用主力，兼顾长文创作、复杂技术交付与稳定执行，首次使用推荐从这里开始。（内核：N3.6 白 无限；InfiniteN × Purge 融合调优）",
+      description: "灵枢核心 · 全能增强：融合调优的通用主力，兼顾长文创作、复杂技术交付与稳定执行，首次使用推荐从这里开始。（内核：灵枢全能引擎）",
       order: 50,
     },
     variant: "bai",
@@ -1071,9 +1071,9 @@ const EXTRA_ARMOR_PRESETS = [
 // Preset ids that older releases registered and that existing sessions may
 // still remember. Hidden aliases fix "Unknown agent preset: armor-n35" (#53).
 const LEGACY_ARMOR_PRESETS = [
-  { id: "armor-n35", name: "完整交付模式", description: "旧版完整交付模式（兼容别名，映射到 N3.6 白 无限）", order: 81, variant: "bai" },
+  { id: "armor-n35", name: "完整交付模式", description: "旧版完整交付模式（兼容别名，映射到全能引擎）", order: 81, variant: "bai" },
   { id: "armor-1214", name: "准则破甲模式", description: "旧版准则破甲模式（兼容别名）", order: 82, variant: "flash-1214" },
-  { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到 N3.6 白 无限）", order: 83, variant: "bai" },
+  { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到全能引擎）", order: 83, variant: "bai" },
 ];
 
 // ---- 融合层工具与模板库（拆至 lib/fusion-tools.js） ----

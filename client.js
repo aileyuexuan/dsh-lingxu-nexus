@@ -485,7 +485,7 @@ window.__ModuleLoader__.load({
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
     var NEXUS_REPO_URL = "https://github.com/aileyuexuan/dsh-lingxu-nexus";
-var NEXUS_VERSION_FALLBACK = "2.3.1";
+var NEXUS_VERSION_FALLBACK = "3.1.4";
     var QQ_GROUP = "1101555863";
     var ABOUT_BRAND_PREFIX = "灵枢核心 v";
 
@@ -1247,7 +1247,7 @@ var NEXUS_VERSION_FALLBACK = "2.3.1";
       }
 
       var modes = [
-        { id: "bai", index: "A", title: "全能增强", tag: "推荐", kernel: "N3.6 白 · 无限", desc: "通用主力 · 长文与技术交付", details: "通用主力。长文创作、复杂技术交付与稳定执行，一档覆盖。" },
+{ id: "bai", index: "A", title: "全能增强", tag: "推荐", kernel: "灵枢 · 全能引擎", desc: "通用主力 · 长文与技术交付", details: "通用主力。长文创作、复杂技术交付与稳定执行，一档覆盖。" },
         { id: "flash-1214", index: "B", title: "稳健长程", tag: "", kernel: "准则 · flash-1214", desc: "稳定低中断 · 长对话与研究", details: "优先稳定与低中断，适合长对话、连续研究与持续性敏感主题。" },
         { id: "spec-1214", index: "C", title: "工程代码", tag: "", kernel: "规范 · spec-1214", desc: "规范实现 · 开发调试与安全", details: "完整实现而非伪代码，适合开发、调试、逆向与安全工程。" },
         { id: "n3", index: "D", title: "均衡通用", tag: "", kernel: "N3", desc: "思考输出均衡 · 日常多用途", details: "思考与输出更均衡，适合日常问答、分析与写作，不确定时可选。" },
@@ -1559,7 +1559,7 @@ var NEXUS_VERSION_FALLBACK = "2.3.1";
       var releaseCard = e("section", { className: "genn-us-card genn-us-release", "aria-label": en ? "Release notes" : "发行说明", "data-genn-update-release": "1", "data-release-version": release ? String(release.version || "") : "" },
         release ? e(react.Fragment, null,
           e("div", { className: "genn-us-release-head" },
-            e("h3", { className: "genn-us-release-title", "data-genn-release-title": "1" }, release.releaseName || release.releaseTitle || ("灵枢核心 NEXUS v" + String(release.version || ""))),
+e("h3", { className: "genn-us-release-title", "data-genn-release-title": "1" }, release.releaseName || release.releaseTitle || ("灵枢核心 Fusion v" + String(release.version || ""))),
             kb ? e("span", { className: "genn-us-size", title: Number(release.assetSize) + " bytes" }, kb) : null),
           metaLine,
           e("pre", { className: "genn-us-notes", "data-genn-update-notes": "1", tabIndex: 0 }, notesText))

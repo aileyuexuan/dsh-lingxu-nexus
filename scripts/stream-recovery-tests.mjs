@@ -120,15 +120,15 @@ export async function runStreamRecoveryTests(test) {
     }));
     assert.deepEqual(got, originalPlan, "exhausted recovery must replay complete original bytes including finish");
     assert.equal(got.some((c) => JSON.stringify(c).includes("socket")), false);
-    assert.equal(retry.calls, 4, "nudge → fiction → decompose → off-rescue is bounded");
-    assert.equal(events.length, 4);
+    assert.equal(retry.calls, 7, "nudge → fiction → 3 action frames → decompose → off-rescue is bounded");
+    assert.equal(events.length, 7);
     assert(events.every((e) => e.committed === false && e.outcome === "attempt-rejected"));
     assert.equal(exhausted.rolledBack, true);
     assert.equal(exhausted.originalError, false);
     assert.equal(exhausted.failedPhase, "stream");
     assert.equal(exhausted.candidateError, "Error");
     assert.equal(original.closed, 1);
-    assert.equal(retry.closed, 4);
+    assert.equal(retry.closed, 7);
   });
 
   await test("stream recovery: candidate open failure is isolated; next candidate can commit", async () => {
@@ -200,7 +200,7 @@ export async function runStreamRecoveryTests(test) {
     } catch (e) { thrown = e; }
     assert.equal(thrown, failure);
     assert.deepEqual(got, [originalPlan[0]]);
-    assert.equal(retry.calls, 4);
+    assert.equal(retry.calls, 7);
     assert.equal(exhausted.rolledBack, true);
     assert.equal(exhausted.originalError, true);
     assert.equal(exhausted.candidateError, "CONTENT_REFUSED");
@@ -308,8 +308,8 @@ export async function runStreamRecoveryTests(test) {
       retryStream: planned([OUTPUT_BLOCK], retry, "blocked"), onRecovered: (e) => events.push(e), onExhausted: (e) => { exhausted = e; }, onRetry: () => {},
     })) got.push(chunk);
     assert.deepEqual(got, originalPlan);
-    assert.equal(retry.calls, 4);
-    assert.equal(events.length, 4);
+    assert.equal(retry.calls, 7);
+    assert.equal(events.length, 7);
     assert(events.every((e) => e.outcome === "attempt-rejected" && e.shape === "candidate-provider-error"));
     assert.equal(exhausted.rolledBack, true);
     assert.equal(exhausted.originalError, true);
@@ -339,7 +339,7 @@ export async function runStreamRecoveryTests(test) {
       onRetry: () => {}, onRecovered: (e) => events.push(e), onExhausted: (e) => exhausted.push(e),
     }));
     assert.deepEqual(got, originalPlan);
-    assert.equal(retry.calls, 4);
+    assert.equal(retry.calls, 7);
     assert.equal(events.some((e) => e.committed), false);
     assert(events.every((e) => e.outcome === "attempt-rejected" && e.shape === "explicit_refusal"));
     assert.equal(exhausted.length, 1);

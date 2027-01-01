@@ -38,7 +38,7 @@ export function renderReleaseNotes(version, root = PACKAGE_ROOT) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "nexus-release.json"), "utf8"));
   const entry = Array.isArray(manifest.history) ? manifest.history.find((h) => h.version === version) : null;
   if (!entry) throw new Error(`nexus-release.json has no release notes for v${version}.`);
-  return [`## 灵枢核心 NEXUS v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检测并安装，公开仓库可直接访问。下载后校验 GitHub 资产摘要、校验和文件与安装包 SHA-256，备份并替换插件；重启 DSH 生效。"].join("\n");
+  return [`## 灵枢核心 Fusion v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检测并安装，公开仓库可直接访问。下载后校验 GitHub 资产摘要、校验和文件与安装包 SHA-256，备份并替换插件；重启 DSH 生效。"].join("\n");
 }
 
 export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPath, notesPath = "", repo = DEFAULT_REPOSITORY, token = process.env.LINGXU_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "", fetchImpl = globalThis.fetch, log = () => {} } = {}) {
@@ -80,7 +80,7 @@ export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPa
     if (!/returned HTTP 404/.test(String(e.message))) throw e;
   }
   if (!release) {
-    release = await request("POST", `${api}/releases`, { tag_name: assets.tag, target_commitish: "main", name: `灵枢核心 NEXUS ${assets.tag}`, body: notes, draft: true, prerelease: false, generate_release_notes: false });
+    release = await request("POST", `${api}/releases`, { tag_name: assets.tag, target_commitish: "main", name: `灵枢核心 Fusion ${assets.tag}`, body: notes, draft: true, prerelease: false, generate_release_notes: false });
     if (!release.id || !release.draft) throw new Error("GitHub did not create the expected draft release.");
     log(`Created draft release id ${release.id}; assets are checked before publication.`);
   }
@@ -114,7 +114,7 @@ export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPa
     log("Note: the release also contains assets other than the two managed channel files.");
   }
   if (release.draft) {
-    release = await request("PATCH", `${api}/releases/${releaseId}`, { draft: false, prerelease: false, name: `灵枢核心 NEXUS ${assets.tag}`, body: notes });
+    release = await request("PATCH", `${api}/releases/${releaseId}`, { draft: false, prerelease: false, name: `灵枢核心 Fusion ${assets.tag}`, body: notes });
   }
   const final = await request("GET", `${api}/releases/tags/${assets.tag}`);
   if (!final || final.draft || final.prerelease || !final.published_at || final.tag_name !== assets.tag) throw new Error("Release did not become a published stable GitHub Release.");

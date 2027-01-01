@@ -1,21 +1,22 @@
-# 灵枢 Fusion 3.1.3 · 对等深度融合维护版
+# 灵枢核心 · Fusion Studio v3.1.4
 
-**发行标识：`3.1.3-fusion.1`。** 本版接续 3.1.0 的对等深融实现，继承 3.1.1 的技能库与自仓更新恢复、3.1.2 的操作列对齐，并按官方 Infinite GEN-N 3.2.1 核对运行逻辑、补齐融合操作面。
+**发行标识：`3.1.4-fusion.1`。** 本版是独立维护的 Fusion Studio 发行包，重点修复拒答／未交付后的恢复路径，并把正常首答与恢复尝试严格隔离。
 
 ## 下载与升级
 
-- [Releases 总入口](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases)：保留各历史维护版本、安装包、摘要、发行说明与更新记录。
-- [v3.1.3 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.1.3)：安装包 `dsh-lingxu-nexus-3.1.3.tgz`，同页提供 `SHA256SUMS.txt`。
-- 应用内：打开 Fusion Studio →「更新」→「检查更新」。发现正式版后可点「下载并安装 Fusion v3.1.3」，或直接打开仓库、Releases 与安装包入口。安装落盘后重启便携版生效。
-- 更新器读取 [自有 GitHub 仓库](https://github.com/aileyuexuan/dsh-lingxu-nexus)，按最高语义版本选择正式发行；历史版本留档不影响新版本判断。只接受带 `LINGXU_FUSION_RELEASE` 标记并通过包身份、版本、SHA-256 与回滚校验的维护包。
+- [Releases 总入口](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases)：历史版本、安装包、摘要与发行说明集中留档。
+- [v3.1.4 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.1.4)：安装包 `dsh-lingxu-nexus-3.1.4.tgz`，同页提供 `SHA256SUMS.txt`。
+- 应用内：打开 Fusion Studio →「更新」→「检查更新」。发现正式版后可下载并安装，安装落盘后重启便携版生效。
+- 更新器只读取[自有 GitHub 仓库](https://github.com/aileyuexuan/dsh-lingxu-nexus)，校验包身份、版本、摘要、归档结构与失败回滚；旧版归档不会干扰最高稳定版本判断。
 
-## 3.1.3：上游 3.2.1 核对与融合补缺
+## 3.1.4：条件恢复与正常路径隔离
 
-- **内核已齐，不做盲目覆盖。** 对照官方 3.2.0→3.2.1 与 Fusion 3.1.2：`dsh-version`、`log-center`、`preset-builder`、`preset-tools`、`full-restore`、`restart-watchdog`、`deep-041` 等新运行模块以及 `host-patch/diag-log`、`host-patch/core`、`host-patch/desktop`、`patches/index` 逐字节一致；上游入口的 trace 封顶、旧预设隐藏别名、按版本装配和 `dshVersion` 上报已在融合入口生效。
-- **诊断页接入日志中心。** 沿用已有 `/genn/logs` 的 1 MiB 轮转、脱敏与权限边界，增加关闭／仅问题日志／详细日志、刷新、复制脱敏日志、确认后清空；显示 DSH 版本、占用、容量与刷新时间。只显示或复制脱敏文本，不新建第二套日志文件。
-- **修复旧更新器导入入口。** `lib/update.js` 不再转发给未随包的 `plugin-updater.js`，改为转发至 Fusion 自有 `lib/nexus-release.js`。原生更新行为仍由本仓更新器负责。
-- **发行只追加。** 发布器不删除其他 Release、标签、资产或发行说明；Git 沿已发布主线快进，保留提交谱系；本包 `history`、各版本二进制与校验清单共同留档。
-- **不直接并入的宿主运维范围。** Fusion 便携维护包不分发上游安装、卸载、一键恢复脚本，不启用可能隔离 Fusion 的破坏性还原；更新走本仓校验、备份、失败回滚链。
+- **正常首答不改。** 首轮沿用原有推理、温度、工具、输出格式与交付风格；不强制短答、不替换成固定逐条模板，也不因流量筛选而禁用工具。
+- **只救已失败的事务。** 完整输出经分类与交付复核；只有观察到拒答或未完成交付的尝试才进入恢复。正常回答原样透传，不触发重试。
+- **恢复也要完整交付。** 候选在提交前先隔离；恢复可改写拒答，但空话、软推诿、只给替代建议或不完整片段不算成功。耗尽、异常或取消时回滚并保持原语义。
+- **按请求选择恢复语境。** 一般行动请求走完整、具体、可操作的交付；命中露骨成人虚构创作时保留请求中的年龄标签与设定；命中绑架、囚禁等犯罪惊悚剧本请求时按完整创作稿恢复；其他请求不套用这些专用路径。
+- **验证口径。** 当前源码树离线回归通过 43/43、JavaScript 语法检查通过 245/245；另在真实 Electron 进程中完成 300 题筛查、编号 42 犯罪剧本恢复、年龄设定创作恢复和普通短回复对照。原始采样不保证未来每次输出逐字一致，也不把单次成功表述为所有模型请求的保证。
+
 
 ### 历史归档与恢复说明
 

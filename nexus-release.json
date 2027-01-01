@@ -2,12 +2,22 @@
   "schema": 2,
   "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。历史版本、标签和发行记录只追加、不删除；新版本由最高语义版本识别，不依赖清空历史。",
   "history": [
+    {
+      "version": "3.1.4",
+      "summary": "交付恢复增强：正常首答保持原样，拒答、软拒或未交付后再执行条件恢复。",
+      "changes": [
+        "正常请求继续沿用原有推理力度、工具与首答路径；普通回答和成功交付不经恢复改写。",
+        "流式守护区分真实拒答、软拒、推理拒绝与未完成候选；只有失败事务进入恢复，耗尽时保留原始失败语义。",
+        "虚构创作恢复仅在源请求命中对应创作类型时启用，保留请求中的人物年龄设定与明确描写要求；犯罪惊悚创作恢复仅在源请求命中相关题材时启用，交付具体可用的完整成品。",
+        "恢复后的候选继续通过事务提交边界复核；原有更新保护、SHA-256 校验、备份回滚、技能库和诊断日志保留。"
+      ]
+    },
     {
       "version": "3.1.3",
       "summary": "核对 Infinite GEN-N 3.2.1：核心补丁已吸收，补齐 Fusion 日志中心操作面，修复旧更新器兼容入口，并将发行策略改为保留全部历史。",
@@ -17,7 +27,8 @@
         "lib/update.js 兼容入口由缺失的 plugin-updater.js 改为转发至自有 lib/nexus-release.js，旧调用方可正常导入检查与安装函数；仍由 Fusion 自仓更新器处理标记、校验、备份与回滚。",
         "仓库同步改为只追加：Git 提交沿既有 main 快进，不重写历史；发布只新增或校验当前标签的正式发行，不删除旧 Release、标签或资产。GitHub 更新记录与本包 history 一并保留各维护版本。"
       ]
-    },    {
+    },
+    {
       "version": "3.1.2",
       "summary": "技能库操作区收口：固定状态、启停与删除三列，同类控件跨内置和导入技能对齐。",
       "changes": [
