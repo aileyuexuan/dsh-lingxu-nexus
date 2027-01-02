@@ -402,7 +402,7 @@ window.__ModuleLoader__.load({
               h("ul", { className: "lf-list" },
                 h("li", null, h("span", null, "执行引擎"), h("code", null, "五档 / 流恢复")),
                 h("li", null, h("span", null, "规则层"), h("code", null, "提示词 / 探针 / 审计")),
-                h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.1.5-fusion.1")),
+                h("li", null, h("span", null, "融合版本"), h("code", null, f.version || "3.2.0-fusion.1")),
                 h("li", null, h("span", null, "断点策略"), h("code", null, "上游链保持 · 校验 / 备份 / 回滚")),
                 h("li", null, h("span", null, "配置隔离"), h("code", null, "仅当前便携 Home"))))));
       }
@@ -478,7 +478,7 @@ window.__ModuleLoader__.load({
               u.hasUpdate && u.latestVersion && u.canInstallAutomatically && rel.fusionRelease ? btn("下载并安装 Fusion v" + u.latestVersion, () => { if (window.confirm("确认下载、校验并安装 Fusion v" + u.latestVersion + "？安装后旧版先保留备份，再重启当前便携版使新版本生效。")) updateOp({ op: "apply", version: u.latestVersion }, "安装更新"); }, "good", busy) : null),
             h("div", { className: "lf-row", style: { marginTop: 10 }, "data-lf-download-entry": "1" }, h("a", { className: "lf-btn lf-link", href: repoHref, target: "_blank", rel: "noopener noreferrer" }, "GitHub 仓库"), h("a", { className: "lf-btn lf-link", href: releasesHref, target: "_blank", rel: "noopener noreferrer" }, "Releases 下载入口"), downloadHref ? h("a", { className: "lf-btn good lf-link", href: downloadHref, target: "_blank", rel: "noopener noreferrer" }, "直接下载安装包 · " + rel.assetName) : null),
             u && Object.keys(u).length ? h("div", { style: { marginTop: 14 } }, h("div", { className: "lf-notice" + (u.ok === false ? " err" : "") }, u.message || (u.ok ? "更新状态已同步。" : "更新检查失败。")), h("ul", { className: "lf-list" },
-              h("li", null, h("span", null, "本机版本"), h("code", null, u.currentVersion || (st.runtime && st.runtime.fusionVersion) || f.version || "3.1.5-fusion.1")),
+              h("li", null, h("span", null, "本机版本"), h("code", null, u.currentVersion || (st.runtime && st.runtime.fusionVersion) || f.version || "3.2.0-fusion.1")),
               h("li", null, h("span", null, "远端最新"), h("code", null, u.latestVersion || "—")),
               h("li", null, h("span", null, "通道状态"), h("code", null, channelText)),
               rel.tagName ? h("li", null, h("span", null, "发行标签"), h("code", null, rel.tagName)) : null,
@@ -517,14 +517,14 @@ window.__ModuleLoader__.load({
       const tabs = [["console", "工作台"], ["skills", "技能库"], ["status", "运行状态"], ["operator", "操作者核心"], ["updates", "更新"], ["diagnostics", "诊断"]];
       return h("div", { className: "lf-studio", "data-lf-studio": "fusion-3" }, h("style", null, CSS + DOCK_CSS), h("div", { className: "lf-shell" },
         h("header", { className: "lf-top" }, h("div", { className: "lf-brand" }, h("div", { className: "lf-logo" }, "枢"), h("div", null, h("strong", null, "灵枢核心 · Fusion Studio"), h("small", null, "operator console / local build"))),
-          h("div", { className: "lf-headright" }, h("span", { className: "lf-pill" + (s.ok === false || !f.enabled ? " warn" : "") }, h("i", null), f.enabled ? (s.enabled === false ? "已暂停" : "核心在线") : "核心关闭"), status ? h("span", { className: "lf-pill" }, st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : null, h("span", { className: "lf-pill" }, (f.version || (st.runtime && st.runtime.fusionVersion) || "3.1.5-fusion.1")), h("button", { className: "lf-refresh", onClick: async () => { await refresh(false); say("已刷新运行状态。"); } }, "刷新状态"))),
+          h("div", { className: "lf-headright" }, h("span", { className: "lf-pill" + (s.ok === false || !f.enabled ? " warn" : "") }, h("i", null), f.enabled ? (s.enabled === false ? "已暂停" : "核心在线") : "核心关闭"), status ? h("span", { className: "lf-pill" }, st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : null, h("span", { className: "lf-pill" }, (f.version || (st.runtime && st.runtime.fusionVersion) || "3.2.0-fusion.1")), h("button", { className: "lf-refresh", onClick: async () => { await refresh(false); say("已刷新运行状态。"); } }, "刷新状态"))),
         h("section", { className: "lf-hero" }, h("p", { className: "lf-kicker" }, "PURGE RULES × NEXUS DELIVERY"), h("h1", null, "两套内核，", h("em", null, "一个执行面。")), h("p", null, "把 Purge Community 的规则权威、探针与审计，熔接进 Nexus 的五档引擎和事务式流恢复。一个提示词坐标系，一套恢复管线，一份可验证的本地状态。"),
           h("div", { className: "lf-herometa" }, h("span", { className: "lf-chip" }, "五档推理引擎"), h("span", { className: "lf-chip" }, "Operator Core"), h("span", { className: "lf-chip" }, "事务式恢复"), h("span", { className: "lf-chip" }, "链上更新 · 本地融合"))),
         h("div", { className: "lf-stats" }, metric("当前推理引擎", mode.name, (s.variant || "—") + " / " + (mode.tag || "MODE")), metric("操作者核心", (f.chars || 0).toLocaleString() + " chars", f.custom ? "本地自定义 · 热读取" : "内置规则 · 随包分发"), metric("交付守护", s.autoRecover === false ? "仅审计" : "事务恢复", s.enabled === false ? "总开关已暂停" : "流恢复 " + (s.autoRecover === false ? "OFF" : "ON")), metric("运行态", status ? (st.restartRequired ? "待重启" : (st.loadedCount || 0) + "/" + (st.total || 4) + " 已加载") : "读取中…", status ? (st.restartRequired ? "磁盘已更新 · 当前仍是 " + (st.runtime && st.runtime.fusionVersion || "旧进程") : "当前进程已生效") : "GET /genn/fusion/status")),
         notice ? h("div", { className: "lf-notice" + (error ? " err" : ""), role: "status" }, notice) : null,
         h("nav", { className: "lf-nav" }, tabs.map(([id, label]) => h("button", { key: id, className: "lf-tab" + (tab === id ? " on" : ""), onClick: () => { setTab(id); if (id === "updates" && !update && !busy) check(false); if (id === "diagnostics" && !busy) loadLogs(false); } }, label))),
         h("main", null, tab === "console" ? viewConsole() : tab === "skills" ? viewSkills() : tab === "status" ? viewStatus() : tab === "operator" ? viewOperator() : tab === "updates" ? viewUpdates() : viewDiagnostics()),
- h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.1.5-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, (s.implementationRevision || "initializing")))));
+ h("footer", { className: "lf-foot" }, h("span", null, "灵枢 Fusion " + (f.version || "3.2.0-fusion.1") + " · 本地融合分支 · 原版未改动"), h("span", null, (s.implementationRevision || "initializing")))));
     }
     function applyUnsafe(ctx) {
       if (!ctx || !ctx.slots) return;

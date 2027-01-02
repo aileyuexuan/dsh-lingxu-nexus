@@ -2,12 +2,26 @@
   "schema": 2,
   "product": "灵枢 Fusion",
   "package": "dsh-lingxu-nexus",
-  "version": "3.1.5",
+  "version": "3.2.0",
   "channel": "github-releases",
   "visibility": "public",
   "repository": "https://github.com/aileyuexuan/dsh-lingxu-nexus",
   "updateNotice": "版本来自本仓库公开 GitHub Releases；只接受带 Fusion 发布标记并通过包名、版本、SHA-256 与回滚校验的包。更新偏好仅保存在本机。历史版本、标签和发行记录只追加、不删除；新版本由最高语义版本识别，不依赖清空历史。",
   "history": [
+     {
+       "version": "3.2.0",
+       "summary": "原生内核升级：融合 Purge Community 1.9.16，适配 DSH Desktop 0.4.1-alpha.2，并吸收 1.9.12–1.9.16 的拒答恢复、压缩保留与面板加固；灵枢外层注入、流事务、界面与更新逻辑保持原样。",
+       "changes": [
+         "原生 purge-core 整体升级到 1.9.16：支持 DSH Desktop 0.4.1-alpha.2（同时保留 alpha.1 / 0.4.0 rc / 0.3.0-rc.5 等旧宿主），新增 alpha.2 的 Windows x64 与 macOS arm64 运行时归档校验数据及对应原生登录组件摘要。",
+         "拒答重试默认开启（refusalRetry 默认 true，显式 false 仍保留）；新增思考链早停：流式推理前 900 字符（可在 128–8000 调整）命中拒绝决策句时提前结束当前流并进入限次恢复阶梯，最后一次尝试与带工具调用的尾部不早停。",
+         "尾部判定统一为 classifyRequestTail：latest-reminder、agent-message / subagent-settled 的多块纯文本 relay 纳入尾随上下文；both 注入改为头部全文加尾部短锚（tail-anchor.js），注册段、改写与抓取三条路径一致，不再重复注入全文。",
+         "修复自动压缩保留当前对话：压缩后的会话不再把所有范围替换当作回退，实时追加与重新载入共用同一回退判断。",
+         "面板与安装加固：owner-admission 统一访问、配置与安装受理；技能读取限定技能目录；配置私密写入且摘要隐藏密钥；pnpm 宿主依赖按当前启动入口定位并校验版本、直接依赖与实际文件；更新凭据写入落盘，修复 osascript 转义与 missing_file 补丁状态判定。",
+         "保留宿主指纹清洗选项 neutralizeHostIdentity（默认关闭，开启时从系统提示、运行时上下文与工具描述中移除宿主标识），不影响默认首答路径。",
+         "发版链路修复：publish-release.mjs 每次发版自动在 Release 正文写入 LINGXU_FUSION_RELEASE:<fusion.version> 标记并在发布前、发布后校验；遇到同标签但缺标记的已发布 Release 会自动补写；更新器继续按标记、包名、版本、SHA-256 与备份回滚校验安装。",
+         "灵枢融合专属逻辑未改：_fusionEmbedded 守卫（禁用原生重复流钩子、启动注入、原生更新器与重复身份覆盖）、统一指令计划、外层候选事务提交/回滚、恢复形状规则、五档设置与 Fusion Studio 界面全部保留。"
+       ]
+     },
     {
       "version": "3.1.5",
       "summary": "恢复路径修正：补齐长推理后软拒的漏检，并对用户明确要求逐项判断、实际却只给总括的情况进行限次恢复。正常首答与成功交付继续原样透传。",

@@ -232,7 +232,7 @@ export async function runUpdateTests(test, { read, root }) {
       for (const t of ['function UpdateTab(props)', 'genn-update-simple', 'data-genn-update-check', 'data-genn-update-apply', 'data-genn-update-pref', 'data-genn-update-interval', 'genn-us-notes', '自动检查更新', '自动安装更新', '已校验并安装，重启 DSH 后生效', 'SHA256SUMS.txt', 'data-genn-my-link']) assert.ok(cl.includes(t), t);
       for (const t of ['data-genn-update-token', 'data-genn-auth-state', '私有仓库访问', '访问令牌', 'GitHub · Private', '我的发布仓库']) assert.ok(!updateUi.includes(t), "public compact update UI must not expose: " + t);
       assert.ok(!cl.includes("本地清单") && !cl.includes("手动更新") && !cl.includes("升级 v"), "obsolete static-manual update copy must be gone");
-      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history[0].version, manifest.version); assert.equal(manifest.history.map((entry) => entry.version).join(","), "3.1.5,3.1.4,3.1.3,3.1.2,3.1.1,3.1.0,3.0.3,2.3.1,2.3.0,2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
+      const manifest = JSON.parse(read("nexus-release.json")); assert.equal(manifest.version, JSON.parse(read("package.json")).version); assert.equal(manifest.repository, u.NEXUS_REPOSITORY); assert.equal(manifest.channel, "github-releases"); assert.equal(manifest.visibility, "public"); assert.equal(manifest.history[0].version, manifest.version); assert.equal(manifest.history.map((entry) => entry.version).join(","), "3.2.0,3.1.5,3.1.4,3.1.3,3.1.2,3.1.1,3.1.0,3.0.3,2.3.1,2.3.0,2.2.2,2.2.1,2.2.0,2.1.1,2.1.0,2.0.3,2.0.2,2.0.1,2.0.0");
       for (const t of ["op: \"apply\"", "autoInstall", "data-genn-update-pref\": \"autoInstall\""]) assert.ok(cl.includes(t), t);
     });
 
@@ -241,7 +241,7 @@ export async function runUpdateTests(test, { read, root }) {
       const home = tempHome(), project = path.join(home, "project"), dist = path.join(home, "dist");
       fs.mkdirSync(project); fs.mkdirSync(dist);
       const version = "9.9.8", assetName = `dsh-lingxu-nexus-${version}.tgz`;
-      const pkg = { name: "dsh-lingxu-nexus", version };
+      const pkg = { name: "dsh-lingxu-nexus", version, fusion: { version: version + "-fusion.1" } };
       fs.writeFileSync(path.join(project, "package.json"), JSON.stringify(pkg));
       fs.writeFileSync(path.join(project, "nexus-release.json"), JSON.stringify({ history: [{ version, summary: "Fixture summary", changes: ["First verified change", "Second verified change"] }] }));
       const files = fixtureFiles(version);
@@ -252,7 +252,12 @@ export async function runUpdateTests(test, { read, root }) {
       const checksumsPath = path.join(dist, "SHA256SUMS.txt"); fs.writeFileSync(checksumsPath, sums);
       const checked = pub.verifyReleaseAssets({ root: project, tgzPath, checksumsPath });
       assert.equal(checked.version, version); assert.equal(checked.assetSha256, hash(tgz)); assert.equal(checked.checksumSize, Buffer.byteLength(sums));
-      assert.match(pub.renderReleaseNotes(version, project), /First verified change/);
+      const notes = pub.renderReleaseNotes(version, project);
+      assert.match(notes, /First verified change/);
+      assert.ok(notes.includes("<!-- LINGXU_FUSION_RELEASE:9.9.8-fusion.1 -->"), "release notes must carry the Fusion updater marker");
+      assert.equal(pub.verifyReleaseNotes(notes, version, project), "9.9.8-fusion.1");
+      assert.throws(() => pub.verifyReleaseNotes("## notes without marker", version, project), /Fusion marker/);
+      assert.throws(() => pub.verifyReleaseNotes(notes.replace("9.9.8-fusion.1", "9.9.8-fusion.2"), version, project), /Fusion marker/);
       const badSums = path.join(home, "bad-sums.txt"); fs.writeFileSync(badSums, "0".repeat(64) + `  ${assetName}\n`);
       assert.throws(() => pub.verifyReleaseAssets({ root: project, tgzPath, checksumsPath: badSums }), /exact digest/);
       const token = "github_pat_fixture_publisher_SECRET_123456";
@@ -278,6 +283,7 @@ export async function runUpdateTests(test, { read, root }) {
       const lines = [];
       const result = await pub.publishRelease({ root: project, tgzPath, checksumsPath, token, fetchImpl: remote.fetchImpl, log: (line) => lines.push(line) });
       assert.equal(result.ok, true); assert.equal(result.draft, false); assert.equal(result.prerelease, false); assert.equal(result.tag, "v" + version); assert.equal(result.reusedExisting, false);
+      assert.ok(String(remote.release.body).includes("<!-- LINGXU_FUSION_RELEASE:9.9.8-fusion.1 -->"), "published body keeps the Fusion updater marker");
       assert.equal(remote.creates, 1); assert.equal(remote.patches, 1); assert.equal(remote.uploads.length, 2); assert.equal(remote.uploads[0].name, "SHA256SUMS.txt"); assert.equal(remote.uploads[1].name, assetName);
       assert.equal(remote.uploads[1].bytes.length, tgz.length); assert.equal(hash(remote.uploads[1].bytes), hash(tgz)); assert.equal(result.assets.find((a) => a.name === assetName).sha256, hash(tgz));
       assert.ok(!JSON.stringify(result).includes(token) && !lines.join("\n").includes(token), "the publisher must never echo credentials");

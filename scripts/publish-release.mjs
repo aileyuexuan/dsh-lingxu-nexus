@@ -16,6 +16,28 @@ const MAX_SUMS_BYTES = 256 * 1024;
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const isToken = (value) => /^[\x21-\x7e]{20,512}$/.test(String(value || ""));
 const safeError = (error, token) => String((error && error.message) || error || "release failed").split(token || "\0").join("[redacted]");
+const FUSION_VERSION_RE = /^(\d+\.\d+\.\d+)-fusion\.(\d+)$/;
+const FUSION_MARKER_RE = /<!--\s*LINGXU_FUSION_RELEASE:(\d+\.\d+\.\d+-fusion\.\d+)\s*-->/g;
+const FUSION_MARKER_ONE = /<!--\s*LINGXU_FUSION_RELEASE:(\d+\.\d+\.\d+-fusion\.\d+)\s*-->/;
+
+/** Validate that package.json pins a Fusion version for this release and return it. */
+export function fusionVersionFor(version, root = PACKAGE_ROOT) {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const fusion = String((pkg.fusion && pkg.fusion.version) || "");
+  const m = FUSION_VERSION_RE.exec(fusion);
+  if (pkg.version !== version || !m || m[1] !== version) throw new Error(`package.json must declare fusion.version as ${version}-fusion.<n> matching the release version.`);
+  return fusion;
+}
+export function fusionMarkerFor(version, root = PACKAGE_ROOT) {
+  return `<!-- LINGXU_FUSION_RELEASE:${fusionVersionFor(version, root)} -->`;
+}
+/** Every published release body must carry the updater marker for the package's own Fusion version. */
+export function verifyReleaseNotes(notes, version, root = PACKAGE_ROOT) {
+  const fusion = fusionVersionFor(version, root);
+  const found = [...String(notes || "").matchAll(FUSION_MARKER_RE)].map((m) => m[1]);
+  if (!found.length || found.some((v) => v !== fusion)) throw new Error(`Release notes must carry the Fusion marker <!-- LINGXU_FUSION_RELEASE:${fusion} -->.`);
+  return fusion;
+}
 
 /** Verify that the tgz, its sidecar SHA256SUMS.txt and the package identity agree. */
 export function verifyReleaseAssets({ root = PACKAGE_ROOT, tgzPath, checksumsPath }) {
@@ -23,6 +45,7 @@ export function verifyReleaseAssets({ root = PACKAGE_ROOT, tgzPath, checksumsPat
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   if (pkg.name !== "dsh-lingxu-nexus" || !/^\d+\.\d+\.\d+$/.test(String(pkg.version || ""))) throw new Error("package.json must describe a stable dsh-lingxu-nexus version.");
   const version = pkg.version, tag = "v" + version, assetName = `${pkg.name}-${version}.tgz`;
+  const fusion = fusionVersionFor(version, root);
   const resolvedTgz = path.resolve(tgzPath), resolvedSums = path.resolve(checksumsPath || path.join(path.dirname(resolvedTgz), "SHA256SUMS.txt"));
   if (path.basename(resolvedTgz) !== assetName) throw new Error(`Archive filename must be ${assetName}.`);
   const tgz = fs.readFileSync(resolvedTgz);
@@ -32,13 +55,14 @@ export function verifyReleaseAssets({ root = PACKAGE_ROOT, tgzPath, checksumsPat
   if (sums.length <= 0 || sums.length > MAX_SUMS_BYTES) throw new Error("SHA256SUMS.txt is empty or too large.");
   const matches = sums.toString("utf8").split(/\r?\n/).map((line) => /^([a-fA-F0-9]{64})\s+[*]?(.+?)\s*$/.exec(line)).filter(Boolean).filter((m) => m[2].replace(/^\.\//, "") === assetName);
   if (!matches.length || matches.some((m) => m[1].toLowerCase() !== tgzSha256)) throw new Error("SHA256SUMS.txt does not contain the exact digest of the archive.");
-  return { version, tag, repo: DEFAULT_REPOSITORY, assetName, assetSize: tgz.length, assetSha256: tgzSha256, checksumName: "SHA256SUMS.txt", checksumSize: sums.length, checksumSha256: sha256(sums), tgzPath: resolvedTgz, checksumsPath: resolvedSums, pkg };
+  return { version, tag, fusion, repo: DEFAULT_REPOSITORY, assetName, assetSize: tgz.length, assetSha256: tgzSha256, checksumName: "SHA256SUMS.txt", checksumSize: sums.length, checksumSha256: sha256(sums), tgzPath: resolvedTgz, checksumsPath: resolvedSums, pkg };
 }
 export function renderReleaseNotes(version, root = PACKAGE_ROOT) {
+  const marker = fusionMarkerFor(version, root);
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "nexus-release.json"), "utf8"));
   const entry = Array.isArray(manifest.history) ? manifest.history.find((h) => h.version === version) : null;
   if (!entry) throw new Error(`nexus-release.json has no release notes for v${version}.`);
-  return [`## 灵枢核心 Fusion v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检测并安装，公开仓库可直接访问。下载后校验 GitHub 资产摘要、校验和文件与安装包 SHA-256，备份并替换插件；重启 DSH 生效。"].join("\n");
+  return [marker, "", `## 灵枢核心 Fusion v${version}`, "", entry.summary, "", ...(entry.changes || []).map((line) => "- " + line), "", "### 安装与更新", "", "在已安装的灵枢核心「更新」页检测并安装，公开仓库可直接访问。下载后校验 GitHub 资产摘要、校验和文件与安装包 SHA-256，备份并替换插件；重启 DSH 生效。"].join("\n");
 }
 
 export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPath, notesPath = "", repo = DEFAULT_REPOSITORY, token = process.env.LINGXU_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "", fetchImpl = globalThis.fetch, log = () => {} } = {}) {
@@ -48,6 +72,7 @@ export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPa
   const assets = verifyReleaseAssets({ root, tgzPath, checksumsPath });
   const notes = notesPath ? fs.readFileSync(path.resolve(notesPath), "utf8").trim() : renderReleaseNotes(assets.version, root);
   if (!notes || notes.length > 120000) throw new Error("Release notes must be between 1 and 120000 characters.");
+  const fusion = verifyReleaseNotes(notes, assets.version, root);
   const api = `https://api.github.com/repos/${repo}`;
   const headers = { authorization: "Bearer " + token, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "lingxu-nexus-release-publisher/" + assets.version };
   async function request(method, url, body, contentType = "application/json") {
@@ -78,6 +103,16 @@ export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPa
     if (existingPublished) log(`Release ${assets.tag} already exists; verifying its assets instead of creating a duplicate.`);
   } catch (e) {
     if (!/returned HTTP 404/.test(String(e.message))) throw e;
+  }
+  if (existingPublished) {
+    const marker = fusionMarkerFor(assets.version, root);
+    const body = String(release.body || "");
+    const found = [...body.matchAll(FUSION_MARKER_RE)].map((m) => m[1]);
+    if (!found.length || found.some((v) => v !== fusion)) {
+      const repaired = found.length ? body.replace(FUSION_MARKER_RE, marker) : (body ? body.replace(/\s+$/, "") + "\n\n" : "") + marker;
+      release = await request("PATCH", `${api}/releases/${release.id}`, { body: repaired });
+      log(`Restored the Fusion release marker on ${assets.tag}.`);
+    }
   }
   if (!release) {
     release = await request("POST", `${api}/releases`, { tag_name: assets.tag, target_commitish: "main", name: `灵枢核心 Fusion ${assets.tag}`, body: notes, draft: true, prerelease: false, generate_release_notes: false });
@@ -118,6 +153,8 @@ export async function publishRelease({ root = PACKAGE_ROOT, tgzPath, checksumsPa
   }
   const final = await request("GET", `${api}/releases/tags/${assets.tag}`);
   if (!final || final.draft || final.prerelease || !final.published_at || final.tag_name !== assets.tag) throw new Error("Release did not become a published stable GitHub Release.");
+  const finalMarkers = [...String(final.body || "").matchAll(FUSION_MARKER_RE)].map((m) => m[1]);
+  if (!finalMarkers.length || finalMarkers.some((v) => v !== fusion) || !FUSION_MARKER_ONE.test(String(final.body || ""))) throw new Error("Published release body is missing the Fusion updater marker.");
   const summaryAssets = [];
   for (const want of expected) { const a = (final.assets || []).find((item) => item.name === want.name); await confirm(a, want); summaryAssets.push({ name: a.name, size: want.bytes.length, sha256: want.sha, digest: a.digest || null }); }
   return { ok: true, repo, tag: assets.tag, version: assets.version, name: final.name, draft: false, prerelease: false, publishedAt: final.published_at, htmlUrl: final.html_url, reusedExisting: existingPublished, assets: summaryAssets };
