@@ -21,6 +21,9 @@ assert.equal(pkg.name, "dsh-lingxu-nexus"); assert.match(pkg.version, /^\d+\.\d+
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml"); assert.ok(read("cordis.patch.yml").includes("name: " + pkg.name));
   assert.ok(read("LICENSE").includes("Minglink")); assert.ok(read("NOTICE.md").includes("dsh-purge-community")); assert.ok(read("THIRD-PARTY-MIT-LICENSE.txt").includes("小杨"));
   assert.ok(read("client.js").includes("上游：无限N代（dsh-infinite-gen-n）© Minglink"));
+  const presetSource = read("index.js"); assert.ok(presetSource.includes('const PRESET_LIST_PREFIX = "灵枢核心";'));
+  for (const mode of ["稳健长程", "均衡通用", "工程代码", "强效创作", "全能增强（推荐）"]) assert.ok(presetSource.includes("name: `${PRESET_LIST_PREFIX} · " + mode + "`"), `preset label must stay version-free: ${mode}`);
+  assert.ok(!/name: `[^`]*PRESET_DISPLAY_VERSION/.test(presetSource), "preset selector names must not interpolate the version");
   for (const entry of ["scripts", ".githooks", ".gitattributes"]) assert.ok(pkg.files.includes(entry), `publish whitelist must include ${entry}`);
   const hook = read(".githooks/post-commit"); assert.ok(hook.includes("sync-github.mjs") && hook.includes("LINGXU_SKIP_AUTOSYNC") && hook.endsWith("exit 0\n"));
   const sync = read("scripts/sync-github.mjs"); assert.ok(sync.includes("https://github.com/aileyuexuan/dsh-lingxu-nexus.git") && sync.includes("attempt <= 3") && !sync.includes("--force"));

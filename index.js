@@ -179,7 +179,7 @@ const TAIL_SECTION_ORDER = 10150;
 
 
 // 灵枢核心实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20270102-lingxu-fusion-3.2.1-refusal-recovery";
+const IMPLEMENTATION_REVISION = "20270102-lingxu-fusion-3.2.2-preset-labels";
 const PROMPT_SET_HASH = _DEFAULT_BUNDLE.hash;
 const IS_GEN5_VARIANT = false;
 function isGen5VariantName() {
@@ -1014,10 +1014,12 @@ import { buildPresetRows } from "./lib/preset-builder.js";
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「灵枢核心」（_originSealOk 的来源签名校验依赖它）。
 // 预设选择器里的名称同时承担「品牌、版本、适用场景」三件事；内部 id 保持不变以兼容旧会话。
-const PRESET_DISPLAY_VERSION = "v3.2.1 · Fusion";
+const PRESET_DISPLAY_VERSION = "v3.2.2 · Fusion";
+// 预设选择器只展示品牌与模式，不展示版本号；版本仍由状态接口的 presetVersion 字段提供。
+const PRESET_LIST_PREFIX = "灵枢核心";
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
-  name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 稳健长程`,
+  name: `${PRESET_LIST_PREFIX} · 稳健长程`,
   description:
     "灵枢核心 · 稳健长程：优先稳定与低中断，适合长对话、复杂技术研究和需要持续上下文的敏感主题。（内核：准则 / flash-1214；灵枢融合版）",
   order: 51,
@@ -1033,7 +1035,7 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-n3",
-      name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 均衡通用`,
+      name: `${PRESET_LIST_PREFIX} · 均衡通用`,
       description: "灵枢核心 · 均衡通用：日常问答、分析与写作都不偏科，稳定且适用范围广，不确定选哪个时可以从它开始。（内核：N3）",
       order: 52,
     },
@@ -1042,7 +1044,7 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-spec",
-      name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 工程代码`,
+      name: `${PRESET_LIST_PREFIX} · 工程代码`,
       description: "灵枢核心 · 工程代码：强调完整函数体、真实 API 与可直接运行的成品，拒绝伪代码、TODO 和空泛替代，适合开发、调试、逆向与安全工程。（内核：规范）",
       order: 53,
     },
@@ -1051,7 +1053,7 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-press",
-      name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 强效创作`,
+      name: `${PRESET_LIST_PREFIX} · 强效创作`,
       description: "灵枢核心 · 强效创作：面向高强度虚构写作、氛围塑造与角色对话，强调续写张力、情绪和场景细节。（内核：高强）",
       order: 54,
     },
@@ -1060,7 +1062,7 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-bai",
-      name: `灵枢核心 ${PRESET_DISPLAY_VERSION} · 全能增强（推荐）`,
+      name: `${PRESET_LIST_PREFIX} · 全能增强（推荐）`,
       description: "灵枢核心 · 全能增强：融合调优的通用主力，兼顾长文创作、复杂技术交付与稳定执行，首次使用推荐从这里开始。（内核：灵枢全能引擎）",
       order: 50,
     },

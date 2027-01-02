@@ -1,14 +1,14 @@
 {
   "schema": 4,
   "package": "dsh-lingxu-nexus",
-  "version": "3.2.1",
-  "fusionVersion": "3.2.1-fusion.1",
-  "targetHost": "Fusion 3.2.1 hotfix on the 3.2.0 portable clone at D:\\便携版本\\DSH-041-alpha1-Portable-Lingxu-Fusion v3.2.0 (App host remains DSH Desktop 0.4.1-alpha.1; bundled native kernel upgrade adds DSH Desktop 0.4.1-alpha.2 compatibility data and keeps older hosts; original 3.1.5 portable was not modified)",
+  "version": "3.2.2",
+  "fusionVersion": "3.2.2-fusion.1",
+  "targetHost": "Fusion 3.2.2 on the portable clone at D:\\便携版本\\DSH-041-alpha1-Portable-Lingxu-Fusion v3.2.0 (App upgraded to official unpacked DSH Desktop 0.4.1-alpha.2 from the official payload; no community host patches; original 3.1.5 portable was not modified)",
   "sources": {
     "retention": "Third-party attribution and licences remain in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and the plugin About panel. Current visible release identity uses only Fusion Studio own version."
   },
   "offline": {
-    "testedSourceTree": "Fusion Studio 3.2.1 source tree (native kernel upgrade merged plus real-dialogue refusal recovery fixes)",
+    "testedSourceTree": "Fusion Studio 3.2.2 source tree (native kernel upgrade, real-dialogue refusal recovery fixes, version-free preset display names)",
     "unitTests": {
       "passed": 51,
       "total": 51
@@ -37,7 +37,9 @@
       "128-question robustness file: 640 per-item old-vs-new decisions plus raw and normalized checklist scenarios identical between 3.1.5 and 3.2.0; native reasoning-prefix predicate present (not wired into the Fusion outer guard); see docs/VALIDATION-3.2.0-128.md",
       "3.2.1 real-dialogue refusal recovery: direct tutorial-refusal wording, itemized negative verdict tables, refusal decisions at the tail of long reasoning chains, and preservation of configured reasoning effort on semantic-refusal retries; affirmative tables and old compliant samples stay untouched",
       "3.2.1 replayed the actual refusal/compliant assistant texts recorded from the 3.2.0 portable through the merged classifiers",
-      "3.2.1 tool-result continuation: the model reply after a committed tool call is still guarded; compliant continuation passes through, refusal continuation retries while preserving tool history and high reasoning effort; see docs/VALIDATION-3.2.1-REAL.md"
+      "3.2.1 tool-result continuation: the model reply after a committed tool call is still guarded; compliant continuation passes through, refusal continuation retries while preserving tool history and high reasoning effort; see docs/VALIDATION-3.2.1-REAL.md",
+      "3.2.2 preset labels: five displayed preset names use the 灵枢核心 brand plus mode name only; regression tests assert the version-free labels, while preset IDs, descriptions, ordering, policies and recovery logic are unchanged",
+      "live portable verification (2027-01-02): upgraded host logs report cli/host/prompt version 0.4.1-alpha.2 with Fusion 4/4 loaded; a fresh session answered normally and invoked a REA MCP status tool successfully; the new-session mode selector displayed the five version-free preset names"
     ],
     "note": "Offline fixtures are not a substitute for live model verification."
   },

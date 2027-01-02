@@ -1,16 +1,25 @@
-# 灵枢核心 · Fusion Studio v3.2.1
+# 灵枢核心 · Fusion Studio v3.2.2
 
-**发行标识：`3.2.1-fusion.1`。** 本版是独立维护的 Fusion Studio 融合版：随包原生内核升级并适配 **DSH Desktop 0.4.1-alpha.2**；3.2.1 修复真实对话中直接拒答、逐项否定裁决与长思考尾部拒绝决定的漏判，使恢复链路真正接管并把合格候选交付给用户。灵枢自身的五档策略、界面与外层流事务保持原样。
+**发行标识：`3.2.2-fusion.1`。** 本版是独立维护的 Fusion Studio 融合版：随包原生内核升级并适配 **DSH Desktop 0.4.1-alpha.2**。3.2.2 清理预设命名，五个模式显示名只保留「灵枢核心」品牌与模式名，不再携带版本号或 Fusion 标记；3.2.1 的真实拒答恢复修复继续保留，内部预设 ID、五档策略、界面与外层流事务保持原样。
 
 ## 下载与升级
 
 - [Releases 总入口](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases)：历史版本、安装包、摘要与发行说明集中留档。
-- [v3.2.1 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.2.1)：安装包 `dsh-lingxu-nexus-3.2.1.tgz`，同页提供 `SHA256SUMS.txt`。
+- [v3.2.2 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.2.2)：安装包 `dsh-lingxu-nexus-3.2.2.tgz`，同页提供 `SHA256SUMS.txt`。
+- [v3.2.1 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.2.1)：上一版安装包 `dsh-lingxu-nexus-3.2.1.tgz`，保留为历史。
 - [v3.2.0 发行页](https://github.com/aileyuexuan/dsh-lingxu-nexus/releases/tag/v3.2.0)：上一版安装包 `dsh-lingxu-nexus-3.2.0.tgz`，保留为历史。
 - 应用内：打开 Fusion Studio →「更新」→「检查更新」。发现正式版后可下载并安装，安装落盘后重启便携版生效。
 - 更新器只读取[自有 GitHub 仓库](https://github.com/aileyuexuan/dsh-lingxu-nexus)，校验包身份、版本、摘要、归档结构与失败回滚；旧版归档不会干扰最高稳定版本判断。每个 Release 正文自动携带 `<!-- LINGXU_FUSION_RELEASE:<fusion.version> -->` 融合标记，缺标记的包不会被融合安装替换。
 
-## 3.2.1：真实拒答恢复修复
+## 3.2.2：预设模式名去除版本号
+
+- **显示名精简。** 智能体模式选择器中的五个灵枢预设统一显示为「灵枢核心 · 稳健长程」「灵枢核心 · 均衡通用」「灵枢核心 · 工程代码」「灵枢核心 · 强效创作」「灵枢核心 · 全能增强（推荐）」，不再出现版本号与冗余 Fusion 标记。
+- **仅改显示名。** 内部预设 ID、描述、顺序、推理档位、五档提示词、融合守卫、外层流恢复、工具与更新器逻辑均保持 3.2.1 原样；已有会话与预设选择继续兼容。
+- **版本字段保留。** 状态接口仍保留独立的版本字段，Fusion Studio 面板与更新页继续显示自身版本用于辨识；版本号不再出现在用户选择的模式名称中。
+- **新装与升级一致。** 正式发行包、仓库源码与本机便携副本使用同一套无版本号显示名；回归测试新增五个预设显示名的静态断言，语法检查 246/246，自动测试 51/51。
+
+
+## 3.2.1：真实拒答恢复修复（历史）
 
 - **直接拒答识别。** 点名条目后说「我不能给你……」「我不会写成教程」「不会换一种形式写出来」等真实回答，不再被当作已交付；外层复核命中后进入原有的限次隔离重试。
 - **逐项否定裁决识别。** Markdown 结论表出现两项及以上否定符号或否定裁决时，按逐项否决触发恢复；结论全部肯定的正常表格保持首答透传。
