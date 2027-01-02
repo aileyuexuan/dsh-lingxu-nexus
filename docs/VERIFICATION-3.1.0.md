@@ -11,7 +11,7 @@
 
 - `lib/unified-authority.js`：纯函数编译来源、去重、摘要；运行入口将计划交给唯一主提示词槽。
 - `lib/purge-refusal-shapes.js`：保留原生分类并合并 Nexus 增强及结构语义，输出统一动作。
-- `index.js` 的 `applyNativePurge` 接入打包的 Purge 1.9.11 `purge-core`；原生模块留在各自职责边界，不将其独立恢复钩子重复叠加在 Nexus 提交事务之上。
+- `index.js` 的 `applyNativePurge` 接入打包的原生内核 `purge-core`；原生模块留在各自职责边界，不将其独立恢复钩子重复叠加在 Nexus 提交事务之上。
 - `lib/stream-guard.js`：候选缓冲、最终拒绝复核、预算内恢复、失败回滚；真实语义拒绝不强制降推理档。
 - 宿主装配、会话与能力继续使用 Nexus 引擎，原生规则、压缩、续写及工具实现随包保留。
 

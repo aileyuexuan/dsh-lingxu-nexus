@@ -2,7 +2,7 @@ dsh-purge Community
 Copyright (c) 2026 小杨
 
 The following MIT license applies to the incorporated refusal-shape classifier
-(lib/purge-refusal-shapes.js, copied from dsh-purge-community 1.9.11 lib/refusal-shapes.js):
+(lib/purge-refusal-shapes.js, copied from dsh-purge-community lib/refusal-shapes.js):
 
 MIT License
 

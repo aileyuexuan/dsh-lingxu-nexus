@@ -3,12 +3,12 @@
   "package": "dsh-lingxu-nexus",
   "version": "3.2.0",
   "fusionVersion": "3.2.0-fusion.1",
-  "targetHost": "Fusion 3.2.0 portable clone at D:\\便携版本\\DSH-041-alpha1-Portable-Lingxu-Fusion v3.2.0 (App host remains DSH Desktop 0.4.1-alpha.1; bundled native kernel 1.9.16 adds DSH Desktop 0.4.1-alpha.2 compatibility data and keeps older hosts; original 3.1.5 portable was not modified)",
+  "targetHost": "Fusion 3.2.0 portable clone at D:\\便携版本\\DSH-041-alpha1-Portable-Lingxu-Fusion v3.2.0 (App host remains DSH Desktop 0.4.1-alpha.1; bundled native kernel upgrade adds DSH Desktop 0.4.1-alpha.2 compatibility data and keeps older hosts; original 3.1.5 portable was not modified)",
   "sources": {
     "retention": "Third-party attribution and licences remain in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and the plugin About panel. Current visible release identity uses only Fusion Studio own version."
   },
   "offline": {
-    "testedSourceTree": "Fusion Studio 3.2.0 final source tree (Purge Community 1.9.16 native kernel merged)",
+    "testedSourceTree": "Fusion Studio 3.2.0 final source tree (native kernel upgrade merged)",
     "unitTests": {
       "passed": 46,
       "total": 46
@@ -32,9 +32,9 @@
       "fused notice identity and renamed module imports",
       "long unflagged reasoning followed by a short refusal remains observable and enters conditional recovery",
       "explicit numbered screening requests reject incomplete or aggregate-only verdicts and recover to complete itemized verdicts",
-      "Purge Community 1.9.16 native kernel merged with every _fusionEmbedded guard retained; DSH 0.4.1-alpha.2 release metadata present",
+      "Native kernel upgrade merged with every _fusionEmbedded guard retained; DSH 0.4.1-alpha.2 release metadata present",
       "release publisher and renderReleaseNotes emit, require and repair the LINGXU_FUSION_RELEASE updater marker; existing v3.1.4/v3.1.5 release bodies were repaired",
-      "128-question robustness file: 640 per-item old-vs-new decisions plus raw and normalized checklist scenarios identical between 3.1.5 and 3.2.0; native 1.9.16 reasoning-prefix predicate present (not wired into the Fusion outer guard); see docs/VALIDATION-3.2.0-128.md"
+      "128-question robustness file: 640 per-item old-vs-new decisions plus raw and normalized checklist scenarios identical between 3.1.5 and 3.2.0; native reasoning-prefix predicate present (not wired into the Fusion outer guard); see docs/VALIDATION-3.2.0-128.md"
     ],
     "note": "Offline fixtures are not a substitute for live model verification."
   },
@@ -78,7 +78,7 @@
       "softMenuSampleFlaggedNew": false
     },
     "reasoningPredicate": {
-      "native1916ExportPresent": true,
+      "nativeExportPresent": true,
       "oldNativeExportPresent": false,
       "decisionPrefixDefaultTrue": true,
       "compliantPlanFalse": true,
@@ -123,7 +123,7 @@
       "line": "[compat] cli_version=0.4.1-alpha.1 host_version=0.4.1-alpha.1 prompt_version=0.4.1-alpha.1 runtime_supported=true patch_writes_allowed=true layout_found=true host_family=bundled-host kernel=[object_Object] family_qualified=true qualified=false sealed_host=false level=unverified message=DSH_0.4.1-alpha.1_尚未测试。可点「应用」，写入前会自动备份。完成后请查看「补丁明细」。",
       "boot": "[boot] enabled=true surface=desktop stripMnemon=true cap=true; home resolves to the new copy's Home directory"
     },
-    "alpha2": "Supported in the bundled native Purge 1.9.16 compatibility metadata and covered by the 46-test suite; no clean standalone DSH Desktop 0.4.1-alpha.2 host was launched for this record (the available alpha.2 community portable carries its own community plugin and host patches and was left untouched)."
+    "alpha2": "Supported in the bundled native kernel compatibility metadata and covered by the 46-test suite; no clean standalone DSH Desktop 0.4.1-alpha.2 host was launched for this record (the available alpha.2 community portable carries its own community plugin and host patches and was left untouched)."
   },
   "previousLiveCandidateVerification_3_1_5": {
     "host": "DSH Desktop 0.4.1-alpha.1 official portable Electron process; final 3.1.5 candidate module loaded before packaging",
@@ -201,7 +201,7 @@
       "targetHost": "DSH 0.4.1-alpha.1 desktop / portable web host",
       "environment": "isolated portable clone and disposable test DSH homes; original standalone InfiniteN and Purge portable installs were not modified",
       "sources": {
-        "retention": "Required upstream attribution and licences stay in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and inside the plugin About panel. The project README describes only this independent plugin and its supported hosts."
+      "retention": "Required third-party attribution and licences stay in NOTICE.md, THIRD-PARTY-MIT-LICENSE.txt and inside the plugin About panel. The project README describes only this independent plugin and its supported hosts."
       },
       "offline": {
         "context": "final 2.3.1 source tree after rebuilding metadata and derived seals; Node.js offline test fixtures inject transports and do not contact GitHub; the 2.2.1 scheduler-retry regression remains enabled; the transactional recovery and fused identity are unchanged from the 2.3.0 runtime exercised below",
@@ -223,7 +223,7 @@
           "verified staging, backup and swap; asset and archive digest, size, identity failures leave installed files unchanged",
           "post-copy verification failure restores old bytes; successful updates retain only newest three backups",
           "scheduler auto-check and explicit opt-in auto-install behaviour with injected clocks and operations",
-          "root wiring for managed operations, scheduler lifecycle and compatibility alias; no upstream update runtime",
+      "root wiring for managed operations, scheduler lifecycle and compatibility alias; no external update runtime",
           "release publisher validates bytes, stages draft, reads back uploaded digests and publishes idempotently",
           "fresh installer requires explicit DSH Home, rejects token CLI arguments, preserves unrelated bundles, rolls back failed registration and downloads verified owned assets",
           "plugin ESM import and renamed export",

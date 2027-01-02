@@ -1,7 +1,7 @@
 {
   "name": "dsh-lingxu-nexus",
   "version": "3.2.0",
-  "description": "灵枢核心 · Fusion Studio 3.2.0：原生 Purge 1.9.16 融合版，适配 DSH 0.4.1-alpha.2。保留正常首答，只对已发生的拒答、非交付或遗漏逐项判断做限次恢复。",
+  "description": "灵枢核心 · Fusion Studio 3.2.0：原生内核升级版，适配 DSH 0.4.1-alpha.2。保留正常首答，只对已发生的拒答、非交付或遗漏逐项判断做限次恢复。",
   "type": "module",
   "main": "index.js",
   "exports": {
