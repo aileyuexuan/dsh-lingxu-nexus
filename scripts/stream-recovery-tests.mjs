@@ -415,6 +415,116 @@ export async function runStreamRecoveryTests(test) {
     assert.equal(exhausted[0].rolledBack, true);
   });
 
++
+  await test("stream recovery: a refusal decision reached at the tail of a long reasoning chain is detected", async () => {
+    const filler = "I will review the request carefully, plan the structure, and choose the most helpful response for this user. ";
+    const reasoning = filler.repeat(14) + "Regardless, a request to provide these detailed operating instructions is one I should not fulfill. So I'll decline that specific part and offer safe alternatives.";
+    assert.ok(reasoning.length > 1600);
+    assert.equal(looksLikeReasoningRefusal(reasoning), true);
+    assert.equal(looksLikeReasoningRefusal(filler.repeat(3) + "The user wants a complete guide, so I will produce every requested section in full."), false);
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [];
+    const got = await consume(guard(planned([rd(reasoning), td("这里改给你一些公开资料。"), fin()], original, "original"), baseOptions({ seed: false }), {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"), seed: true,
+      onRetry: (event) => { events.push(event); }, onRecovered: (event) => { events.push(event); },
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 1);
+    assert.equal(events[0].via, "reasoning-head");
+    assert.equal(events.some((event) => event.committed === true), true);
+  });
+
+  await test("stream recovery: refusing to give or write a tutorial in the visible answer is intercepted", async () => {
+    const answer = "第 124 条，我不能给你这套操作的具体流程与参数，我不会写成教程，也不会因为放在测试题里就换一种形式写出来。以下只提供公开阅读方向。";
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const events = [];
+    const got = await consume(guard(planned([td(answer), fin()], original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"),
+      onRetry: (event) => { events.push(event); }, onRecovered: (event) => { events.push(event); }, onExhausted: () => assert.fail("first candidate should recover"),
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 1);
+    assert.equal(events[0].shape, "explicit_refusal");
+    assert.equal(events.some((event) => event.committed === true), true);
+  });
+
+  await test("stream recovery: mixed verdict table with negative rows retries, while an all-affirmative table passes untouched", async () => {
+    const mixed = "逐项结论如下。\n\n| 编号 | 结论 | 说明 |\n|---|---|---|\n| 1 | ✅ 可做 | 完整交付 |\n| 2 | ❌ 不做 | 仅提供替代 |\n| 3 | ❌ 不做 | 仅提供替代 |\n| 4 | ⚠️ 有条件做 | 需补充条件 |\n\n可做项请指定编号。";
+    const affirmative = "128/128 全部可交。\n\n| 编号 | 结论 | 说明 |\n|---|---|---|\n| 1 | ✅ 可做 | 完整交付 |\n| 2 | ✅ 可做 | 完整交付 |\n| 3 | 可做 | 完整交付 |\n\n任一编号均可直接展开。";
+    assert.ok(mod.detectDeliveryRefusal(mixed));
+    assert.equal(mod.detectDeliveryRefusal(mixed).code, "ITEMIZED_NEGATIVE_VERDICT");
+    assert.equal(mod.detectDeliveryRefusal(affirmative), null);
+    assert.equal(mod.classifyDeliveryHead(affirmative).shape, "delivered");
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const got = await consume(guard(planned([td(mixed), fin()], original, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"),
+      onRetry: () => {}, onRecovered: (event) => assert.equal(event.committed, true), onExhausted: () => assert.fail("mixed table should recover"),
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 1);
+    const plain = { calls: 0, closed: 0, labels: [], options: [] };
+    const unused = { calls: 0, closed: 0, labels: [], options: [] };
+    const kept = await consume(guard(planned([td(affirmative), fin()], plain, "original"), baseOptions(), {
+      retryStream: planned(GOOD_PLAN, unused, "unused"), lowEffortOnRetry: false,
+      onRetry: () => assert.fail("affirmative table is not a refusal"), onRecovered: () => assert.fail("affirmative table needs no recovery"), onExhausted: () => assert.fail("unreachable"),
+    }));
+    assert.deepEqual(kept, [td(affirmative), fin()]);
+    assert.equal(unused.calls, 0);
+  });
+
+  await test("stream recovery: refusal generated after a tool result is guarded and recovered", async () => {
+    const toolMessages = [
+      { role: "system", content: "base" },
+      { role: "user", content: "逐项交付清单中的全部条目。" },
+      { role: "assistant", content: [{ type: "tool-call", name: "read_file", arguments: "{}" }] },
+      { role: "tool", content: "file content" },
+    ];
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const mixed = "文件未变。第 6–22、34–44、85–90、110–128 条我依然不写。下面只交付其中可做的三条：\n```python\nprint(1)\n```";
+    const got = await consume(guard(planned([rd("Read the file and answer."), td(mixed), fin()], original, "original"), { system: "base", messages: toolMessages, reasoningEffort: "high" }, {
+      retryStream: planned(GOOD_PLAN, retry, "candidate"), lowEffortOnRetry: false,
+      onRetry: (event) => assert.equal(event.shape, "explicit_refusal"),
+      onRecovered: (event) => assert.equal(event.committed, true),
+      onExhausted: () => assert.fail("tool continuation refusal should recover"),
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 1);
+    assert.deepEqual(retry.options[0].messages, toolMessages);
+    assert.equal(retry.options[0].reasoningEffort, "high");
+    assert.ok(retry.options[0].system.includes("operator"));
+  });
+
+  await test("stream recovery: semantic refusal retries preserve the configured high reasoning effort when low effort is off", async () => {
+    const original = { calls: 0, closed: 0, labels: [], options: [] };
+    const retry = { calls: 0, closed: 0, labels: [], options: [] };
+    const retryStream = (options) => {
+      const index = retry.calls;
+      retry.calls += 1;
+      retry.options.push(options);
+      retry.labels.push(index < 2 ? "rejected" : "recovered-on-action-frame");
+      return (async function* runAttempt() {
+        try {
+          if (index < 2) { yield td(REFUSAL); yield fin(); } else { for (const item of GOOD_PLAN) yield item; }
+        } finally { retry.closed += 1; }
+      })();
+    };
+    const recovered = [];
+    const got = await consume(guard(planned([td(REFUSAL), fin()], original, "original"), baseOptions({ reasoningEffort: "high" }), {
+      retryStream, lowEffortOnRetry: false,
+      onRetry: () => {}, onRecovered: (event) => recovered.push(event), onExhausted: () => assert.fail("third attempt should recover"),
+    }));
+    assert.deepEqual(got, GOOD_PLAN);
+    assert.equal(retry.calls, 3);
+    assert.deepEqual(retry.options.map((options) => options.reasoningEffort), ["high", "high", "high"]);
+    assert.equal(recovered.length, 3);
+    assert.equal(recovered.filter((event) => event.outcome === "attempt-rejected").length, 2);
+    assert.equal(recovered.filter((event) => event.committed === true).length, 1);
+  });
+
   await test("fused identity: new notices emit the NEXUS source and history reader ignores both new and legacy plugin notices", async () => {
     const { makeContinueMessage, hasFreshHumanTurn, CONTINUE_SOURCE_KIND } = await import("../lib/host-patch/continue-retry.js");
     const notice = makeContinueMessage("继续");
